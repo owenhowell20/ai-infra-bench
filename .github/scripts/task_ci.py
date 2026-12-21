@@ -65,6 +65,74 @@ LEGACY_ROOT_AGENT_TASKS: frozenset[str] = frozenset({
     "vllm-rust-tool-entity-preservation",
 })
 FORBIDDEN_ARTIFACT_DIR_PARTS: frozenset[str] = frozenset({"runs", "trajectories"})
+# Verifier isolation contract for new tasks (#141): candidate code runs below the
+# verifier's privileges, and the reward is published as reward.txt + reward.json,
+# atomically and world-readable (mode 0644). templates/python-harbor-nonroot/
+# verifier_lib.py provides run_unprivileged_observation_worker and
+# write_reward_atomic. Tasks already on main that predate the contract are listed
+# in LEGACY_VERIFIER_ISOLATION_TASKS; the list may only shrink.
+VERIFIER_ISOLATION_RULES: tuple[tuple[str, str, str], ...] = (
+    (
+        "dual-reward",
+        r"write_reward_atomic|reward\.txt(?s:.*)reward\.json|reward\.json(?s:.*)reward\.txt",
+        "publish both reward.txt and reward.json",
+    ),
+    (
+        "atomic-reward",
+        r"write_reward_atomic|os\.replace\(|os\.rename\(|\bmv\b[^\n]*reward",
+        "publish rewards atomically (write a temp file, then os.replace/mv into /logs/verifier)",
+    ),
+    (
+        "reward-mode",
+        r"write_reward_atomic|\b0o?644\b|chmod\s+(?:0?644|a\+r|go\+r)",
+        "make reward files mode 0644",
+    ),
+    (
+        "unprivileged-candidate",
+        r"run_unprivileged_observation_worker|\bsetpriv\b|\brunuser\b|\bgosu\b|\bsu\s+-|"
+        r"\bsu\s+[a-z_][a-z0-9_-]*\s|os\.set(?:res)?[ug]id\(|preexec_fn\s*=|\buser\s*=\s*['\"]",
+        "run candidate code as an unprivileged user (e.g. run_unprivileged_observation_worker)",
+    ),
+)
+LEGACY_VERIFIER_ISOLATION_TASKS: frozenset[str] = frozenset({
+    "megatron-packed-seq-aux-loss",
+    "nemo-gym-anthropic-responses-bridge",
+    "pi-agent-trace",
+    "pi-background-fork",
+    "pi-background-processes",
+    "pi-context-management",
+    "pi-plan-mode",
+    "vllm-anthropic-inline-system-template",
+    "vllm-asr-chunk-spacing",
+    "vllm-async-kv-token-accounting",
+    "vllm-async-pp-token-handoff",
+    "vllm-async-spec-placeholder-discard",
+    "vllm-concurrent-config-refresh",
+    "vllm-cpu-offload-reset-inflight",
+    "vllm-deterministic-bmm-batch-scaling",
+    "vllm-dp-multi-port-supervisor",
+    "vllm-fused-moe-config-lifecycle",
+    "vllm-implement-anthropic-rust-serving",
+    "vllm-kv-admission-thrashing",
+    "vllm-kv-connector-lifecycle",
+    "vllm-minimax-m3-streaming-reasoning",
+    "vllm-modular-moe-config-ownership",
+    "vllm-moe-permute-batch-scaling",
+    "vllm-mooncake-eagle-load-mask",
+    "vllm-mooncake-hybrid-pd-layout",
+    "vllm-multimodal-encoder-cache-accounting",
+    "vllm-multimodal-merge-memory",
+    "vllm-persistent-kv-layout-namespace",
+    "vllm-pyav-target-frame-selection",
+    "vllm-ray-zero-copy-logprobs",
+    "vllm-remote-kv-idle-overhead",
+    "vllm-request-lifecycle-leak",
+    "vllm-responses-compound-tool-deltas",
+    "vllm-runner-v2-selection",
+    "vllm-rust-tool-entity-preservation",
+    "vllm-streaming-session-continuation",
+    "vllm-tokenizer-pickle-threadpool",
+})
 
 
 class ContractError(ValueError):
@@ -540,6 +608,36 @@ def _is_forbidden_artifact_path(rel_path: PurePath) -> bool:
     return bool(parts) and parts[-1].lower().endswith(".zip")
 
 
+def verifier_isolation_violations(tests_dir: Path) -> list[str]:
+    """Return the #141 isolation requirements a task's tests/ do not visibly meet."""
+    text = "\n".join(
+        path.read_text(errors="ignore")
+        for path in sorted(tests_dir.rglob("*"))
+        if path.is_file() and path.suffix in {".sh", ".py", ""}
+    )
+    return [
+        message for _, pattern, message in VERIFIER_ISOLATION_RULES
+        if not re.search(pattern, text)
+    ]
+
+
+def check_verifier_isolation(task_dir: Path) -> None:
+    missing = verifier_isolation_violations(task_dir / "tests")
+    if task_dir.name in LEGACY_VERIFIER_ISOLATION_TASKS:
+        _require(
+            bool(missing),
+            f"{task_dir.name} now meets the verifier isolation contract; "
+            "remove it from LEGACY_VERIFIER_ISOLATION_TASKS (#141)",
+        )
+        return
+    _require(
+        not missing,
+        f"{task_dir.name}: verifier isolation contract (#141) not met: "
+        + "; ".join(missing)
+        + ". See templates/python-harbor-nonroot/verifier_lib.py",
+    )
+
+
 def _check_task_hygiene(task_dir: Path) -> None:
     violations: list[str] = []
     for root, dirnames, filenames in os.walk(task_dir, followlinks=False):
@@ -641,6 +739,7 @@ def validate_task(task_dir: Path) -> None:
         locks = [name for name in DEPENDENCY_LOCKS if (task_dir / name).is_file()]
         _require(len(locks) == 1, f"exactly one dependency lock is required ({' or '.join(DEPENDENCY_LOCKS)}), found {locks}")
         _text((task_dir / "instruction.md").read_text(), "instruction.md")
+        check_verifier_isolation(task_dir)
 
         environment = task_dir / "environment"
         image_path = environment / "image-manifest.json"

@@ -16,6 +16,12 @@ import unittest
 GITHUB_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(GITHUB_DIR.parent / "tools"))
 from sync_collect_hooks import updated_config
+# Satisfies the #141 verifier isolation contract; the fake harbor never runs it.
+ISOLATED_VERIFIER_BODY = (
+    "setpriv --reuid=65534 --regid=65534 --clear-groups true\n"
+    "printf '1\\n' > /logs/verifier/.r; chmod 0644 /logs/verifier/.r; mv -f /logs/verifier/.r /logs/verifier/reward.txt\n"
+    "printf '{\"reward\": 1}\\n' > /logs/verifier/.j; chmod 0644 /logs/verifier/.j; mv -f /logs/verifier/.j /logs/verifier/reward.json\n"
+)
 REGISTRY = "ghcr.io/test-owner/ai-infra-bench-task-envs"
 DIGEST = "sha256:" + "a" * 64
 
@@ -166,7 +172,7 @@ class ValidationImageTests(unittest.TestCase):
             (task / "validation/ci-cases.json").write_text(json.dumps(manifest))
             (task / "instruction.md").write_text("Implement the example behavior.\n")
             for folder, files in {"solution": {"solve.sh": "exit 0\n", "oracle.patch": "test patch\n"},
-                                  "tests": {"test.sh": "exit 0\n"}}.items():
+                                  "tests": {"test.sh": "#!/bin/bash\n" + ISOLATED_VERIFIER_BODY}}.items():
                 (task / folder).mkdir()
                 for name, content in files.items():
                     (task / folder / name).write_text(content)

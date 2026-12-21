@@ -78,10 +78,11 @@ class RootAgentPolicyTests(unittest.TestCase):
     def test_allows_new_nonroot_task_and_legacy_root_or_migrated_task(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            # New tasks must also meet the #141 verifier isolation contract.
             new_nonroot = _clone_task(
-                "vllm-multimodal-encoder-cache-accounting",
+                "trl-chunked-loss-precision",
                 root,
-                new_slug="vllm-new-nonroot-example",
+                new_slug="trl-new-nonroot-example",
                 agent_user="agent",
             )
             task_ci.validate_task(new_nonroot)
