@@ -24,6 +24,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / ".github" / "scripts"))
 import task_ci  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import harden_verifiers  # noqa: E402
+
 TEST_SUFFIXES = {".sh", ".py", ".mjs", ".js", ".ts", ""}
 
 
@@ -107,6 +110,23 @@ ATOMIC_RE = re.compile(
 CLEANUP_RE = re.compile(r"terminate_agent_processes|\bpkill\b|\bkillall\b|\bkill\s+-(9|KILL)\s+-1\b")
 
 
+def _shared_wrapper(task_dir: Path) -> tuple[bool, str] | None:
+    """Verdict for tasks wrapped by tools/harden_verifiers.py, else None."""
+    if not harden_verifiers.is_wrapped(task_dir / "tests"):
+        return None
+    problems = harden_verifiers.check_task(task_dir)
+    if problems:
+        return False, "; ".join(problems)
+    return True, f"shared {harden_verifiers.HELPER_NAME} wrapper"
+
+
+def _wrapper_aware(check: Callable[[Path, dict, str], tuple[bool, str]]):
+    def wrapped(task_dir: Path, config: dict, sources: str) -> tuple[bool, str]:
+        verdict = _shared_wrapper(task_dir)
+        return verdict if verdict is not None else check(task_dir, config, sources)
+    return wrapped
+
+
 def _clears_rewards(task_dir: Path, config: dict, sources: str) -> tuple[bool, str]:
     if CLEAR_RE.search(sources):
         return True, "removes stale reward files before grading"
@@ -138,10 +158,10 @@ RULES = (
     Rule("non_root_agent", "#144/#141", False, _non_root),
     Rule("validation_v2", "CI", False, _validation_v2),
     Rule("collect_hook", "CI", False, _collect_hook),
-    Rule("clears_reward_files", "#128", True, _clears_rewards),
-    Rule("writes_reward_json", "#128", True, _writes_json),
-    Rule("atomic_reward_write", "#141", True, _atomic),
-    Rule("agent_process_cleanup", "#134", True, _cleanup),
+    Rule("clears_reward_files", "#128", True, _wrapper_aware(_clears_rewards)),
+    Rule("writes_reward_json", "#128", True, _wrapper_aware(_writes_json)),
+    Rule("atomic_reward_write", "#141", True, _wrapper_aware(_atomic)),
+    Rule("agent_process_cleanup", "#134", True, _wrapper_aware(_cleanup)),
 )
 
 

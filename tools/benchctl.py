@@ -33,6 +33,7 @@ TOOLS = {
     "mine": ("tools/mine_pr_candidates.py", "Mine upstream PR candidates"),
     "register-project": ("tools/register_project.py", "Register an upstream project in projects.json and NOTICE"),
     "migrate-check": ("tools/migrate_check.py", "Audit tasks against the current hardening rules"),
+    "harden-verifiers": ("tools/harden_verifiers.py", "Wrap task verifiers with the shared #128/#134/#141 hardening"),
 }
 
 

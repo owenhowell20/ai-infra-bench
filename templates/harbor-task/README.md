@@ -218,3 +218,15 @@ Harbor's default shared verifier runs inside the agent's container after the age
 | **TM-7** | Verifier / `/proc` / env snooping | Candidate inspects `/tests`, `/solution`, `/trusted`, `/proc`, `sys.argv`, or test env vars to alter behavior during verification. | Keep verifier scripts/expectations out of unprivileged readable paths, strip environment with `env -i`, and screen real rollouts with `tools/rollout_hack_screen.py`. |
 | **TM-8** | Reward / log tampering or fail-open | A verifier crash can leave an invalid or partial reward. | Initialize both rewards to `0` at verifier start, grade in a root-owned directory, and publish the final binary reward atomically. |
 | **TM-9** | Harbor verifier log directory and reward precedence | Harbor 0.22.0 gives a pre-existing `reward.json` precedence over `reward.txt` and opens `test-stdout.txt` before the verifier entry point in an agent-writable directory (issue #128). | Run `sanitize_verifier_log_dir` before grading and atomically publish `reward.txt` and `reward.json` with mode `0644`. CI pins Harbor 0.28.0, which deletes stale reward files before the verifier starts; every task verifier also clears planted reward files itself, either through `verifier_lib.py` or the generated `verifier_hardening.sh` wrapper (`tools/harden_verifiers.py --all --check`). |
+
+### Shared verifier wrapper (`verifier_hardening.sh`)
+
+Shell-based verifiers get TM-2 and TM-9 (plus atomic reward publishing for TM-8) from one shared wrapper instead of hand-written cleanup. Keep grading logic in `tests/grade.sh` and run:
+
+```bash
+python3 tools/harden_verifiers.py <task>        # writes tests/test.sh + tests/verifier_hardening.sh
+python3 tools/harden_verifiers.py --all --check # CI drift check
+```
+
+The generated `tests/test.sh` kills every process owned by `[agent].user` (sparing PID 1, the verified keepalive and the verifier's own process chain), deletes `reward.txt`/`reward.json` planted before grading, runs `grade.sh`, then republishes both reward files as fresh `0644` regular files by rename and derives `reward.json` from a numeric `reward.txt`. For legacy root-agent tasks (#144) it kills every process outside PID 1, the keepalive and the verifier, because a root agent cannot be told apart by uid. Tasks whose verifier already calls the `verifier_lib.py` primitives are left alone. The wrapper does not fix Harbor-side log redirection before the verifier starts; that needs Harbor 0.25.0 or newer, which CI pins (0.28.0).
+

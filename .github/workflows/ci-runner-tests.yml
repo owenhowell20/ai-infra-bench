@@ -13,6 +13,7 @@ on:
       - 'templates/pi-harbor-node/**'
       - 'templates/python-harbor-nonroot/**'
       - 'templates/harbor-task/task.toml'
+      - 'templates/harbor-task/verifier_hardening.sh'
       - 'examples/runner-classes.h20-3e.json'
       - 'website/scripts/**'
       - 'website/app/lib/**'
@@ -30,6 +31,7 @@ on:
       - 'templates/pi-harbor-node/**'
       - 'templates/python-harbor-nonroot/**'
       - 'templates/harbor-task/task.toml'
+      - 'templates/harbor-task/verifier_hardening.sh'
       - 'examples/runner-classes.h20-3e.json'
       - 'website/scripts/**'
       - 'website/app/lib/**'
@@ -57,6 +59,10 @@ jobs:
         run: python3 -m unittest discover -s tools/tests -v
       - name: Check upstream project attribution
         run: python3 tools/register_project.py check
+      - name: Check shared verifier hardening (#128, #134, #141)
+        run: python3 tools/harden_verifiers.py --all --check
+      - name: Test agent-process termination as root in a private PID namespace
+        run: sudo python3 -m unittest tools.tests.test_verifier_hardening -v
       - name: Test website project registry and statistics helpers
         run: node --test website/scripts/leaderboard-statistics.test.mjs website/scripts/leaderboard-archive.test.mjs website/scripts/project-registry.test.mjs
       - name: Check validation shell syntax
@@ -64,3 +70,5 @@ jobs:
           bash -n .github/scripts/run_task_validation.sh
           bash -n tools/local_agent_rollout.sh
           bash -n tools/local_preflight.sh
+          bash -n templates/harbor-task/verifier_hardening.sh
+          for wrapper in tasks/*/tests/test.sh; do bash -n "$wrapper"; done
