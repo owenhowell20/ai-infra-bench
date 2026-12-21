@@ -68,6 +68,7 @@ body:
         - 1x A100 GPU (gpus = 1, self-hosted CI)
         - 2x A100 GPU (gpus = 2, self-hosted CI)
         - 4x A100 GPU (gpus = 4, self-hosted CI)
+        - 1/2/4/8x B200 GPU (gpu_types = ["B200"], self-hosted runner must be provisioned by maintainers)
         - Other GPU/NPU (requires local overlay / runner not yet in CI)
     validations:
       required: true

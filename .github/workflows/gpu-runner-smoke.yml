@@ -7,17 +7,25 @@ on:
         description: Existing local image with Linux, Python, CUDA and PyTorch
         required: true
         type: string
+      accelerator:
+        description: Self-hosted runner class label from .github/runner-classes.json
+        required: false
+        default: a100
+        type: choice
+        options:
+          - a100
+          - b200
 
 permissions:
   contents: read
 
 concurrency:
-  group: gpu-runner-smoke
+  group: gpu-runner-smoke-${{ inputs.accelerator }}
   cancel-in-progress: false
 
 jobs:
   smoke:
-    runs-on: [self-hosted, linux, x64, gpu, a100, harbor]
+    runs-on: [self-hosted, linux, x64, gpu, '${{ inputs.accelerator }}', harbor]
     environment: manual-task-validation
     timeout-minutes: 30
     env:

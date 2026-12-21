@@ -111,9 +111,51 @@ class TaskHardwareTests(unittest.TestCase):
                     self.assertEqual(entry["data_proxy_url"], "http://127.0.0.1:7892")
                     self.assertEqual(task_ci.matrix_entry(self.task, "manual")["approval_environment"], "manual-task-validation")
 
+    def test_b200_requests_select_b200_runner_without_changing_a100_default(self):
+        for count in (1, 2, 4, 8):
+            for gpu_types in (["B200"], ["NVIDIA B200"], ["H100", "B200"]):
+                with self.subTest(count=count, gpu_types=gpu_types):
+                    self.configure(gpus=count, gpu_types=gpu_types)
+                    entry = task_ci.matrix_entry(self.task, "pr")
+                    self.assertEqual(entry["gpus"], count)
+                    self.assertEqual(entry["runs_on"], ["self-hosted", "linux", "x64", "gpu", "b200", "harbor"])
+                    self.assertEqual(entry["data_proxy_url"], "")
+                    self.assertEqual(entry["approval_environment"], "task-validation")
+        # Untyped GPU requests that A100 can serve keep routing to A100.
+        self.configure(gpus=2)
+        self.assertIn("a100", task_ci.matrix_entry(self.task, "pr")["runs_on"])
+
+    def test_b200_hardware_check_accepts_nvidia_smi_names(self):
+        for names in (
+            ["NVIDIA B200"] * 8,
+            ["NVIDIA B200 "] * 4 + ["NVIDIA B200"] * 4,
+        ):
+            with self.subTest(names=names):
+                self.configure(gpus=8, gpu_types=["B200"])
+                result, query = self.hardware_check(names)
+                self.assertEqual(result["gpus"], 8)
+                self.assertEqual(result["visible_gpus"], names)
+                self.assertEqual(query.call_args.args[0][0], "nvidia-smi")
+        self.configure(gpus=1, gpu_types=["B200"])
+        result, _ = self.hardware_check(["NVIDIA B200"])
+        self.assertEqual(result["gpu_types"], ["B200"])
+        for gpu_types, names in (
+            (["B200"], ["NVIDIA A100-SXM4-80GB"] * 2),
+            (["B200"], ["NVIDIA H200"] * 2),
+            (["B200"], ["NVIDIA B200"]),
+            (["A100"], ["NVIDIA B200"] * 2),
+        ):
+            with self.subTest(gpu_types=gpu_types, names=names):
+                self.configure(gpus=2, gpu_types=gpu_types)
+                with self.assertRaisesRegex(ContractError, "requires 2 GPUs"):
+                    self.hardware_check(names)
+
     def test_invalid_or_unsupported_gpu_requests_fail_before_routing(self):
         invalid = [
-            {"gpus": value} for value in (-1, True, False, 1.5, "1", 3, 8)
+            {"gpus": value} for value in (-1, True, False, 1.5, "1", 3, 16)
+        ] + [
+            {"gpus": 8, "gpu_types": ["A100"]},
+            {"gpus": 3, "gpu_types": ["B200"]},
         ] + [
             {"gpus": 1, "gpu_types": value}
             for value in ("A100", [""], [1], ["H100"], ["NotA100"], ["A1000"])

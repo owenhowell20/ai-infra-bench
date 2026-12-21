@@ -304,13 +304,13 @@ gpus = 0
     def test_runner_classes_overlay_enables_local_h20_without_modifying_defaults(self):
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop(task_ci.RUNNER_CLASSES_OVERLAY_ENV, None)
-            self.assertEqual(task_ci.allowed_gpu_types(), ["A100"])
+            self.assertEqual(task_ci.allowed_gpu_types(), ["A100", "B200"])
         overlay = ROOT / "examples" / "runner-classes.h20-3e.json"
         self.assertTrue(overlay.is_file())
         with patch.dict(os.environ, {task_ci.RUNNER_CLASSES_OVERLAY_ENV: str(overlay)}):
             classes = task_ci.load_runner_classes()
             self.assertIn("H20-3e", classes)
-            self.assertEqual(task_ci.allowed_gpu_types(), ["A100", "H20-3e"])
+            self.assertEqual(task_ci.allowed_gpu_types(), ["A100", "B200", "H20-3e"])
 
     def test_validate_task_rejects_embedded_dockerfile_requirements_drift(self):
         with tempfile.TemporaryDirectory() as directory:

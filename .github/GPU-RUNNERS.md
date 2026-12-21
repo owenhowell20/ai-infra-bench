@@ -23,6 +23,12 @@ Read UUIDs with `nvidia-smi --query-gpu=index,uuid,name --format=csv,noheader`. 
 
 Download and checksum-verify the Linux x64 runner distribution using GitHub's repository Settings → Actions → Runners page. Register each installation with a unique name such as `a100-pool-0` through `a100-pool-3` and labels `gpu,a100,harbor`. Install each service with `svc.sh install <ci-user>`. Persist `HOME`, `DOCKER_CONFIG`, `PATH` and `AI_INFRA_GPU_POOL_CONFIG` in the runner environment/service configuration before starting it. A registration token expires after one hour; do not commit it or save it in service environment files.
 
+## B200 runner class (not yet provisioned)
+
+`.github/runner-classes.json` also declares a `B200` class (labels `self-hosted,linux,x64,gpu,b200,harbor`, `gpu_types = ["B200"]`, `gpus` of 1, 2, 4 or 8) so tasks that genuinely need Blackwell hardware (for example SM100-only kernels) can declare `gpu_types = ["B200"]` and pass `task_ci.py validate`. **No B200 runner is registered yet**: jobs routed to this class will queue until maintainers provision one. Untyped GPU requests that the A100 class can serve still route to A100.
+
+To bring the class online, prepare an x86_64 HGX/DGX B200 host exactly as described above for A100 (Harbor, Docker, NVIDIA driver and Container Toolkit with Blackwell support, one runner service per pool slot sharing one `AI_INFRA_GPU_POOL_CONFIG` listing the host's B200 UUIDs) and register the runners with labels `gpu,b200,harbor`. The hardware check matches `nvidia-smi --query-gpu=name` output such as `NVIDIA B200`. The class has no `data_proxy_url`; if the host needs a loopback data proxy like the A100 host, add it to the class entry. Then run the `GPU runner smoke` workflow with `accelerator: b200`. Arm64 Grace-Blackwell (GB200) hosts are not covered: `hardware-check` currently requires an x64 runner.
+
 ## Execution and cleanup
 
 `run_task_validation.sh` preserves the ordinary Docker backend and GHCR cache/publishing flow for CPU tasks. GPU tasks always run a local `docker buildx build --load`, tagged `ai-infra-bench-task-envs:<task>-<environment-key>`. The single GPU host keeps BuildKit's local layers, so unchanged layers are reused while Dockerfile and environment changes are rebuilt. The key includes the environment contents and target platform. GPU validation and main-branch jobs do not log in to GHCR, pull task images, push images or query registry digests; base-image pulls and build-time downloads still use the host's normal network configuration.

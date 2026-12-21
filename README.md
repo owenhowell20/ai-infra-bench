@@ -93,7 +93,7 @@ Downstream forks and contributors can rely on the following versioned interfaces
 
 ## Local H20-3e Runner Overlay
 
-Upstream CI defaults (`.github/runner-classes.json`) keep `CPU` and `A100` untouched. To validate or run GPU tasks locally on `H20-3e` hardware without editing `.github/runner-classes.json`, pass the provided overlay:
+Upstream CI defaults (`.github/runner-classes.json`) keep `CPU` and `A100` untouched (a `B200` class is also declared for tasks that need Blackwell GPUs, but its self-hosted runner must be provisioned by maintainers; see [.github/GPU-RUNNERS.md](.github/GPU-RUNNERS.md)). To validate or run GPU tasks locally on `H20-3e` hardware without editing `.github/runner-classes.json`, pass the provided overlay:
 
 ```bash
 export AI_INFRA_RUNNER_CLASSES_OVERLAY=examples/runner-classes.h20-3e.json
