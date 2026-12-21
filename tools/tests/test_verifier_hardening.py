@@ -59,7 +59,7 @@ class GeneratorTests(unittest.TestCase):
     def test_apply_wraps_then_refreshes_and_check_detects_drift(self):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root)
-        task = root / "vllm-asr-chunk-spacing"
+        task = root / sorted(harden_verifiers.task_ci.LEGACY_ROOT_AGENT_TASKS)[0]
         shutil.copytree(REPO_ROOT / "tasks" / task.name, task)
         tests = task / "tests"
         # Undo the wrapping to simulate a task that predates it.

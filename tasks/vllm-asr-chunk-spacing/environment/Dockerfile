@@ -702,5 +702,11 @@ LABEL ai.infra.bench.environment-template=vllm-harbor-all-in-one \
       ai.infra.bench.base-commit=$VLLM_BASE_SHA \
       ai.infra.bench.dependency-cutoff=$VLLM_DEPENDENCY_CUTOFF \
       ai.infra.bench.cache-namespace=$VLLM_CACHE_NAMESPACE
+# Run the agent phase as an unprivileged user (#144). The verifier stays root
+# through [verifier].user = "root"; only the checkout and the agent's home are
+# agent-writable, while interpreters, site-packages and toolchains stay root-owned.
+RUN useradd --create-home --uid 1000 --shell /bin/bash agent \
+ && chown -R agent:agent /workspace/vllm \
+ && runuser -u agent -- sh -c 'test -w /workspace/vllm && test -w "$HOME" && test -z "$(git -C /workspace/vllm status --porcelain)"'
 ENTRYPOINT []
 CMD ["sleep", "infinity"]

@@ -57,24 +57,12 @@ FIXED_CONFIG = {
     "verifier": {"timeout_sec": 7200},
 }
 # Legacy tasks on main still running [agent].user = "root" (tracked in #144).
-# New tasks must use a non-root [agent].user (#140, #141, #145).
+# New tasks must use a non-root [agent].user (#140, #141, #145). The remaining
+# Rust tasks need their toolchain moved out of /root before tools/
+# migrate_root_agent_task.py can migrate them.
 LEGACY_ROOT_AGENT_TASKS: frozenset[str] = frozenset({
-    "vllm-anthropic-inline-system-template",
-    "vllm-asr-chunk-spacing",
-    "vllm-async-kv-token-accounting",
-    "vllm-async-spec-placeholder-discard",
-    "vllm-concurrent-config-refresh",
-    "vllm-cpu-offload-reset-inflight",
     "vllm-implement-anthropic-rust-serving",
-    "vllm-minimax-m3-streaming-reasoning",
-    "vllm-mooncake-eagle-load-mask",
-    "vllm-mooncake-hybrid-pd-layout",
-    "vllm-persistent-kv-layout-namespace",
-    "vllm-pyav-target-frame-selection",
-    "vllm-ray-zero-copy-logprobs",
-    "vllm-responses-compound-tool-deltas",
     "vllm-rust-tool-entity-preservation",
-    "vllm-tokenizer-pickle-threadpool",
 })
 FORBIDDEN_ARTIFACT_DIR_PARTS: frozenset[str] = frozenset({"runs", "trajectories"})
 

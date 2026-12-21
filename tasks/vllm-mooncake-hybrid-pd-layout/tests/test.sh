@@ -5,4 +5,4 @@
 set -uo pipefail
 tests_dir="${BASH_SOURCE[0]%/*}"
 source "$tests_dir/verifier_hardening.sh"
-verifier_hardening_main 'root' /logs/verifier "$tests_dir/grade.sh" "$@"
+verifier_hardening_main 'agent' /logs/verifier "$tests_dir/grade.sh" "$@"

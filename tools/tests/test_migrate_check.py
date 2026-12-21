@@ -16,7 +16,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 import migrate_check
 
 HARDENED = "mcp-streamable-http-session-recovery"
-LEGACY_ROOT = "vllm-asr-chunk-spacing"
+LEGACY_ROOT = sorted(migrate_check.task_ci.LEGACY_ROOT_AGENT_TASKS)[0]  # a task CI still allows to run as root
 
 
 def rules(report):

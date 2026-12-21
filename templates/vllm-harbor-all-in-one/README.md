@@ -74,3 +74,20 @@ Cache reuse is split by trust boundary:
 
 The image build also rejects a pre-existing installed `vllm` distribution and
 checks that the final editable import resolves inside `/workspace/vllm`.
+
+## Agent user (#144)
+
+The image creates an unprivileged `agent` user (uid 1000) that owns only
+`/workspace/vllm`; interpreters, site-packages and toolchains stay root-owned.
+Tasks set `[agent].user = "agent"`, `[verifier].user = "root"` and an `agent`
+collector user, and `tools/harden_verifiers.py` regenerates the shared verifier
+wrapper in `tests/test.sh` for that user (#128, #134, #141). Legacy root-agent
+tasks are migrated with:
+
+```bash
+python3 tools/migrate_root_agent_task.py <task-id>
+python3 templates/vllm-harbor-all-in-one/build.py --task tasks/<task-id>   # refresh image_id
+```
+
+The Rust tasks still on `LEGACY_ROOT_AGENT_TASKS` need `CARGO_HOME`/`RUSTUP_HOME`
+moved out of `/root` (mode 0700) before they can be migrated.
