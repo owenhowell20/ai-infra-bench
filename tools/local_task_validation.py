@@ -3,6 +3,8 @@
 
 Runs Base, Oracle, and every validation/ci-cases.json control for one task through
 the same task_ci.py + Harbor entrypoint that CI uses, and reports reward matches.
+Cases marked `"reviewed_replay": true` are routed to `task_ci.py run-reviewed-case`
+exactly as CI does, rather than through a Harbor agent run.
 
 Usage:
     python3 tools/local_task_validation.py [--ci-parity] [--harbor-bin CMD] <task-name> <image> [case ...]
@@ -57,6 +59,53 @@ def task_gpu_count(task_name: str, repo_root: Path = REPO) -> int:
     task_toml = repo_root / "tasks" / task_name / "task.toml"
     data = tomllib.loads(task_toml.read_text(encoding="utf-8"))
     return int(data.get("environment", {}).get("gpus", 0) or 0)
+
+
+def resolve_image_id(image: str) -> str:
+    """Return the local Docker image ID, as run_task_validation.sh does for reviewed replays."""
+    return subprocess.run(
+        ["docker", "image", "inspect", "--format", "{{.Id}}", image],
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout.strip()
+
+
+def build_reviewed_replay_args(
+    *, task: str, image_id: str, case: str, output: Path, gpu_count: int
+) -> list[str]:
+    """Mirror run_task_validation.sh: reviewed_replay cases bypass Harbor's agent run."""
+    cmd = [
+        PY,
+        str(CI),
+        "run-reviewed-case",
+        "--task",
+        task,
+        "--image",
+        image_id,
+        "--case",
+        case,
+        "--output",
+        str(output),
+    ]
+    if gpu_count == 0:
+        cmd += ["--override-cpus", "4"]
+    return cmd
+
+
+def harbor_shim_env(harbor_cmd: list[str], shim_dir: Path, base_env: dict[str, str] | None = None) -> dict[str, str]:
+    """Return an env whose PATH resolves bare `harbor` to harbor_cmd.
+
+    Task-owned reviewed replay runners exec `harbor` from PATH (CI installs it
+    there); locally Harbor is usually `uvx --from harbor==<ver> harbor`.
+    """
+    shim_dir.mkdir(parents=True, exist_ok=True)
+    shim = shim_dir / "harbor"
+    shim.write_text("#!/bin/sh\nexec " + shlex.join(harbor_cmd) + ' "$@"\n', encoding="utf-8")
+    shim.chmod(0o755)
+    env = dict(os.environ if base_env is None else base_env)
+    env["PATH"] = str(shim_dir) + os.pathsep + env.get("PATH", "")
+    return env
 
 
 def build_harbor_run_args(
@@ -140,10 +189,47 @@ def main(argv: list[str] | None = None) -> int:
         return 3
     cases = json.loads(ci("cases", "--task", task))
     expected = {c["name"]: c["expected_reward"] for c in cases}
+    reviewed = {c["name"] for c in cases if c.get("reviewed_replay") is True}
+    unknown = [name for name in (wanted or []) if name not in expected]
+    if unknown:
+        print(f"unknown case(s) for {task}: {', '.join(unknown)}", file=sys.stderr)
+        return 2
     names = wanted or [c["name"] for c in cases]
     parallel = max(1, int(os.environ.get("AI_INFRA_MATRIX_JOBS", "1")))
+    replay_env = harbor_shim_env(harbor_cmd, SCRATCH / "bin") if reviewed else None
+
+    def run_reviewed_case(name: str) -> tuple[str, int, bool, int]:
+        job = f"{task}--{name}"
+        output = jobs / f"{job}-replay"
+        shutil.rmtree(output, ignore_errors=True)
+        print(
+            f"=============== {job} reviewed_replay expected={expected[name]}",
+            flush=True,
+        )
+        start = time.time()
+        cmd = build_reviewed_replay_args(
+            task=task,
+            image_id=resolve_image_id(image),
+            case=name,
+            output=output,
+            gpu_count=gpu_count,
+        )
+        with open(jobs / f"{job}.replay.log", "w") as log:
+            run = subprocess.run(
+                cmd, cwd=REPO, env=replay_env, stdout=log, stderr=subprocess.STDOUT, check=False
+            )
+        elapsed = int(time.time() - start)
+        ok = run.returncode == 0
+        print(
+            f"RESULT {name}: {'OK' if ok else 'MISMATCH'} expected={expected[name]} "
+            f"replay_exit={run.returncode} elapsed={elapsed}s (log: {jobs / f'{job}.replay.log'})",
+            flush=True,
+        )
+        return (name, expected[name], ok, elapsed)
 
     def run_case(name: str) -> tuple[str, int, bool, int]:
+        if name in reviewed:
+            return run_reviewed_case(name)
         case_dir = Path(tempfile.mkdtemp(prefix="ai-infra-case.", dir=str(SCRATCH / "cases")))
         agent = ci(
             "prepare-case",
