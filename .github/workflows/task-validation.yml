@@ -116,7 +116,7 @@ jobs:
     env:
       TASK_NAME: ${{ matrix.task }}
       TARGET_PLATFORM: ${{ matrix.platform }}
-      HARBOR_VERSION: 0.22.0
+      HARBOR_VERSION: 0.28.0
       PUBLISH_IMAGE: "false"
       http_proxy: ${{ matrix.data_proxy_url }}
       https_proxy: ${{ matrix.data_proxy_url }}

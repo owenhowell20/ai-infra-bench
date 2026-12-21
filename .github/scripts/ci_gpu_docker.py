@@ -1,4 +1,4 @@
-"""Harbor 0.22 Docker backend for GPUs leased by gpu_pool.py."""
+"""Harbor (0.28 CI baseline) Docker backend for GPUs leased by gpu_pool.py."""
 
 import json
 import os

@@ -132,15 +132,15 @@ python3 .github/scripts/task_ci.py validate
 
 ### CI-Parity Local Validation & Harbor Version Selection
 
-Use `tools/local_task_validation.py` with `--ci-parity` to match GitHub Actions container limits (`--cpus limit --memory limit`, plus `--override-cpus 4` for CPU tasks), and `--harbor-bin` to test against either Harbor `0.22.0` or `0.28.0`:
+Use `tools/local_task_validation.py` with `--ci-parity` to match GitHub Actions container limits (`--cpus limit --memory limit`, plus `--override-cpus 4` for CPU tasks), and `--harbor-bin` to test against Harbor `0.28.0` (the CI baseline) or the legacy `0.22.0`:
 
 ```bash
-# Harbor 0.22.0 baseline (via uvx)
+# Harbor 0.28.0 CI baseline (via uvx)
 python3 tools/local_task_validation.py --ci-parity \
-  --harbor-bin "uvx --from harbor==0.22.0 harbor" \
+  --harbor-bin "uvx --from harbor==0.28.0 harbor" \
   pi-background-processes ai-infra-bench/pi-background-processes:local
 
-# Harbor 0.28.0 local binary
+# Locally installed Harbor binary
 python3 tools/local_task_validation.py --ci-parity \
   --harbor-bin harbor \
   pi-background-processes ai-infra-bench/pi-background-processes:local

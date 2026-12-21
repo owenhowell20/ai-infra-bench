@@ -62,7 +62,7 @@ def harbor_status() -> dict:
         if shutil.which("harbor"):
             command = ["harbor"]
         else:
-            version = os.environ.get("HARBOR_VERSION", "0.22.0")
+            version = os.environ.get("HARBOR_VERSION", "0.28.0")
             command = ["uvx", "--offline", "--from", f"harbor=={version}", "harbor"]
     result = probe([*command, "--version"], offline=True)
     match = re.search(r"\b(\d+)\.(\d+)\.(\d+)\b", result["detail"]) if result["ok"] else None

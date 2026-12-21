@@ -27,7 +27,7 @@ MULT=${4:-0.05}
 AGENT=${5:-claude-code}
 ROLLOUT_ENV=${ROLLOUT_ENV:-$HOME/.ai-infra-bench/rollout.env}
 SCRATCH=${AI_INFRA_SCRATCH:-$HOME/ai-infra-scratch}   # colima shares only $HOME
-HARBOR_VERSION=${HARBOR_VERSION:-0.22.0}
+HARBOR_VERSION=${HARBOR_VERSION:-0.28.0}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 
 # shellcheck source=/dev/null

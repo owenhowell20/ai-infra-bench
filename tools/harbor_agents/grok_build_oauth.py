@@ -8,7 +8,7 @@ from the agent's environment so the CLI falls back to that session.
 
 Usage (from the repository root, so the module resolves):
 
-    PYTHONPATH=. uvx --from harbor==0.22.0 harbor run --path <task> \
+    PYTHONPATH=. uvx --from harbor==0.28.0 harbor run --path <task> \
         --agent tools.harbor_agents.grok_build_oauth:GrokBuildOAuth --model grok-4.6 ...
 
 Environment:

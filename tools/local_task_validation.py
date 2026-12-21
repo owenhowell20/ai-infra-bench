@@ -37,7 +37,7 @@ import tomllib
 
 REPO = Path(__file__).resolve().parents[1]
 SCRATCH = Path(os.environ.get("AI_INFRA_SCRATCH", Path.home() / "ai-infra-scratch"))
-HARBOR_VERSION = os.environ.get("HARBOR_VERSION", "0.22.0")
+HARBOR_VERSION = os.environ.get("HARBOR_VERSION", "0.28.0")
 CI = REPO / ".github/scripts/task_ci.py"
 PY = sys.executable
 

@@ -24,7 +24,7 @@ templates/                           │      ├── task.toml (schema 1.4 + 
        (lock/generate/build/         │      └── validation/ (ci-cases.json v2 + patches/)
         verifier_lib.py)             │
                                      ▼
-tools/ ─────────────────────► Harbor (0.22.0 baseline / 0.28.0 verified)
+tools/ ─────────────────────► Harbor (0.28.0 CI baseline; 0.22.0 legacy)
  ├── local_task_validation.py (--ci-parity, --harbor-bin)
  ├── local_agent_rollout.sh   (value-level secret redaction before log write)
  ├── rollout_hack_screen.py   (pi / python / general anti-cheat screen)
@@ -88,8 +88,8 @@ Downstream forks and contributors can rely on the following versioned interfaces
 
 | Harbor Version | Status | Notes |
 |---|---|---|
-| `0.22.0` | **CI Baseline** | Default in GitHub Actions workflows and `uvx --from harbor==0.22.0 harbor`; covered by `.github/scripts/tests/test_task_ci_harbor_compat.py` |
-| `0.28.0` | **Verified** | Supported via `--harbor-bin` / `HARBOR_BIN`; `result.json` schema (`schema_version: 1`, `n_running_trials`, token/cost stats) covered in `test_task_ci_harbor_compat.py` and `tools/eval_receipt.py` |
+| `0.28.0` | **CI Baseline** | Default in GitHub Actions workflows, `tools/benchctl.py`, `tools/local_task_validation.py` and `tools/local_agent_rollout.sh`; clears stale `reward.txt`/`reward.json` before the verifier runs (fixes #128). `result.json` schema covered in `test_task_ci_harbor_compat.py` and `tools/eval_receipt.py` |
+| `0.22.0` | **Legacy (unsafe for scoring)** | Still parsed by `test_task_ci_harbor_compat.py`, but an agent can forge rewards via `/logs/verifier` (#128). Use only with `--harbor-bin` for historical comparisons |
 
 ## Local H20-3e Runner Overlay
 
