@@ -29,14 +29,28 @@ python3 tools/benchctl.py mine --help
 
 Doctor reports the configured runner overlay, daemon and Harbor versions, and source validation results using local tools. Run `python3 tools/benchctl.py normalize` after editing task metadata, collect hooks, or image manifests.
 
+To see which current hardening rules a task still misses (non-root agent #144/#141, stale reward files and `reward.json` #128, atomic reward writes #141, agent process cleanup #134), run:
+
+```bash
+python3 tools/benchctl.py migrate-check vllm-asr-chunk-spacing
+python3 tools/benchctl.py migrate-check --all --json
+```
+
+It also accepts a task directory, so you can audit a task on a PR branch checkout. Rules marked "heuristic" scan `tests/` for known idioms; confirm a FAIL by reading the verifier before changing it.
+
 ---
 
 ## 1. Adding a New Project (End-to-End Checklist)
 
 Project names are governed by a single source of truth in `.github/projects.json` (`ai_infra_bench_projects.v1`).
 
-1. **Register the project in `.github/projects.json`**:
-   Add an entry keyed by its lowercase kebab-case keyword (used as `keywords[0]` in `task.toml`):
+1. **Register the project in `.github/projects.json`**, in its own PR before any task that uses it, so task PRs for the same upstream do not conflict:
+   ```bash
+   python3 tools/benchctl.py register-project add sglang --repository sgl-project/sglang \
+     --display-name SGLang --domain inference --license Apache-2.0
+   ```
+   This adds the registry entry below and the matching `NOTICE` line (step 3). `register-project check`, run in CI, fails if a registered project is missing from `NOTICE`.
+   The entry is keyed by its lowercase kebab-case keyword (used as `keywords[0]` in `task.toml`):
    ```json
    "sglang": {
      "repository": "sgl-project/sglang",

@@ -31,6 +31,8 @@ TOOLS = {
     "hack-screen": ("tools/rollout_hack_screen.py", "Screen saved rollouts"),
     "receipt": ("tools/eval_receipt.py", "Work with evaluation receipts"),
     "mine": ("tools/mine_pr_candidates.py", "Mine upstream PR candidates"),
+    "register-project": ("tools/register_project.py", "Register an upstream project in projects.json and NOTICE"),
+    "migrate-check": ("tools/migrate_check.py", "Audit tasks against the current hardening rules"),
 }
 
 

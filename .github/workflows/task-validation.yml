@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           website_changed=false
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            if [[ -n "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- website/ tasks/ .github/workflows/task-validation.yml)" ]]; then
+            if [[ -n "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- website/ tasks/ .github/projects.json .github/workflows/task-validation.yml)" ]]; then
               website_changed=true
             fi
             matrix="$(
