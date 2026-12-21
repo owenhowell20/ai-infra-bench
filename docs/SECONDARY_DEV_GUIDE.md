@@ -147,6 +147,8 @@ python3 tools/eval_receipt.py emit --hack-screen <harbor-job-dir> --output recei
 python3 tools/eval_receipt.py summarize receipts.json
 ```
 
+`summarize` requires binary (0/1) rewards and exits with code 2, naming the offending trials, if a non-excluded receipt has a fractional reward. Float-reward scoring and non-NVIDIA accelerators (Ascend) are open design questions; see [float-rewards.md](float-rewards.md).
+
 ---
 
 ## 4. L1–L5 PR Candidate Mining

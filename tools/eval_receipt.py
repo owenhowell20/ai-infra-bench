@@ -113,7 +113,7 @@ def repetition_statistics(
             if trial is None:
                 continue
             reward = trial.get("reward")
-            if reward not in (0, 1) or type(reward) is bool:
+            if not _is_binary_reward(reward):
                 raise ValueError("Pass statistics require binary rewards")
             passed += int(reward)
         passes.append(passed)
@@ -423,6 +423,36 @@ def _group_label(receipt: dict[str, Any]) -> str:
     return f"{receipt.get('model') or 'unknown'}--{receipt.get('reasoning_effort') or 'default'}--{receipt.get('agent') or 'unknown'}"
 
 
+def _is_binary_reward(reward: Any) -> bool:
+    return type(reward) is not bool and reward in (0, 1)
+
+
+def _reject_non_binary_rewards(receipts: list[dict[str, Any]]) -> None:
+    """Fail loudly instead of silently dropping fractional rewards from pass statistics.
+
+    Missing rewards (``None``) keep their existing treatment: they are already marked
+    ``missing_reward``/excluded at emit time and contribute no trial. Any other reward
+    that is not exactly 0 or 1 would bias pass_rate if skipped, so it is an error until
+    float-reward scoring is designed (see docs/float-rewards.md).
+    """
+    offending = [
+        r for r in receipts
+        if r.get("reward") is not None and not _is_binary_reward(r.get("reward"))
+    ]
+    if not offending:
+        return
+    examples = ", ".join(
+        f"{r.get('task_id') or '?'}/{r.get('trial_name') or '?'}={r.get('reward')!r}"
+        for r in offending[:5]
+    )
+    more = f" (and {len(offending) - 5} more)" if len(offending) > 5 else ""
+    raise ValueError(
+        f"Pass statistics require binary rewards; {len(offending)} receipt(s) have "
+        f"non-binary rewards: {examples}{more}. Float-reward scoring is not supported "
+        "yet (see docs/float-rewards.md)"
+    )
+
+
 def summarize_receipts(
     receipts: list[dict[str, Any]],
     *,
@@ -443,7 +473,8 @@ def summarize_receipts(
     for group_id in sorted(grouped):
         all_items = grouped[group_id]
         valid = [r for r in all_items if include_excluded or not r.get("excluded")]
-        valid = [r for r in valid if r.get("reward") in (0, 1)]
+        _reject_non_binary_rewards(valid)
+        valid = [r for r in valid if _is_binary_reward(r.get("reward"))]
         valid_by_group[group_id] = valid
 
         n_valid = len(valid)
@@ -571,13 +602,17 @@ def main(argv: list[str] | None = None) -> int:
         payload: Any = receipts[0] if len(receipts) == 1 else {"schema_version": RECEIPT_SCHEMA_VERSION, "receipts": receipts}
     else:
         receipts = _load_receipt_files(args.receipt_files)
-        payload = summarize_receipts(
-            receipts,
-            include_excluded=args.include_excluded,
-            compare=tuple(args.compare) if args.compare else None,
-            bootstrap_samples=args.bootstrap_samples,
-            seed=args.seed,
-        )
+        try:
+            payload = summarize_receipts(
+                receipts,
+                include_excluded=args.include_excluded,
+                compare=tuple(args.compare) if args.compare else None,
+                bootstrap_samples=args.bootstrap_samples,
+                seed=args.seed,
+            )
+        except ValueError as exc:
+            print(f"eval_receipt summarize: error: {exc}", file=sys.stderr)
+            return 2
 
     rendered = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.output:

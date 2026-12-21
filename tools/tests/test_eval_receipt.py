@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
@@ -153,6 +153,65 @@ class EvalReceiptStatisticsTests(unittest.TestCase):
             self.assertEqual(summary["pareto_frontier"], ["gpt-6.2-sol--medium--codex"])
             self.assertEqual(summary["paired_comparison"]["discordant_a_pass_b_fail"], 1)
             self.assertEqual(summary["paired_comparison"]["discordant_a_fail_b_pass"], 0)
+
+
+def _receipt(task: str, reward, **extra):
+    return {
+        "schema_version": er.RECEIPT_SCHEMA_VERSION,
+        "task_id": task,
+        "trial_name": f"{task}__t01",
+        "model": "m",
+        "reasoning_effort": "high",
+        "agent": "a",
+        "reward": reward,
+        "cost_usd": 0.1,
+        "wall_clock_sec": 10.0,
+        "excluded": False,
+        **extra,
+    }
+
+
+class NonBinaryRewardTests(unittest.TestCase):
+    def test_summarize_rejects_fractional_rewards_instead_of_dropping_them(self):
+        for bad in (0.5, 0.999, 2, -1, float("nan"), True, "1"):
+            with self.subTest(reward=bad):
+                receipts = [_receipt("t1", 1), _receipt("t2", 0), _receipt("t3", bad)]
+                with self.assertRaisesRegex(ValueError, r"require binary rewards; 1 receipt\(s\).*t3/t3__t01"):
+                    er.summarize_receipts(receipts)
+
+    def test_binary_float_missing_and_excluded_rewards_keep_existing_handling(self):
+        receipts = [
+            _receipt("t1", 1),
+            _receipt("t2", 0.0),
+            _receipt("t3", 1.0),
+            _receipt("t4", None, excluded=True, exclusion_reasons=["missing_reward"]),
+            _receipt("t5", 0.5, excluded=True),
+        ]
+        (group,) = er.summarize_receipts(receipts)["groups"]
+        self.assertEqual(group["valid_trials"], 3)
+        self.assertEqual(group["passed_trials"], 2)
+        self.assertEqual(group["excluded_trials"], 2)
+        # Including excluded receipts surfaces the fractional reward loudly.
+        with self.assertRaisesRegex(ValueError, "t5/t5__t01=0.5"):
+            er.summarize_receipts(receipts, include_excluded=True)
+        # A missing reward on its own is still skipped, not an error.
+        er.summarize_receipts(receipts[:4], include_excluded=True)
+
+    def test_summarize_cli_exits_nonzero_with_clear_message(self):
+        with tempfile.TemporaryDirectory() as raw_tmp:
+            rec_file = Path(raw_tmp) / "receipts.json"
+            rec_file.write_text(json.dumps([_receipt("t1", 1), _receipt("t2", 0.25)]))
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                rc = er.main(["summarize", str(rec_file)])
+            self.assertEqual(rc, 2)
+            self.assertEqual(out.getvalue(), "")
+            self.assertIn("non-binary rewards", err.getvalue())
+            self.assertIn("docs/float-rewards.md", err.getvalue())
+
+    def test_repetition_statistics_still_reject_non_binary_rewards(self):
+        with self.assertRaisesRegex(ValueError, "binary rewards"):
+            er.repetition_statistics([[{"reward": 0.5}]], 1)
 
 
 if __name__ == "__main__":
