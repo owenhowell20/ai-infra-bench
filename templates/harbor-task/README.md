@@ -13,8 +13,11 @@ keywords for subsystem and topic labels instead of a separate `subsystems` field
 CI (`.github/scripts/task_ci.py`) and the website (`website/scripts/generate-task-data.mjs`) both validate the leading keyword
 against the registry.
 
-Keep only `domain`, `task_type`, `base_commit`, and `dependency_cutoff` in
-`[metadata]`, in that order. Require an explicit `domain`: `inference`,
+Keep only `domain`, the optional `layer`, `task_type`, `base_commit`, and
+`dependency_cutoff` in `[metadata]`, in that order. Set `layer` to `L1`–`L5`
+only when the task clearly belongs to one layer of the
+[L1–L5 Core AI System Stack](../../docs/SECONDARY_DEV_GUIDE.md#l1l5-core-ai-system-stack);
+omit it otherwise. Require an explicit `domain`: `inference`,
 `training`, or `agent_harness`. The current 30-task vLLM corpus uses `inference`.
 Domain describes the area of AI infrastructure work; `task_type` describes the
 kind of change. Harbor 0.22 does not preserve custom fields in `[task]`.

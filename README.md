@@ -100,6 +100,17 @@ export AI_INFRA_RUNNER_CLASSES_OVERLAY=examples/runner-classes.h20-3e.json
 python3 .github/scripts/task_ci.py validate
 ```
 
+## Task distribution
+
+Generate the current task distribution (by project, `[metadata].domain`, GPU count with the GPU share, and optional `[metadata].layer` L1–L5) from `tasks/*/task.toml` instead of maintaining a table by hand:
+
+```bash
+python3 tools/benchctl.py distribution          # text tables
+python3 tools/benchctl.py distribution --json   # machine-readable report
+```
+
+Tasks without a `layer` are reported as `Harness` (for `agent_harness` tasks) or `unclassified`. See the [L1–L5 Core AI System Stack](docs/SECONDARY_DEV_GUIDE.md#l1l5-core-ai-system-stack).
+
 ## Fork & Upstream Sync Policy
 
 - Keep upstream-compatible files (`.github/runner-classes.json`, existing `tasks/vllm-*` and `tasks/pi-*` tasks) cleanly isolated from local runner overlays (`examples/runner-classes.*.json`) and new project additions (`.github/projects.json`).

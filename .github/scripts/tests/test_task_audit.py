@@ -75,6 +75,12 @@ class TaskAuditTests(unittest.TestCase):
 
             reset()
             check(True)
+            for layer in ("L1", "L5"):
+                with self.subTest(layer=layer):
+                    reset()
+                    field("metadata", "layer", layer)
+                    check(True)
+            reset()
             for section, key, value in (
                 ("", "schema_version", "0.0"), ("", "schema_version", None),
                 ("", "publication_state", "published"),
@@ -92,6 +98,8 @@ class TaskAuditTests(unittest.TestCase):
                 ("task", "keywords", ["vllm", "<subsystem>"]),
                 ("metadata", "domain", "other"), ("metadata", "domain", None),
                 ("metadata", "task_type", "other"), ("metadata", "source_ids", ["old"]),
+                ("metadata", "layer", "L6"), ("metadata", "layer", "l3"),
+                ("metadata", "layer", 3), ("metadata", "layer", ""),
                 ("metadata", "base_commit", "invalid"),
                 ("metadata", "dependency_cutoff", "not-a-date"),
                 ("metadata", "dependency_cutoff", "2026-02-30T00:00:00Z"),

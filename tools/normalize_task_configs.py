@@ -17,7 +17,7 @@ SECTION_ORDER = (
 KEY_ORDER = {
     "": ("schema_version", "artifacts", "source"),
     "task": ("name", "version", "description", "keywords", "authors"),
-    "metadata": ("domain", "task_type", "base_commit", "dependency_cutoff"),
+    "metadata": ("domain", "layer", "task_type", "base_commit", "dependency_cutoff"),
     "environment": (
         "workdir", "os", "docker_image", "cpus", "memory_mb", "storage_mb",
         "gpus", "gpu_types", "network_mode", "allowed_hosts", "build_timeout_sec",

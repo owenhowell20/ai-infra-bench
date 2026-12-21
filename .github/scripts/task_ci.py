@@ -36,6 +36,9 @@ RUNNER_CLASSES_OVERLAY_ENV = "AI_INFRA_RUNNER_CLASSES_OVERLAY"
 ENV_HASH_EXCLUDES = {"image-manifest.json", ".DS_Store"}
 TASK_DOMAINS = ("inference", "training", "agent_harness")
 TASK_TYPES = ("feature", "bugfix", "performance")
+# Optional [metadata].layer: the L1–L5 Core AI System Stack area (docs/SECONDARY_DEV_GUIDE.md).
+TASK_LAYERS = ("L1", "L2", "L3", "L4", "L5")
+REQUIRED_METADATA = ("domain", "task_type", "base_commit", "dependency_cutoff")
 REQUIRED_FILES = (
     "instruction.md", "environment/Dockerfile", "environment/image-manifest.json",
     "environment/lock/manifest.json", "tests/test.sh", "validation/ci-cases.json",
@@ -480,7 +483,11 @@ def _project_config(config: dict[str, Any], slug: str, text: str) -> None:
         _require(not {"cpu", "gpu"} & set(re.findall(r"[a-z0-9]+", word.lower())), "keywords must not contain CPU/GPU tags")
 
     metadata = config["metadata"]
-    _require(set(metadata) == set(KEY_ORDER["metadata"]), "metadata must contain domain, task_type, base_commit, and dependency_cutoff")
+    _require(
+        set(REQUIRED_METADATA) <= set(metadata) <= set(KEY_ORDER["metadata"]),
+        "metadata must contain domain, task_type, base_commit, and dependency_cutoff, plus optional layer",
+    )
+    _require("layer" not in metadata or metadata["layer"] in TASK_LAYERS, f"layer must be one of {', '.join(TASK_LAYERS)} when set")
     _require(metadata.get("task_type") in TASK_TYPES, f"task_type must be one of {', '.join(TASK_TYPES)}")
     _require(isinstance(metadata.get("base_commit"), str) and bool(re.fullmatch(r"[0-9a-f]{40}", metadata["base_commit"])), "base_commit must be a full commit SHA")
     cutoff = metadata.get("dependency_cutoff")

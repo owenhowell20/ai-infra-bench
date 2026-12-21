@@ -14,6 +14,13 @@ Task proposals focus on five areas.
 
 Existing `agent_harness` tasks remain supported.
 
+Tag a task with its layer through the optional `[metadata].layer` field (`L1`–`L5`). CI rejects any other value; omit the field when a task spans several layers or none, and it is reported as `unclassified` (or `Harness` for `agent_harness` tasks). Check the current distribution against these areas with:
+
+```bash
+python3 tools/benchctl.py distribution
+python3 tools/benchctl.py distribution --json
+```
+
 ## Local Developer Checks
 
 Run the local developer checks from the repository root.

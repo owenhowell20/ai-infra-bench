@@ -14,6 +14,9 @@ keywords = ["vllm", "<subsystem>", "<topic>"]
 [metadata]
 # AI infrastructure area: inference, training, or agent_harness.
 domain = "inference"
+# Optional L1–L5 Core AI System Stack layer (docs/SECONDARY_DEV_GUIDE.md):
+# L1, L2, L3, L4, or L5. Omit when the task does not clearly fit one layer.
+# layer = "L5"
 task_type = "<feature|bugfix|performance>"
 base_commit = "<40-char-sha>"
 dependency_cutoff = "<YYYY-MM-DDTHH:MM:SSZ>"

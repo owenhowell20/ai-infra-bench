@@ -31,6 +31,7 @@ TOOLS = {
     "hack-screen": ("tools/rollout_hack_screen.py", "Screen saved rollouts"),
     "receipt": ("tools/eval_receipt.py", "Work with evaluation receipts"),
     "mine": ("tools/mine_pr_candidates.py", "Mine upstream PR candidates"),
+    "distribution": ("tools/task_distribution.py", "Report task counts by project, domain, GPUs, and layer"),
 }
 
 
