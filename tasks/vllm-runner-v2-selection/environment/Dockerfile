@@ -104,7 +104,25 @@ RUN set -eux; \
 
 RUN ln -s /usr/local/go/bin/go /usr/local/bin/go && ln -s /usr/local/go/bin/gofmt /usr/local/bin/gofmt
 
-ENV PATH=/workspace/repo/.venv/bin:/usr/local/go/bin:${PATH} \
+# The agent owns /workspace/repo/.venv, so it must never be on the image-wide
+# PATH: Harbor runs root commands (the verifier's `bash -c`, its `chmod +x` of
+# tests/test.sh) with this environment, and a planted .venv/bin/bash would run
+# as root. Non-root shells still get the venv first through a root-owned hook,
+# loaded by non-interactive bash (BASH_ENV), login shells (/etc/profile.d) and
+# interactive bash (/etc/bash.bashrc).
+RUN set -eux; \
+    printf '%s\n' \
+      '# Prepend the task venv for non-root shells only; root keeps the system PATH.' \
+      'if [ "${EUID:-$(id -u)}" -ne 0 ]; then' \
+      '  case ":$PATH:" in *:/workspace/repo/.venv/bin:*) ;; *) PATH="/workspace/repo/.venv/bin:$PATH" ;; esac' \
+      '  export PATH' \
+      'fi' > /etc/aib-agent-path.sh; \
+    chmod 0644 /etc/aib-agent-path.sh; \
+    ln -s /etc/aib-agent-path.sh /etc/profile.d/zz-aib-agent-path.sh; \
+    printf '\n. /etc/aib-agent-path.sh\n' >> /etc/bash.bashrc
+
+ENV PATH=/usr/local/go/bin:${PATH} \
+    BASH_ENV=/etc/aib-agent-path.sh \
     VIRTUAL_ENV=/workspace/repo/.venv \
     PRE_COMMIT_HOME=/home/agent/.cache/pre-commit \
     PYTHONPATH=/workspace/repo \

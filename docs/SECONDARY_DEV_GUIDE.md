@@ -96,7 +96,7 @@ For any Python AI-infra project (`verl`, `sglang`, `torchtitan`, `LMCache`, etc.
 
 ### Using `templates/python-harbor-nonroot/verifier_lib.py`
 
-Import `verifier_lib.py` inside your task's root-owned verifier runner to satisfy the formal threat model (`TM-1`..`TM-9` in `templates/harbor-task/README.md`):
+Import `verifier_lib.py` inside your task's root-owned verifier runner to satisfy the formal threat model (`TM-1`..`TM-10` in `templates/harbor-task/README.md`):
 
 - `terminate_agent_processes(agent_uid)` — convergent two-clean-scan `/proc` cleanup with startup-time-bounded keepalive exemption (`TM-2`).
 - `copy_tree_nofollow(src_dir, dst_dir)` — safe `O_NOFOLLOW | O_NONBLOCK` + `fstat` read-only snapshot (`0555`/`0444`), rejecting symlinks and FIFOs without ever running `chmod` on agent-owned trees (`TM-3`).

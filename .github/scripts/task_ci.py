@@ -552,6 +552,63 @@ def _is_forbidden_artifact_path(rel_path: PurePath) -> bool:
     return bool(parts) and parts[-1].lower().endswith(".zip")
 
 
+# Harbor runs root commands (the verifier's `bash -c`, its `chmod +x` of the test
+# script) with the image-wide environment, so no image-wide PATH entry may point
+# into a directory the agent can write: a planted `bash` there would run as root.
+# Give the agent tool directories through a root-owned shell hook instead (see
+# tasks/vllm-runner-v2-selection/environment/Dockerfile).
+AGENT_WRITABLE_PATH_PREFIXES: tuple[str, ...] = (
+    "/workspace", "/home", "/tmp", "/var/tmp", "/dev/shm", "/logs", "/app", "/run/user",
+)
+
+
+def _dockerfile_instructions(text: str) -> list[str]:
+    """Return Dockerfile instructions with line continuations joined and comments dropped."""
+    instructions: list[str] = []
+    current = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not current and (not line or line.startswith("#")):
+            continue
+        if current and line.startswith("#"):
+            continue
+        if line.endswith("\\"):
+            current += line[:-1] + " "
+            continue
+        current += line
+        instructions.append(current)
+        current = ""
+    if current:
+        instructions.append(current)
+    return instructions
+
+
+def image_path_violations(dockerfile_text: str) -> list[str]:
+    """Return image-wide PATH entries that are relative or inside agent-writable trees."""
+    violations: list[str] = []
+    for instruction in _dockerfile_instructions(dockerfile_text):
+        keyword, _, rest = instruction.partition(" ")
+        if keyword.upper() != "ENV":
+            continue
+        try:
+            tokens = shlex.split(rest)
+        except ValueError:
+            violations.append(f"unparseable ENV instruction: {instruction[:80]}")
+            continue
+        values = [token[len("PATH="):] for token in tokens if token.startswith("PATH=")]
+        if len(tokens) == 2 and tokens[0] == "PATH":  # legacy `ENV PATH value` form
+            values.append(tokens[1])
+        for value in values:
+            for entry in value.split(":"):
+                if entry in {"$PATH", "${PATH}"}:
+                    continue
+                if not entry.startswith("/"):
+                    violations.append(f"PATH entry {entry!r} is not an absolute directory")
+                elif any(entry == prefix or entry.startswith(prefix + "/") for prefix in AGENT_WRITABLE_PATH_PREFIXES):
+                    violations.append(f"PATH entry {entry} is in an agent-writable tree")
+    return violations
+
+
 def _check_task_hygiene(task_dir: Path) -> None:
     violations: list[str] = []
     for root, dirnames, filenames in os.walk(task_dir, followlinks=False):
@@ -675,6 +732,12 @@ def validate_task(task_dir: Path) -> None:
         check_embedded_requirements(
             environment / "Dockerfile",
             environment / "lock/requirements.txt",
+        )
+        path_violations = image_path_violations((environment / "Dockerfile").read_text())
+        _require(
+            not path_violations,
+            "image-wide PATH must not include agent-writable or relative directories, because Harbor "
+            "runs root verifier commands with it: " + "; ".join(path_violations),
         )
 
         # Keep the existing release-layout checks in the shared entry point.

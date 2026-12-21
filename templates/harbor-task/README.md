@@ -203,7 +203,7 @@ Both commands verify recorded hashes against current files. They do not refresh
 stale hashes or change image IDs. Resolve mismatches against the actual build;
 matching file hashes alone do not establish a successful build or verification.
 
-## Verifier Threat Model (`TM-1`..`TM-9`)
+## Verifier Threat Model (`TM-1`..`TM-10`)
 
 Harbor's default shared verifier runs inside the agent's container after the agent finishes. Every non-trivial task verifier and its negative cheat controls in `validation/ci-cases.json` should account for the following formal threat model (implemented as reusable primitives in `templates/python-harbor-nonroot/verifier_lib.py`):
 
@@ -218,3 +218,4 @@ Harbor's default shared verifier runs inside the agent's container after the age
 | **TM-7** | Verifier / `/proc` / env snooping | Candidate inspects `/tests`, `/solution`, `/trusted`, `/proc`, `sys.argv`, or test env vars to alter behavior during verification. | Keep verifier scripts/expectations out of unprivileged readable paths, strip environment with `env -i`, and screen real rollouts with `tools/rollout_hack_screen.py`. |
 | **TM-8** | Reward / log tampering or fail-open | A verifier crash can leave an invalid or partial reward. | Initialize both rewards to `0` at verifier start, grade in a root-owned directory, and publish the final binary reward atomically. |
 | **TM-9** | Harbor verifier log directory and reward precedence | Harbor 0.22.0 gives a pre-existing `reward.json` precedence over `reward.txt` and opens `test-stdout.txt` before the verifier entry point in an agent-writable directory (issue #128). | Run `sanitize_verifier_log_dir` before grading and atomically publish `reward.txt` and `reward.json` with mode `0644`. Upgrade the host Harbor CLI to 0.25.0 or newer (0.28.0 for current local validation) to address log redirection that occurs before the verifier starts. |
+| **TM-10** | Agent-writable directories on the image-wide `PATH` | Harbor runs root commands in the task container with the image environment (the verifier's `bash -c` and its `chmod +x` of `tests/test.sh`, neither of which gets `[verifier].env`). An agent-owned directory on `PATH`, such as a venv under `/workspace`, lets the agent plant `bash`, `id` or `mktemp` that then run as root. | Keep every image-wide `PATH` entry root-owned; `task_ci.py validate` rejects entries under `/workspace`, `/home`, `/tmp`, `/app` and other agent-writable trees. Give the agent its tool directories through a root-owned shell hook that only extends `PATH` for non-root users (`BASH_ENV`, `/etc/profile.d`, `/etc/bash.bashrc`), as `vllm-runner-v2-selection` does. |

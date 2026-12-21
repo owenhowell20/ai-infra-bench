@@ -17,7 +17,7 @@ New task proposals follow the **L1–L5 Core AI System Stack**. Existing tasks w
    AI_INFRA_RUNNER_CLASSES_OVERLAY)  │
                                      ├──► tasks/<task-id>/
 templates/                           │      ├── task.toml (schema 1.4 + [[verifier.collect]])
- ├── harbor-task/ (contract + TM-1..9)      ├── instruction.md
+ ├── harbor-task/ (contract + TM-1..10)     ├── instruction.md
  ├── vllm-harbor-all-in-one/         │      ├── environment/ (Dockerfile, lock/, image-manifest.json)
  ├── pi-harbor-node/                 │      ├── solution/ (solve.sh, oracle.patch)
  └── python-harbor-nonroot/          │      ├── tests/ (root verifier + verifier_lib.py)
@@ -104,5 +104,5 @@ python3 .github/scripts/task_ci.py validate
 
 - Keep upstream-compatible files (`.github/runner-classes.json`, existing `tasks/vllm-*` and `tasks/pi-*` tasks) cleanly isolated from local runner overlays (`examples/runner-classes.*.json`) and new project additions (`.github/projects.json`).
 - All new Python tools under `tools/` and `templates/python-harbor-nonroot/` use Python 3.12+ stdlib only, provide `--help`, include offline unit tests under `tests/`, and are executed by `.github/workflows/ci-runner-tests.yml`.
-- See [docs/SECONDARY_DEV_GUIDE.md](docs/SECONDARY_DEV_GUIDE.md), [templates/harbor-task/README.md](templates/harbor-task/README.md), and [CONTRIBUTING.md](CONTRIBUTING.md) for full contributor workflows and the formal verifier threat model (`TM-1`..`TM-9`).
+- See [docs/SECONDARY_DEV_GUIDE.md](docs/SECONDARY_DEV_GUIDE.md), [templates/harbor-task/README.md](templates/harbor-task/README.md), and [CONTRIBUTING.md](CONTRIBUTING.md) for full contributor workflows and the formal verifier threat model (`TM-1`..`TM-10`).
 - Attribution and third-party upstream project licenses are documented in [NOTICE](NOTICE) and [LICENSE](LICENSE).
