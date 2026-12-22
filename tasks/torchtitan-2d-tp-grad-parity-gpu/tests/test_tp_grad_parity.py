@@ -213,6 +213,9 @@ def _run_case(case: dict):
     ref_meta, ref_grads = _result(ref_dir)
     cand_dir = _launch(WORK / "cand", case, 4, init_path, case_dir / "cand", f"{name}.candidate")
     cand_meta, cand_grads = _result(cand_dir)
+    # Keep the observed layout with the logs for debugging.
+    (LOG_DIR / f"{name}.candidate-layout.json").write_text(json.dumps(
+        {k: v for k, v in cand_meta.items() if k != "loss"}, indent=1, sort_keys=True))
     return ref_meta, ref_grads, cand_meta, cand_grads
 
 

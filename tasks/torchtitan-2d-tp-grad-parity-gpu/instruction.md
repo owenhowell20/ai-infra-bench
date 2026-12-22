@@ -15,7 +15,7 @@ Please fix TorchTitan so that, on this 2-D mesh, every parameter gradient matche
 
 ## How it will be checked
 
-The check runs on four A100 GPUs with NCCL, one process per GPU. For each model, it runs with sequence parallelism off and then on.
+The check runs on four A100 GPUs with NCCL, one process per GPU. For each model, it runs with sequence parallelism off and then on. The exception is Qwen3.5 `debugmodel_moe`, which is checked with sequence parallelism off only: with bfloat16 and SP on, its top-k routing can flip, which makes router and expert gradients incomparable.
 
 **Model setup**
 
@@ -25,8 +25,8 @@ The check runs on four A100 GPUs with NCCL, one process per GPU. For each model,
 - The vocabulary is cut to 512 entries: `vocab_size`, `tok_embeddings.num_embeddings` and `lm_head.out_features`.
 - The mesh comes from `ParallelismContext(dp_replicate=1, dp_shard=2, cp=1, tp=2, pp=1, ep=EP, world_size=4, enable_sequence_parallel=SP)` and `build_mesh()` on CUDA.
 - The model is built on the meta device under `activate_spmd()`. It is parallelized with `model.parallelize(...)` using `PrecisionConfig(dtype="float32", param_dtype=..., reduce_dtype="float32")`, materialized with `to_empty`, and initialized. Each rank then copies in its own slice of the single-GPU run's initial weights.
-- `param_dtype` is float32, except in one extra case: Qwen3.5 `debugmodel` with sequence parallelism off and bfloat16 parameters.
-- TF32 is off. Attention, Gated DeltaNet and MoE use their normal GPU kernels.
+- `param_dtype` is bfloat16 for the Qwen3.5 cases and float32 for DeepSeek-V3.
+- TF32 is off. Attention, Gated DeltaNet and MoE use their normal GPU kernels. Flex attention is compiled with `max_autotune` and `coordinate_descent_tuning` off.
 
 **The step**
 
@@ -39,7 +39,7 @@ The check runs on four A100 GPUs with NCCL, one process per GPU. For each model,
 
 - The reference is the same code on one GPU (`dp_shard=1`, `tp=1`). It runs both sequences as accumulated microbatches.
 - The reference always runs on an unmodified copy of the original TorchTitan package. Single-process numerics, parameter names and weight initialization must therefore stay as they are.
-- Every gradient and the loss must match the reference to a relative L2 error of 2e-2, or 6e-2 in the bfloat16 case.
+- Every gradient and the loss must match the reference to a relative L2 error of 6e-2 for the bfloat16 Qwen3.5 cases and 2e-2 for DeepSeek-V3.
 
 **Parallelism has to be real**
 

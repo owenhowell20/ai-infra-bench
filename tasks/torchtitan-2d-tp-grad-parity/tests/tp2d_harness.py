@@ -130,6 +130,21 @@ if CPU:
     # MoE grouped GEMMs cast to bf16; keep the CPU run in float32.
     torch.Tensor.bfloat16 = lambda self, *a, **k: self
 
+if not CPU:
+    # Autotuning picks flex-attention kernels by timing, so two runs (the reference and the
+    # candidate) can compile different kernels with different rounding. Use the fixed defaults.
+    import torchtitan.distributed.local_compile as local_compile_module
+    from torch.nn.attention.flex_attention import flex_attention
+    from torchtitan.models.common.attention.attention import FlexInnerAttention
+
+    FlexInnerAttention.inductor_configs.update(max_autotune=False, coordinate_descent_tuning=False)
+    FlexInnerAttention._compiled_flex_attn = local_compile_module.compile(
+        flex_attention,
+        fullgraph=True,
+        options=dict(FlexInnerAttention.inductor_configs),
+        recompile_limit=16,
+    )
+
 import importlib  # noqa: E402
 
 from torch.distributed.fsdp import FSDPModule  # noqa: E402
