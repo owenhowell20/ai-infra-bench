@@ -1,0 +1,10 @@
+{
+  "image_id": "sha256:2cf76a3f70b475c50e6ae5d49c42414942b43c689a4a1ccb6fe681b55b422912",
+  "files": {
+    "Dockerfile": "e4d0ef3f212597e6abbc3ef39616b4e6201a35081d828c216a0d8e8eb77a09d4",
+    "lock/requirements.txt": "9c24c42ace5ad4dcf24ccec286bdd6ed1a92598fa9e8afd4a25ee88ce81a2d3f",
+    "lock/manifest.json": "bd49be08ab2a23d90f634f20423b8ee9460ce71aba25e9b75b654df37bb223d5",
+    "lock/extras.in": "4f6237cce6be5cf54e819a1b6ae26d5f1c52089d821570f9f9da867df3b28684",
+    "python-template.json": "95a89da304945c7c2ce27ebb6b759d296e4f41092ae09387ae42342cfe2410c2"
+  }
+}

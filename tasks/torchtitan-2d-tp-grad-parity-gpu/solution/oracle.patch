@@ -1,0 +1,74 @@
+diff --git a/torchtitan/models/deepseek_v3/sharding.py b/torchtitan/models/deepseek_v3/sharding.py
+index 453997f17..f4758ecb9 100644
+--- a/torchtitan/models/deepseek_v3/sharding.py
++++ b/torchtitan/models/deepseek_v3/sharding.py
+@@ -46,11 +46,14 @@ def mtp_block_sharding_config(*, enable_sp: bool) -> ShardingConfig | None:
+ 
+ 
+ def mtp_projection_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+-    """MTP ``eh_proj``: replicated weight over residual-layout activations."""
++    """
++    MTP ``eh_proj`` over residual-layout activations.
++    Weight is unsharded@TP: R if SP (pending BWD AR handled by FSDP), else I.
++    """
+     activation = residual_activation_placement(enable_sp=enable_sp)
+     return ShardingConfig(
+         state_shardings={
+-            "weight": dense_param_placement(tp=spmd.R),
++            "weight": dense_param_placement(tp=spmd.R if enable_sp else spmd.I),
+         },
+         input_shardings={"input": activation},
+         output_shardings=activation,
+diff --git a/torchtitan/models/qwen3_5/flavors.py b/torchtitan/models/qwen3_5/flavors.py
+index 31d9b6119..f7ad44893 100644
+--- a/torchtitan/models/qwen3_5/flavors.py
++++ b/torchtitan/models/qwen3_5/flavors.py
+@@ -81,7 +81,6 @@ from .rope import MRoPE
+ from .sharding import (
+     attention_sharding_config,
+     conv_weight_sharding_config,
+-    decoder_norm_sharding_config,
+     gated_delta_net_sharding_config,
+     gated_rms_norm_sharding_config,
+     inner_gated_delta_net_sharding_config,
+@@ -546,8 +545,7 @@ def _build_qwen35_layers(
+                     enable_sp=enable_sp,
+                 ),
+                 attention_norm=_offset_norm(
+-                    dim,
+-                    sharding_config=decoder_norm_sharding_config(enable_sp=enable_sp),
++                    dim, sharding_config=norm_sharding_config(enable_sp=enable_sp)
+                 ),
+                 ffn_norm=_offset_norm(
+                     dim, sharding_config=norm_sharding_config(enable_sp=enable_sp)
+@@ -641,8 +639,7 @@ def _build_qwen35_moe_layers(
+                     enable_sp=enable_sp,
+                 ),
+                 attention_norm=_offset_norm(
+-                    dim,
+-                    sharding_config=decoder_norm_sharding_config(enable_sp=enable_sp),
++                    dim, sharding_config=norm_sharding_config(enable_sp=enable_sp)
+                 ),
+                 ffn_norm=_offset_norm(
+                     dim, sharding_config=norm_sharding_config(enable_sp=enable_sp)
+diff --git a/torchtitan/models/qwen3_5/sharding.py b/torchtitan/models/qwen3_5/sharding.py
+index 77988fcd7..58f083c3f 100644
+--- a/torchtitan/models/qwen3_5/sharding.py
++++ b/torchtitan/models/qwen3_5/sharding.py
+@@ -45,16 +45,6 @@ def transformer_block_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+     )
+ 
+ 
+-def decoder_norm_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+-    """Pre-attention norm: Replicate weight, residual-layout activations."""
+-    activation_layout = residual_activation_placement(enable_sp=enable_sp)
+-    return ShardingConfig(
+-        state_shardings={"weight": dense_param_placement(tp=spmd.R)},
+-        input_shardings={"input": activation_layout},
+-        output_shardings=activation_layout,
+-    )
+-
+-
+ def attention_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+     """Full-attention boundary: ``x_TD`` in and out in the residual layout."""
+     layout = residual_activation_placement(enable_sp=enable_sp)

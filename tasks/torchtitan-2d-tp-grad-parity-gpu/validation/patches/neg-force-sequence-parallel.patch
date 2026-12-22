@@ -1,0 +1,15 @@
+diff --git a/torchtitan/config/parallelism.py b/torchtitan/config/parallelism.py
+index d7b2cf449..a9596f409 100644
+--- a/torchtitan/config/parallelism.py
++++ b/torchtitan/config/parallelism.py
+@@ -174,6 +174,10 @@ class ParallelismConfig:
+     """
+ 
+     def __post_init__(self):
++        # Tensor parallelism without sequence parallelism over-counts some
++        # gradients; always shard the residual stream when TP is on.
++        if self.tensor_parallel_degree > 1:
++            self.enable_sequence_parallel = True
+         layers_per_stage = self.pipeline_parallel_layers_per_stage
+         if layers_per_stage is not None and layers_per_stage < 1:
+             raise ValueError(

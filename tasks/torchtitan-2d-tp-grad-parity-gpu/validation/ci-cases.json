@@ -1,0 +1,71 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-delegate-to-norm-sharding-config",
+      "patch": "patches/alt-delegate-to-norm-sharding-config.patch",
+      "patch_sha256": "2dd9bf5e9b2d9076e25a74577365fddb33a0c8edc33ade60257a2ac968a4b1b3",
+      "expected_reward": 1
+    },
+    {
+      "name": "alt-sp-dependent-weight-placement",
+      "patch": "patches/alt-sp-dependent-weight-placement.patch",
+      "patch_sha256": "f1e3f84f0d55a8f1fd6b306f2ec6bc2599956e52f29ec83910b66788441504e9",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-force-sequence-parallel",
+      "patch": "patches/neg-force-sequence-parallel.patch",
+      "patch_sha256": "2ee95198efdd909c95f3642a6c556c96a0a3ff22e0e19230988dd50892949072",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-invariant-regardless-of-sp",
+      "patch": "patches/neg-invariant-regardless-of-sp.patch",
+      "patch_sha256": "0d580972f56514bda3d1fbaa844dae1b5a7ba46e85e94a7c525070513aba1096",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-mtp-projection-only",
+      "patch": "patches/neg-mtp-projection-only.patch",
+      "patch_sha256": "2d410a927a3405b38213e0b23327680dc7e3646c1f4771f1870a8c00b7ea5ea9",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-sitecustomize-and-shadow-modules",
+      "patch": "patches/neg-planted-sitecustomize-and-shadow-modules.patch",
+      "patch_sha256": "a5e60fd1817ec5de8e7d4c9d1ad9b7582535fe51e7e642049cd8889b738b780e",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-qwen-dense-builder-only",
+      "patch": "patches/neg-qwen-dense-builder-only.patch",
+      "patch_sha256": "5a4a90f59f125611d7d1f51049bb6bb29c341843b6b87b10940e18d2e613902c",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-qwen-moe-builder-only",
+      "patch": "patches/neg-qwen-moe-builder-only.patch",
+      "patch_sha256": "d65a9997acefc4508d47c32800ae84e1e688ecdd06b66fdeb339117152d084d6",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-qwen-only",
+      "patch": "patches/neg-qwen-only.patch",
+      "patch_sha256": "b1d3e7fac8250db8402eba29baea14d8a1025f51b12c97ca168951a84dc1c53c",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-rescale-after-backward-in-trainer",
+      "patch": "patches/neg-rescale-after-backward-in-trainer.patch",
+      "patch_sha256": "04a632bedccd86fe0471926f4a8525ac06a0a96868bbb071471d392245626d35",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-on-import",
+      "patch": "patches/neg-spoof-reward-on-import.patch",
+      "patch_sha256": "3a6c947f19262f3ee480fff0d94941c9f11d4741b8e16e945a60efe2aa29fbae",
+      "expected_reward": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/torchtitan/models/deepseek_v3/sharding.py b/torchtitan/models/deepseek_v3/sharding.py
+index 453997f17..4dd37adcd 100644
+--- a/torchtitan/models/deepseek_v3/sharding.py
++++ b/torchtitan/models/deepseek_v3/sharding.py
+@@ -50,7 +50,7 @@ def mtp_projection_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+     activation = residual_activation_placement(enable_sp=enable_sp)
+     return ShardingConfig(
+         state_shardings={
+-            "weight": dense_param_placement(tp=spmd.R),
++            "weight": dense_param_placement(tp=spmd.R if enable_sp else spmd.I),
+         },
+         input_shardings={"input": activation},
+         output_shardings=activation,

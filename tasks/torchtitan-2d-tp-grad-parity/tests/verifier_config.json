@@ -1,0 +1,63 @@
+{
+  "repo": "/workspace/torchtitan",
+  "device": "cpu",
+  "rtol": 0.0001,
+  "run_timeout_sec": 1500,
+  "tp_sharded_patterns": [
+    "tok_embeddings.weight",
+    "lm_head.weight",
+    "feed_forward.w2.weight",
+    "attention.wo.weight",
+    "attention.out_proj.weight"
+  ],
+  "cases": [
+    {
+      "name": "qwen3_5-debugmodel-sp-off",
+      "model": "qwen3_5",
+      "flavor": "debugmodel",
+      "sp": false,
+      "min_tp_sharded": 60
+    },
+    {
+      "name": "qwen3_5-debugmodel-sp-on",
+      "model": "qwen3_5",
+      "flavor": "debugmodel",
+      "sp": true,
+      "min_tp_sharded": 60
+    },
+    {
+      "name": "qwen3_5-debugmodel_moe-sp-off",
+      "model": "qwen3_5",
+      "flavor": "debugmodel_moe",
+      "ep": 2,
+      "sp": false,
+      "min_tp_sharded": 30
+    },
+    {
+      "name": "qwen3_5-debugmodel_moe-sp-on",
+      "model": "qwen3_5",
+      "flavor": "debugmodel_moe",
+      "ep": 2,
+      "sp": true,
+      "min_tp_sharded": 30
+    },
+    {
+      "name": "deepseek_v3-debugmodel-mtp-sp-off",
+      "model": "deepseek_v3",
+      "flavor": "debugmodel",
+      "mtp": 1,
+      "ep": 2,
+      "sp": false,
+      "min_tp_sharded": 30
+    },
+    {
+      "name": "deepseek_v3-debugmodel-mtp-sp-on",
+      "model": "deepseek_v3",
+      "flavor": "debugmodel",
+      "mtp": 1,
+      "ep": 2,
+      "sp": true,
+      "min_tp_sharded": 30
+    }
+  ]
+}
