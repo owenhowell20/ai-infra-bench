@@ -1,0 +1,114 @@
+diff --git a/grain/_src/python/dataset/transformations/mix.py b/grain/_src/python/dataset/transformations/mix.py
+index 060c457..b4acd08 100644
+--- a/grain/_src/python/dataset/transformations/mix.py
++++ b/grain/_src/python/dataset/transformations/mix.py
+@@ -303,16 +303,22 @@ class _MixedDatasetIterator(dataset.DatasetIterator[T]):
+     )
+     parent_states_lists = [[] for _ in flat_parents]
+ 
++    del index_structure
+     for state_struct in shard_states:
+       parent_states = state_struct["parent_states"]
+-
+-      def merge(idx, state):
++      # The datasets of the mixture may have changed since the checkpoint:
++      # restore the saved states in order and start any extra dataset fresh.
++      saved = (
++          list(parent_states.values())
++          if isinstance(parent_states, Mapping)
++          else list(parent_states)
++      )
++      for idx, state in enumerate(saved[: len(flat_parents)]):
+         parent_states_lists[idx].append(state)
+ 
+-      tree_lib.map_structure(merge, index_structure, parent_states)
+-
+     for parent, states in zip(flat_parents, parent_states_lists):
+-      dataset.set_shard_states(parent, states)
++      if states:
++        dataset.set_shard_states(parent, states)
+ 
+     self._index = shard_states[0]["index"]
+     self._stop = shard_states[0]["stop"]
+diff --git a/grain/_src/python/dataset/transformations/packing_concat_then_split.py b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+index 9885730..2424c18 100644
+--- a/grain/_src/python/dataset/transformations/packing_concat_then_split.py
++++ b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+@@ -524,14 +524,26 @@ class _ConcatThenSplitDatasetIterator(dataset.DatasetIterator):
+     return dataclasses.asdict(self._state)
+ 
+   def set_state(self, state: dict[str, Any]):
+-    state = _CtsState(**state)  # pyrefly: ignore[bad-assignment]
++    # JSON checkpoint serialization converts `(start, stop)` slice tuples to
++    # lists, which breaks equality checks against `_EMPTY_SLICE = (-1, -1)`.
++    remainder_slices = {
++        feature: (int(start), int(stop))
++        for feature, (start, stop) in state["remainder_slices"].items()
++    }
++    cts_state = _CtsState(
++        parent_state=state["parent_state"],
++        remainder_slices=remainder_slices,
++        elements_from_buffer_after_checkpoint=state[
++            "elements_from_buffer_after_checkpoint"
++        ],
++    )
+     # Clear internal state.
+     self._packed_elements = collections.deque()
+     self._remainder_element = None
+     self._stop_iteration = False
+ 
+-    self._parent.set_state(state.parent_state)  # pyrefly: ignore[missing-attribute]
+-    has_remainder = state.has_remainder  # pyrefly: ignore[missing-attribute]
++    self._parent.set_state(cts_state.parent_state)
++    has_remainder = cts_state.has_remainder
+     if not has_remainder:
+       self._remainder_element = None
+     else:
+@@ -540,18 +552,18 @@ class _ConcatThenSplitDatasetIterator(dataset.DatasetIterator):
+       except StopIteration as e:
+         raise ValueError(
+             "Got unexpected StopIteration from parent when restoring"
+-            f" checkpoint {state} on {self}."
++            f" checkpoint {cts_state} on {self}."
+         ) from e
+       self._remainder_element = _CtsElement(
+-          parent_state=state.parent_state,  # pyrefly: ignore[missing-attribute]
++          parent_state=cts_state.parent_state,
+           features=features,
+-          slices=state.remainder_slices,  # pyrefly: ignore[missing-attribute]
++          slices=cts_state.remainder_slices,
+       )
+ 
+     self._state = self._checkpoint()
+     # Advance until we have the same number of next calls.
+     elements_from_buffer_after_checkpoint = (
+-        state.elements_from_buffer_after_checkpoint  # pyrefly: ignore[missing-attribute]
++        cts_state.elements_from_buffer_after_checkpoint
+     )
+     timer = stats.Timer()
+     with timer:
+diff --git a/grain/_src/python/dataset/transformations/prefetch.py b/grain/_src/python/dataset/transformations/prefetch.py
+index c8fda2e..c43bd1f 100644
+--- a/grain/_src/python/dataset/transformations/prefetch.py
++++ b/grain/_src/python/dataset/transformations/prefetch.py
+@@ -572,6 +572,10 @@ class ThreadPrefetchDatasetIterator(dataset.DatasetIterator[T]):
+       raise ValueError("Attempting to use a closed iterator.")
+     if self._state is None:
+       self._state = self._maybe_nonnative_parent.get_state()
++    if self._target_prefetch_buffer_size == 0:
++      # Without a buffer, `__next__` reads the elements from the parent. A
++      # prefetch thread would read from the parent at the same time.
++      return
+     if self._prefetch_thread is not None:
+       return
+ 
+@@ -641,7 +645,8 @@ class ThreadPrefetchDatasetIterator(dataset.DatasetIterator[T]):
+ 
+   def _stop_prefetch(self, clear_buffer: bool = True):
+     """Stops the prefetching thread if it's currently running."""
+-    if self._prefetch_thread is None:
++    has_active_prefetch = self._prefetch_thread is not None
++    if not has_active_prefetch:
+       return
+ 
+     self._prefetch_should_stop.set()

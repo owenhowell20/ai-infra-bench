@@ -1,0 +1,49 @@
+{
+  "schema_version": "python_dependency_lock.v1",
+  "repository": "google/grain",
+  "base_commit": "7aec200414c8cfdb56162a2a9996d123a66c0946",
+  "dependency_cutoff": "2026-11-18T22:50:01Z",
+  "dependency_cutoff_overrides": [],
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "torch_backend": null,
+  "index_urls": [
+    "https://pypi.org/simple"
+  ],
+  "index_strategy": "first-index",
+  "resolver": {
+    "tool": "uv",
+    "version": "0.13.10",
+    "command": [
+      "uvx",
+      "--from",
+      "uv==0.13.10",
+      "uv",
+      "pip",
+      "compile",
+      "environment/lock/extras.in",
+      "--python-version",
+      "3.12",
+      "--python-platform",
+      "x86_64-manylinux_2_28",
+      "--exclude-newer",
+      "2026-11-18T22:50:01Z",
+      "--index-strategy",
+      "first-index",
+      "--index-url",
+      "https://pypi.org/simple",
+      "--output-file",
+      "environment/lock/requirements.txt"
+    ]
+  },
+  "inputs": {
+    "environment/lock/extras.in": {
+      "sha256": "801ff35e33634a6f80e7ac8fa01dc26449210960da7f749bb3dce93967c19282"
+    }
+  },
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "packages": 40,
+    "sha256": "7665acb3b9d9f967e94006c3c501ab072fb66c01e9b64bd46ffd7be67d6310e6"
+  }
+}

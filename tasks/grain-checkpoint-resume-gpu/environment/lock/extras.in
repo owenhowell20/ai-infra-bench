@@ -1,0 +1,13 @@
+jax[cuda12]
+jaxlib
+numpy
+absl-py
+cloudpickle
+etils[epath,epy]
+portpicker
+protobuf
+array-record
+pybind11
+grpcio-tools
+setuptools
+pytest

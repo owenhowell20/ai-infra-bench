@@ -1,0 +1,58 @@
+diff --git a/grain/_src/python/dataset/transformations/mix.py b/grain/_src/python/dataset/transformations/mix.py
+index 060c457..988ee6b 100644
+--- a/grain/_src/python/dataset/transformations/mix.py
++++ b/grain/_src/python/dataset/transformations/mix.py
+@@ -297,6 +297,22 @@ class _MixedDatasetIterator(dataset.DatasetIterator[T]):
+     if not shard_states:
+       return
+ 
++    if isinstance(self._parents_structure, Mapping):
++      saved_keys = shard_states[0]["parent_states"]
++      if not isinstance(saved_keys, Mapping):
++        raise ValueError("Saved mixture state has unnamed datasets.")
++      by_key = {
++          key: [s["parent_states"][key] for s in shard_states]
++          for key in saved_keys
++      }
++      for key, parent in self._parents_structure.items():
++        states = by_key.get(key)
++        if states is not None:
++          dataset.set_shard_states(parent, states)
++      self._index = shard_states[0]["index"]
++      self._stop = shard_states[0]["stop"]
++      return
++
+     flat_parents = tree_lib.flatten(self._parents_structure)
+     index_structure = tree_lib.unflatten_as(
+         self._parents_structure, list(range(len(flat_parents)))
+diff --git a/grain/_src/python/dataset/transformations/packing_concat_then_split.py b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+index 9885730..7f55fae 100644
+--- a/grain/_src/python/dataset/transformations/packing_concat_then_split.py
++++ b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+@@ -209,6 +209,12 @@ class _CtsState:
+   remainder_slices: Mapping[str, tuple[int, int]]
+   elements_from_buffer_after_checkpoint: int
+ 
++  def __post_init__(self):
++    # Serialized states (e.g. JSON) may carry the slices as lists.
++    self.remainder_slices = {
++        k: tuple(int(x) for x in v) for k, v in self.remainder_slices.items()
++    }
++
+   @property
+   def has_remainder(self) -> bool:
+     """Whether there is a remainder element."""
+diff --git a/grain/_src/python/dataset/transformations/prefetch.py b/grain/_src/python/dataset/transformations/prefetch.py
+index c8fda2e..1aed7a7 100644
+--- a/grain/_src/python/dataset/transformations/prefetch.py
++++ b/grain/_src/python/dataset/transformations/prefetch.py
+@@ -570,6 +570,9 @@ class ThreadPrefetchDatasetIterator(dataset.DatasetIterator[T]):
+     """
+     if self._closed:
+       raise ValueError("Attempting to use a closed iterator.")
++    if self._target_prefetch_buffer_size <= 0:
++      # Unbuffered: elements are read synchronously in `__next__`.
++      return
+     if self._state is None:
+       self._state = self._maybe_nonnative_parent.get_state()
+     if self._prefetch_thread is not None:

@@ -1,0 +1,153 @@
+diff --git a/grain/_src/python/dataset/transformations/mix.py b/grain/_src/python/dataset/transformations/mix.py
+index 060c457..8531164 100644
+--- a/grain/_src/python/dataset/transformations/mix.py
++++ b/grain/_src/python/dataset/transformations/mix.py
+@@ -30,6 +30,8 @@ from grain._src.python.dataset import stats
+ Element = Any
+ T = TypeVar("T")  # pylint: disable=invalid-name
+ 
++_PARENT_STATES_KEY = "parent_states"
++
+ 
+ class SelectionWithProportionsMap(base.DatasetSelectionMap):
+   """A map mixing datasets according to their proportions."""
+@@ -285,7 +287,7 @@ class _MixedDatasetIterator(dataset.DatasetIterator[T]):
+           self._parents_structure, flat_leaves_i
+       )
+       shard_state = {
+-          "parent_states": parent_states,
++          _PARENT_STATES_KEY: parent_states,
+           "index": self._index,
+           "stop": self._stop,
+       }
+@@ -293,27 +295,60 @@ class _MixedDatasetIterator(dataset.DatasetIterator[T]):
+     return shard_states
+ 
+   def set_shard_states(self, shard_states: Sequence[Any]) -> None:
+-    """Sets the shard states for the given dataset iterator."""
++    """Sets the shard states for the given dataset iterator.
++
++    Named (mapping) parents are matched by key, as in `set_state`: a parent
++    whose key is not in the saved states starts from its beginning, and saved
++    states for keys that are no longer in the mixture are ignored. This allows
++    adding or removing datasets when restoring with a different shard count.
++
++    Args:
++      shard_states: The states of the shards, as returned by `get_shard_states`.
++
++    Raises:
++      ValueError: If the parents are named and `shard_states` are the states of
++        a mixture of unnamed datasets.
++    """
+     if not shard_states:
+       return
+ 
+-    flat_parents = tree_lib.flatten(self._parents_structure)
+-    index_structure = tree_lib.unflatten_as(
+-        self._parents_structure, list(range(len(flat_parents)))
+-    )
+-    parent_states_lists = [[] for _ in flat_parents]
++    if isinstance(self._parents_structure, Mapping):
++      # Every shard state holds the same datasets, so the first one tells which
++      # datasets were saved. The states of each dataset are taken from all of
++      # the shard states below.
++      saved_parent_states = shard_states[0][_PARENT_STATES_KEY]
++      if not isinstance(saved_parent_states, Mapping):
++        raise ValueError(
++            "Cannot restore a mixture of named datasets from the state of a"
++            " mixture of unnamed datasets."
++        )
++      for key, parent in self._parents_structure.items():
++        if key in saved_parent_states:
++          dataset.set_shard_states(
++              parent, [state[_PARENT_STATES_KEY][key] for state in shard_states]
++          )
++    else:
++      flat_parents = tree_lib.flatten(self._parents_structure)
++      index_structure = tree_lib.unflatten_as(
++          self._parents_structure, list(range(len(flat_parents)))
++      )
++      parent_states_lists = [[] for _ in flat_parents]
+ 
+-    for state_struct in shard_states:
+-      parent_states = state_struct["parent_states"]
++      for state_struct in shard_states:
++        parent_states = state_struct[_PARENT_STATES_KEY]
+ 
+-      def merge(idx, state):
+-        parent_states_lists[idx].append(state)
++        def merge(idx, state):
++          parent_states_lists[idx].append(state)
+ 
+-      tree_lib.map_structure(merge, index_structure, parent_states)
++        tree_lib.map_structure(merge, index_structure, parent_states)
+ 
+-    for parent, states in zip(flat_parents, parent_states_lists):
+-      dataset.set_shard_states(parent, states)
++      for parent, states in zip(flat_parents, parent_states_lists):
++        dataset.set_shard_states(parent, states)
+ 
++    # The saved index is kept even if the parents or their proportions changed,
++    # so that a checkpoint resumes at the same position of the selection
++    # sequence whether or not the shard count changed (`set_state` does the
++    # same). Any position of the sequence follows the current proportions.
+     self._index = shard_states[0]["index"]
+     self._stop = shard_states[0]["stop"]
+ 
+diff --git a/grain/_src/python/dataset/transformations/packing_concat_then_split.py b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+index 9885730..2424c18 100644
+--- a/grain/_src/python/dataset/transformations/packing_concat_then_split.py
++++ b/grain/_src/python/dataset/transformations/packing_concat_then_split.py
+@@ -524,14 +524,26 @@ class _ConcatThenSplitDatasetIterator(dataset.DatasetIterator):
+     return dataclasses.asdict(self._state)
+ 
+   def set_state(self, state: dict[str, Any]):
+-    state = _CtsState(**state)  # pyrefly: ignore[bad-assignment]
++    # JSON checkpoint serialization converts `(start, stop)` slice tuples to
++    # lists, which breaks equality checks against `_EMPTY_SLICE = (-1, -1)`.
++    remainder_slices = {
++        feature: (int(start), int(stop))
++        for feature, (start, stop) in state["remainder_slices"].items()
++    }
++    cts_state = _CtsState(
++        parent_state=state["parent_state"],
++        remainder_slices=remainder_slices,
++        elements_from_buffer_after_checkpoint=state[
++            "elements_from_buffer_after_checkpoint"
++        ],
++    )
+     # Clear internal state.
+     self._packed_elements = collections.deque()
+     self._remainder_element = None
+     self._stop_iteration = False
+ 
+-    self._parent.set_state(state.parent_state)  # pyrefly: ignore[missing-attribute]
+-    has_remainder = state.has_remainder  # pyrefly: ignore[missing-attribute]
++    self._parent.set_state(cts_state.parent_state)
++    has_remainder = cts_state.has_remainder
+     if not has_remainder:
+       self._remainder_element = None
+     else:
+@@ -540,18 +552,18 @@ class _ConcatThenSplitDatasetIterator(dataset.DatasetIterator):
+       except StopIteration as e:
+         raise ValueError(
+             "Got unexpected StopIteration from parent when restoring"
+-            f" checkpoint {state} on {self}."
++            f" checkpoint {cts_state} on {self}."
+         ) from e
+       self._remainder_element = _CtsElement(
+-          parent_state=state.parent_state,  # pyrefly: ignore[missing-attribute]
++          parent_state=cts_state.parent_state,
+           features=features,
+-          slices=state.remainder_slices,  # pyrefly: ignore[missing-attribute]
++          slices=cts_state.remainder_slices,
+       )
+ 
+     self._state = self._checkpoint()
+     # Advance until we have the same number of next calls.
+     elements_from_buffer_after_checkpoint = (
+-        state.elements_from_buffer_after_checkpoint  # pyrefly: ignore[missing-attribute]
++        cts_state.elements_from_buffer_after_checkpoint
+     )
+     timer = stats.Timer()
+     with timer:

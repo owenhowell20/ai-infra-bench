@@ -36,6 +36,12 @@
       "displayName": "Megatron-LM",
       "defaultDomain": "training",
       "license": "BSD-3-Clause"
+    },
+    "grain": {
+      "repository": "google/grain",
+      "displayName": "Grain",
+      "defaultDomain": "training",
+      "license": "Apache-2.0"
     }
   }
 }

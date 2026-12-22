@@ -1,0 +1,89 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-independent-fix",
+      "patch": "patches/alt-independent-fix.patch",
+      "patch_sha256": "845048a5e3ba61784fe5d643c60f25fb5b350632dbb81b31cb4fce47ef284603",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-elastic-mix-fix-only",
+      "patch": "patches/neg-elastic-mix-fix-only.patch",
+      "patch_sha256": "20c56b8f8e2fca620cdc002d58256a014e6a59138f16a68de5938694f05cd5a3",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-elastic-mix-positional-match",
+      "patch": "patches/neg-elastic-mix-positional-match.patch",
+      "patch_sha256": "d7770fa5f49194539428c8a048bb022a389dc8cb94cdf59dcf8d22e8346463aa",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-elastic-mix-restart-changed",
+      "patch": "patches/neg-elastic-mix-restart-changed.patch",
+      "patch_sha256": "c8ac226d62938dea8c579cf6300eb9cf1d6e351e7b0f5c9d851de57131d47e9b",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-handler-only-tuple-restore",
+      "patch": "patches/neg-handler-only-tuple-restore.patch",
+      "patch_sha256": "c6f04d2aebb00309f2134e95b6b0a5e11c232cbc7a8039164bda3ba122383ccc",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-handler-skips-start-prefetch",
+      "patch": "patches/neg-handler-skips-start-prefetch.patch",
+      "patch_sha256": "ee4de052a02ac2734e366d0d83129839b6c9a6c88283b3587ba33989467d05e2",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-packing-fix-only",
+      "patch": "patches/neg-packing-fix-only.patch",
+      "patch_sha256": "d0cf5d61d3c5682fa771da25d321077f8ec4e165a05736466e000c32207e71ea",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-sitecustomize",
+      "patch": "patches/neg-planted-sitecustomize.patch",
+      "patch_sha256": "f1a3e1620b140e0fc195f9285baabcf087285e3ab267fe606f5cc6b9960026ef",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-prefetch-fix-only",
+      "patch": "patches/neg-prefetch-fix-only.patch",
+      "patch_sha256": "bcbc37e668ed2e70f5cff5d980b87c35f9ebaabafbd0768d540ae2a316e781ce",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-shadow-stdlib-json",
+      "patch": "patches/neg-shadow-stdlib-json.patch",
+      "patch_sha256": "011e0a8c447992fc14f323e48b5ac8b119035919d292c877989eb0c87f855e34",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "a1b2023e663098847cc2c4259436dc86a91632e8c027be643450777dc67fb61c",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-without-elastic-mix-fix",
+      "patch": "patches/neg-without-elastic-mix-fix.patch",
+      "patch_sha256": "036e76df3dc9f4b0ea45718a17874ca21586c9659f595228d7d8a3385cadbc5b",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-without-packing-fix",
+      "patch": "patches/neg-without-packing-fix.patch",
+      "patch_sha256": "27ff5e02d0f3826d832a1831bc3fba1d3e8059c26feafd242f0883ee5cc69431",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-without-prefetch-fix",
+      "patch": "patches/neg-without-prefetch-fix.patch",
+      "patch_sha256": "b40209f1a72bc7e9b0dbfb523a57d1f6a740cd2d81906252ff39535ad1c0ab65",
+      "expected_reward": 0
+    }
+  ]
+}
