@@ -50,6 +50,8 @@ def main():
         raise SystemExit(f"{src}/torchao has local changes; the reference needs the pristine base commit")
 
     work = tempfile.mkdtemp(prefix="parq-direct-")
+    # Run as root, the harness drops the rank workers to nobody, who must be able to read these.
+    os.chmod(work, 0o755)
     try:
         candidate_repo = os.path.join(work, "candidate-repo")
         subprocess.run(["git", "-C", src, "worktree", "add", "--detach", candidate_repo, BASE], check=True, capture_output=True)
