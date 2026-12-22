@@ -50,10 +50,27 @@ def _encode(array):
   return {"shape": list(array.shape), "raw": base64.b64encode(array.astype("<f4").tobytes()).decode("ascii")}
 
 
+# One HLO instruction: `%name = <shape or (tuple shape)> opcode(%operand, ...)`. The opcode is matched only in this
+# position, so text inside attributes or metadata after the operand list is never counted.
+_HLO_INSTRUCTION = re.compile(
+    r"^\s*(?:ROOT\s+)?%[\w.\-]+\s*=\s*(?:\((?:[^()]|\([^()]*\))*\)|\S+)\s+(?P<op>[a-z][\w\-]*)\((?P<args>[^()]*)\)",
+    re.M,
+)
+
+
 def _collectives(hlo_text):
-  counts = {}
-  for op in ("all-gather", "collective-permute", "reduce-scatter", "all-reduce", "all-to-all"):
-    counts[op] = len(re.findall(r"= \S+ %s(?:-start)?\(" % re.escape(op), hlo_text))
+  """Counts the operands of each collective in the compiled module.
+
+  XLA:GPU combines collectives into tuple-typed instructions (`= (f32[..], f32[..]) all-gather(%a, %b)`) and emits
+  async `-start`/`-done` pairs, so operands are counted on the plain and `-start` forms only. This does not depend on
+  combining, and on the CPU, where every collective has a single operand, it equals the number of instructions.
+  """
+  counts = dict.fromkeys(("all-gather", "collective-permute", "reduce-scatter", "all-reduce", "all-to-all"), 0)
+  for match in _HLO_INSTRUCTION.finditer(hlo_text):
+    op = match.group("op")
+    base = op[: -len("-start")] if op.endswith("-start") else op
+    if base in counts:
+      counts[base] += len(re.findall(r"%[\w.\-]+", match.group("args")))
   return counts
 
 
