@@ -184,7 +184,7 @@ def main():
             groups = [dist.group.WORLD] + [mesh.get_group(i) for i in range(mesh.ndim)]
         if phase["load"]:
             saved = torch.load(phase["load"], weights_only=True)
-            full = {name: t.to(device) for name, t in saved["model"].items()}
+            full = {name: t.detach().to(device) for name, t in saved["model"].items()}
         else:
             saved = None
             full = {name: t.to(device) for name, t in parq_models.initial_params(cfg, dtype).items()}
