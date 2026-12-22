@@ -1,0 +1,13 @@
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index 99f18cf7875f0120692f76237e47e484e6166135..3904ebbb91e1057da0097ac68f70b08832a91e6d 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -137,7 +137,7 @@ def _fused_qkv_param_init(
+             with torch.no_grad():
+                 # fused is Replicate (cat of Replicates); copy_ scatters it into
+                 # t, so each rank writes only its own shard of the fused param.
+-                t.view(n_kv_heads, r_dim, head_dim, *tail).copy_(fused)
++                t.copy_(fused.view(-1, *tail))
+ 
+         return _init
+ 

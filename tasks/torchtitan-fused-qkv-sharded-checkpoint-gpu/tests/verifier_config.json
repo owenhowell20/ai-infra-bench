@@ -1,0 +1,215 @@
+{
+  "device": "cuda",
+  "harness_timeout_sec": 900,
+  "expected_tests": 15,
+  "logit_tolerance": {
+    "rtol": 0.0001,
+    "atol": 0.0001
+  },
+  "train_tolerance": {
+    "rtol": 0.0001,
+    "atol": 1e-05
+  },
+  "harness_env": {
+    "NCCL_IB_DISABLE": "1",
+    "NCCL_SHM_DISABLE": "1",
+    "CUDA_DEVICE_MAX_CONNECTIONS": "1"
+  },
+  "scenarios": [
+    {
+      "kind": "roundtrip",
+      "name": "fsdp4-gqa2",
+      "n_heads": [
+        4,
+        6
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      },
+      "save_dcp": true
+    },
+    {
+      "kind": "roundtrip",
+      "name": "fsdp2-gqa3",
+      "n_heads": [
+        3,
+        6
+      ],
+      "n_kv_heads": 3,
+      "layout": {
+        "dp_shard": 2,
+        "tp": 1
+      },
+      "save_dcp": true
+    },
+    {
+      "kind": "roundtrip",
+      "name": "fsdp4-mqa",
+      "n_heads": [
+        3,
+        4,
+        5
+      ],
+      "n_kv_heads": 1,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "roundtrip",
+      "name": "fsdp2-tp2-gqa2",
+      "n_heads": [
+        4
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 2,
+        "tp": 2
+      },
+      "train": false
+    },
+    {
+      "kind": "roundtrip",
+      "name": "fsdp4-kv4-divisible",
+      "n_heads": [
+        4,
+        8
+      ],
+      "n_kv_heads": 4,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      },
+      "train": false
+    },
+    {
+      "kind": "roundtrip",
+      "name": "hsdp2x2-gqa3",
+      "n_heads": [
+        3,
+        6
+      ],
+      "n_kv_heads": 3,
+      "layout": {
+        "dp_replicate": 2,
+        "dp_shard": 2,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "roundtrip",
+      "name": "fsdp4-gqa2-bf16",
+      "n_heads": [
+        4,
+        6
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      },
+      "param_dtype": "bfloat16",
+      "train": false,
+      "logit_tolerance": {
+        "rtol": 0.05,
+        "atol": 0.1
+      }
+    },
+    {
+      "kind": "init",
+      "name": "init-fsdp4-gqa2",
+      "n_heads": [
+        4,
+        6
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "init",
+      "name": "init-fsdp4-mqa",
+      "n_heads": [
+        3,
+        4,
+        5
+      ],
+      "n_kv_heads": 1,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "init",
+      "name": "init-fsdp2-tp2-gqa2",
+      "n_heads": [
+        4
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 2,
+        "tp": 2
+      }
+    },
+    {
+      "kind": "interop",
+      "name": "interop-fsdp4-gqa2",
+      "n_heads": [
+        4,
+        6
+      ],
+      "n_kv_heads": 2,
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "interop",
+      "name": "interop-hsdp2x2-gqa3",
+      "n_heads": [
+        3,
+        6
+      ],
+      "n_kv_heads": 3,
+      "layout": {
+        "dp_replicate": 2,
+        "dp_shard": 2,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "reshard",
+      "name": "resume-gqa3-2-to-4",
+      "source": "fsdp2-gqa3",
+      "layout": {
+        "dp_shard": 4,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "reshard",
+      "name": "resume-gqa2-4-to-2",
+      "source": "fsdp4-gqa2",
+      "layout": {
+        "dp_shard": 2,
+        "tp": 1
+      }
+    },
+    {
+      "kind": "reshard",
+      "name": "resume-gqa2-4-to-tp2",
+      "source": "fsdp4-gqa2",
+      "layout": {
+        "dp_shard": 2,
+        "tp": 2
+      }
+    }
+  ]
+}

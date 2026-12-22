@@ -1,0 +1,22 @@
+diff --git a/torchtitan/models/common/attention.py b/torchtitan/models/common/attention.py
+index f0e6bc791c4152e32d45e2ca9bec3a8ca6613d1f..079675c8e5931417394e85ffb906b7d09ae46aaa 100644
+--- a/torchtitan/models/common/attention.py
++++ b/torchtitan/models/common/attention.py
+@@ -813,7 +813,7 @@ class FusedQKVLinear(BaseQKVLinear):
+             # (e.g. dp_shard=8, n_kv_heads=4); stays a DTensor for the copy.
+             if isinstance(tensor, DTensor):
+                 tensor = tensor.redistribute(
+-                    tensor.device_mesh, [Replicate()] * tensor.device_mesh.ndim
++                    tensor.device_mesh, [Replicate(), *tensor.placements[1:]]
+                 )
+             n_kv = tensor.shape[0] // (r * hd)
+             tail = (tensor.shape[1],) if ndim == 4 else ()
+@@ -843,7 +843,7 @@ class FusedQKVLinear(BaseQKVLinear):
+             # fused result can be copied into the sharded wqkv param.
+             if isinstance(wq, DTensor):
+                 wq, wk, wv = (
+-                    t.redistribute(t.device_mesh, [Replicate()] * t.device_mesh.ndim)
++                    t.redistribute(t.device_mesh, [Replicate(), *t.placements[1:]])
+                     for t in (wq, wk, wv)
+                 )
+             n_kv = wk.shape[0] // hd

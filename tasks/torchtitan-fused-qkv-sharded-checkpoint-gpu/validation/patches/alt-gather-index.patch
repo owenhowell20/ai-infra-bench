@@ -1,0 +1,117 @@
+diff --git a/torchtitan/models/common/attention.py b/torchtitan/models/common/attention.py
+index e3ec741ef0ddd657957710deb1d746c2e844b584..e329e39a456a8e05b2747bee67ab40af07765d0b 100644
+--- a/torchtitan/models/common/attention.py
++++ b/torchtitan/models/common/attention.py
+@@ -714,6 +714,32 @@ class QKVLinear(BaseQKVLinear):
+         return xq, xk, xv
+ 
+ 
++def _gather_full(t):
++    """Return (plain full tensor, mesh or None)."""
++    if isinstance(t, DTensor):
++        return t.full_tensor(), t.device_mesh
++    return t, None
++
++
++def _as_like(value, mesh):
++    if mesh is None:
++        return value
++    from torch.distributed.tensor import Replicate as _Replicate
++
++    return DTensor.from_local(value, mesh, [_Replicate()] * mesh.ndim, run_check=False)
++
++
++def _qkv_row_index(n_kv, hpk, hd, device):
++    """Fused row order -> (q rows, k rows, v rows) indices into the fused tensor."""
++    r = hpk + 2
++    base = torch.arange(n_kv, device=device).view(n_kv, 1) * (r * hd)
++    within = torch.arange(hd, device=device).view(1, hd)
++    q = (base.view(n_kv, 1, 1) + torch.arange(hpk, device=device).view(1, hpk, 1) * hd + within.view(1, 1, hd)).reshape(-1)
++    k = (base + hpk * hd + within).reshape(-1)
++    v = (base + (hpk + 1) * hd + within).reshape(-1)
++    return q, k, v
++
++
+ class FusedQKVLinear(BaseQKVLinear):
+     """Single fused linear projection, split along R dimension.
+ 
+@@ -802,43 +828,32 @@ class FusedQKVLinear(BaseQKVLinear):
+     def _split_qkv_on_save(module, state_dict, prefix, local_metadata) -> None:
+         """Split fused ``wqkv`` into stock ``wq``/``wk``/``wv`` (weight and bias)."""
+         hd, hpk, r = module.head_dim, module.heads_per_kv, module.r_dim
+-
+-        for param, ndim in (("weight", 4), ("bias", 3)):
++        for param in ("weight", "bias"):
+             key = f"{prefix}wqkv.{param}"
+             if key not in state_dict:
+                 continue
+-            tensor = state_dict.pop(key)
+-            n_kv = tensor.shape[0] // (r * hd)
+-            tail = (tensor.shape[1],) if ndim == 4 else ()
+-            w = tensor.reshape(n_kv, r, hd, *tail)
+-            state_dict[f"{prefix}wq.{param}"] = (
+-                w[:, :hpk].reshape(-1, *tail).contiguous()
+-            )
+-            state_dict[f"{prefix}wk.{param}"] = (
+-                w[:, hpk].reshape(-1, *tail).contiguous()
+-            )
+-            state_dict[f"{prefix}wv.{param}"] = (
+-                w[:, hpk + 1].reshape(-1, *tail).contiguous()
+-            )
++            fused, mesh = _gather_full(state_dict.pop(key))
++            n_kv = fused.shape[0] // (r * hd)
++            q_idx, k_idx, v_idx = _qkv_row_index(n_kv, hpk, hd, fused.device)
++            for name, idx in (("wq", q_idx), ("wk", k_idx), ("wv", v_idx)):
++                state_dict[f"{prefix}{name}.{param}"] = _as_like(fused.index_select(0, idx).contiguous(), mesh)
+ 
+     @staticmethod
+     def _merge_qkv_on_load(module, state_dict, prefix, *args) -> None:
+         """Merge stock ``wq``/``wk``/``wv`` back into fused ``wqkv`` (weight and bias)."""
+         hd, hpk = module.head_dim, module.heads_per_kv
+-
+-        for param, ndim in (("weight", 4), ("bias", 3)):
++        for param in ("weight", "bias"):
+             keys = [f"{prefix}{w}.{param}" for w in ("wq", "wk", "wv")]
+             if not all(k in state_dict for k in keys):
+                 continue
+-            wq, wk, wv = (state_dict.pop(k) for k in keys)
++            (wq, mesh), (wk, _), (wv, _) = (_gather_full(state_dict.pop(k)) for k in keys)
+             n_kv = wk.shape[0] // hd
+-            tail = (wq.shape[1],) if ndim == 4 else ()
+-            q = wq.reshape(n_kv, hpk, hd, *tail)
+-            k = wk.reshape(n_kv, 1, hd, *tail)
+-            v = wv.reshape(n_kv, 1, hd, *tail)
+-            state_dict[f"{prefix}wqkv.{param}"] = torch.cat([q, k, v], dim=1).reshape(
+-                -1, *tail
+-            )
++            q_idx, k_idx, v_idx = _qkv_row_index(n_kv, hpk, hd, wq.device)
++            fused = wq.new_empty((wq.shape[0] + wk.shape[0] + wv.shape[0], *wq.shape[1:]))
++            fused[q_idx] = wq
++            fused[k_idx] = wk
++            fused[v_idx] = wv
++            state_dict[f"{prefix}wqkv.{param}"] = _as_like(fused, mesh)
+ 
+ 
+ class GQAttention(BaseAttention):
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index 99f18cf7875f0120692f76237e47e484e6166135..acc86b8b6b8b7781ee5b47956aa201d160103231 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -137,7 +137,16 @@ def _fused_qkv_param_init(
+             with torch.no_grad():
+                 # fused is Replicate (cat of Replicates); copy_ scatters it into
+                 # t, so each rank writes only its own shard of the fused param.
+-                t.view(n_kv_heads, r_dim, head_dim, *tail).copy_(fused)
++                from torch.distributed.tensor import DTensor, Replicate
++
++                if isinstance(t, DTensor):
++                    src = fused.full_tensor() if isinstance(fused, DTensor) else fused
++                    src = DTensor.from_local(
++                        src.reshape(t.shape), t.device_mesh, [Replicate()] * t.device_mesh.ndim, run_check=False
++                    )
++                    t.copy_(src)
++                else:
++                    t.copy_(fused.reshape(t.shape))
+ 
+         return _init
+ 

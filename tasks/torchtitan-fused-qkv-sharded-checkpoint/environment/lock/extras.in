@@ -1,0 +1,7 @@
+# The torchtitan base commit tracks PyTorch nightly; 2.13.0 is the first stable
+# release with the flex-attention APIs it calls (see dependency_cutoff_overrides).
+torch==2.13.0
+# torchtitan imports Triton kernels at module import time (they are not run on CPU).
+triton==3.7.1
+transformers==5.12.1
+pytest

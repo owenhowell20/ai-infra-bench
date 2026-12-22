@@ -1,0 +1,35 @@
+diff --git a/torchtitan/models/common/attention.py b/torchtitan/models/common/attention.py
+index e3ec741ef0ddd657957710deb1d746c2e844b584..4fdc68bd1679b1783871a8cea9013e6c2e8d8a52 100644
+--- a/torchtitan/models/common/attention.py
++++ b/torchtitan/models/common/attention.py
+@@ -20,7 +20,7 @@ import spmd_types as spmd
+ 
+ import torch
+ import torch.nn.functional as F
+-from torch.distributed.tensor import DTensor
++from torch.distributed.tensor import DTensor, Replicate
+ from torch.distributed.tensor.experimental import local_map
+ from torch.nn.attention import (
+     activate_flash_attention_impl,
+@@ -808,6 +808,8 @@ class FusedQKVLinear(BaseQKVLinear):
+             if key not in state_dict:
+                 continue
+             tensor = state_dict.pop(key)
++            if isinstance(tensor, DTensor):
++                tensor = tensor.redistribute(tensor.device_mesh, [Replicate()] * tensor.device_mesh.ndim)
+             n_kv = tensor.shape[0] // (r * hd)
+             tail = (tensor.shape[1],) if ndim == 4 else ()
+             w = tensor.reshape(n_kv, r, hd, *tail)
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index 99f18cf7875f0120692f76237e47e484e6166135..3904ebbb91e1057da0097ac68f70b08832a91e6d 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -137,7 +137,7 @@ def _fused_qkv_param_init(
+             with torch.no_grad():
+                 # fused is Replicate (cat of Replicates); copy_ scatters it into
+                 # t, so each rank writes only its own shard of the fused param.
+-                t.view(n_kv_heads, r_dim, head_dim, *tail).copy_(fused)
++                t.copy_(fused.view(-1, *tail))
+ 
+         return _init
+ 

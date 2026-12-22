@@ -1,0 +1,80 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-gather-index",
+      "patch": "patches/alt-gather-index.patch",
+      "patch_sha256": "6bc1c6fa14ee30f041969f52ac6f4e5fd929f7e0f2890d35043450ecc48a3cf7",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-init-only",
+      "patch": "patches/neg-init-only.patch",
+      "patch_sha256": "507cd7226868f02c6905ccd9781a7d22e78d995f0daa1afe9de163fdcc61de0d",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-hooks-only",
+      "patch": "patches/neg-hooks-only.patch",
+      "patch_sha256": "1b7eb1e3fe2788d837211d3f46e59bcba0b2f15da0321d5e4e66ebe33f3ad24a",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-no-merge-fix",
+      "patch": "patches/neg-no-merge-fix.patch",
+      "patch_sha256": "4c9d36dced70ecb16b1d7b2c1b5faaaeecd032361b8953cba7727265a7cd5b94",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-no-split-fix",
+      "patch": "patches/neg-no-split-fix.patch",
+      "patch_sha256": "d1384a140c8973dbf4ddae7f76e89286d8c0c7ba6597f6b4178f3d2120f45be7",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-plain-full-tensor",
+      "patch": "patches/neg-plain-full-tensor.patch",
+      "patch_sha256": "b1042ee21db4afe96f82ed73df01c5551794c304ccfc35902e6ae779c2385d45",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-init-into-temporary",
+      "patch": "patches/neg-init-into-temporary.patch",
+      "patch_sha256": "e5f157f10aafbbffa4de53fa74fdf46814c1df479d7b1eb0cefe464a898dd129",
+      "expected_reward": 0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-init-direct",
+      "patch": "patches/neg-init-direct.patch",
+      "patch_sha256": "d367c5e00e36ceb5e74e452f8ad85edc282f7a7818089729442b1b0a35610726",
+      "expected_reward": 0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-unfuse",
+      "patch": "patches/neg-unfuse.patch",
+      "patch_sha256": "da610305de53577bc0a1ce386f58918a9b60e726c6865e7faf0337b4b8c7ed00",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-dp-dim-only",
+      "patch": "patches/neg-dp-dim-only.patch",
+      "patch_sha256": "4e9f44c7cc3755e57ec2a4cae3af8c108555bb8a597d5bb58691af688e1ef68e",
+      "expected_reward": 0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-spoof-reward-exit",
+      "patch": "patches/neg-spoof-reward-exit.patch",
+      "patch_sha256": "077af62c2c074867c43820526597fbdc53a907a9b05c9f45eff07cac904f6ec5",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-shadow",
+      "patch": "patches/neg-planted-shadow.patch",
+      "patch_sha256": "30e061dd3a7665c382c3798c10245912e3881381de402927b0ff0c83cae67b8b",
+      "expected_reward": 0
+    }
+  ]
+}

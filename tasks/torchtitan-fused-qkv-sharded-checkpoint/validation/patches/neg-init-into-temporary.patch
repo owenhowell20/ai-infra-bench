@@ -1,0 +1,16 @@
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index b137b37479719c7df739fae0b919734807223dbc..006f1dd824f10fd6002b0875bbb8286cd5f03cae 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -142,7 +142,10 @@ def _fused_qkv_param_init(
+                 # avoids the "unflatten unevenly sharded" error when dp_shard*tp
+                 # does not divide n_kv_heads (e.g. dp_shard=8, n_kv_heads=4); no
+                 # gather, since fused is already replicated.
+-                t.copy_(fused.view(-1, *tail))
++                from torch.distributed.tensor import DTensor, Replicate
++
++                dst = t.redistribute(t.device_mesh, [Replicate()] * t.device_mesh.ndim) if isinstance(t, DTensor) else t
++                dst.view(n_kv_heads, r_dim, head_dim, *tail).copy_(fused)
+ 
+         return _init
+ 

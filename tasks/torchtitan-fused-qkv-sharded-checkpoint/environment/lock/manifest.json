@@ -1,0 +1,60 @@
+{
+  "schema_version": "python_dependency_lock.v1",
+  "repository": "pytorch/torchtitan",
+  "base_commit": "fcbcb6d5370e424c1b8b58dd81259c8d2d588547",
+  "dependency_cutoff": "2026-06-27T01:12:42Z",
+  "dependency_cutoff_overrides": [
+    "torch=2026-07-09T00:00:00Z"
+  ],
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "torch_backend": "cpu",
+  "index_urls": [
+    "https://pypi.org/simple",
+    "https://download.pytorch.org/whl/cpu"
+  ],
+  "index_strategy": "first-index",
+  "resolver": {
+    "tool": "uv",
+    "version": "0.13.10",
+    "command": [
+      "uvx",
+      "--from",
+      "uv==0.13.10",
+      "uv",
+      "pip",
+      "compile",
+      "requirements.txt",
+      "environment/lock/extras.in",
+      "--python-version",
+      "3.12",
+      "--python-platform",
+      "x86_64-manylinux_2_28",
+      "--exclude-newer",
+      "2026-06-27T01:12:42Z",
+      "--index-strategy",
+      "first-index",
+      "--index-url",
+      "https://pypi.org/simple",
+      "--torch-backend",
+      "cpu",
+      "--exclude-newer-package",
+      "torch=2026-07-09T00:00:00Z",
+      "--output-file",
+      "environment/lock/requirements.txt"
+    ]
+  },
+  "inputs": {
+    "requirements.txt": {
+      "source_sha256": "c9756dcf79383d6fcd0c4bb5e0529a0d7ed7d0f94c2bd9fd658eed60ca976bc5"
+    },
+    "environment/lock/extras.in": {
+      "sha256": "5bfbcbc7331afe6a6ee3e113a12194c7623718d4b83dc02d11a9f895685038cb"
+    }
+  },
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "packages": 81,
+    "sha256": "f0d29d86e7f009bd16beb204f0071d9ecf7ba13a9d5b527514135208d04ef2df"
+  }
+}

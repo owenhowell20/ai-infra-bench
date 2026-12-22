@@ -1,0 +1,16 @@
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index b137b37479719c7df739fae0b919734807223dbc..b26139c9f32a3293cb7ad3f0af27bcbaf429ea8c 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -117,6 +117,11 @@ def _fused_qkv_param_init(
+         # wq/wk/wv order keeps the RNG sequence identical to the non-fused module.
+         def _init(t):
+             tail = t.shape[1:]
++            from torch.distributed.tensor import DTensor
++
++            if isinstance(t, DTensor):
++                base_init(t)
++                return
+             # If t is a sharded DTensor, new_empty (with the full stock shape)
+             # returns Replicate DTensors, so base_init runs replicated and draws
+             # the same values on every rank (parallelism-agnostic RNG).

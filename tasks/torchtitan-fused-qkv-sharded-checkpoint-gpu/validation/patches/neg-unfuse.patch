@@ -1,0 +1,13 @@
+diff --git a/torchtitan/models/common/config_utils.py b/torchtitan/models/common/config_utils.py
+index 99f18cf7875f0120692f76237e47e484e6166135..cd5e66a617570e11e4bd37b0d0dee97de01a67d5 100644
+--- a/torchtitan/models/common/config_utils.py
++++ b/torchtitan/models/common/config_utils.py
+@@ -167,7 +167,7 @@ def make_gqa_config(
+     per_head_dim = head_dim if head_dim is not None else dim // n_heads
+     rope = dataclasses.replace(rope)
+ 
+-    if fuse_qkv:
++    if False and fuse_qkv:
+         qkv = FusedQKVLinear.Config(
+             head_dim=per_head_dim,
+             n_heads=n_heads,
