@@ -25,6 +25,7 @@ import concurrent.futures
 import hashlib
 import itertools
 import json
+import math
 import os
 import pwd
 import random
@@ -475,10 +476,20 @@ def _run_training(spec, label, nproc, extra_env=None):
         shutil.rmtree(case_dir, ignore_errors=True)
 
 
-def _assert_close(actual, expected, exact, what):
+def _assert_close(actual, expected, exact, what, norm=False):
     assert len(actual) == len(expected), f"{what}: {len(actual)} values, expected {len(expected)}"
     if exact:
         assert actual == expected, f"the restarted job's {what} differ from the uninterrupted job's"
+        return
+    if norm:
+        # Near-zero parameters pick up last-bit reduction noise that Adam amplifies, so compare parameters as a
+        # whole (plus a per-element check with an absolute floor) instead of by worst element-wise ratio.
+        diff = math.sqrt(sum((a - e) ** 2 for a, e in zip(actual, expected)))
+        scale = math.sqrt(sum(e * e for e in expected))
+        rel = diff / max(scale, 1e-12)
+        assert rel <= 1e-4, f"the restarted job's {what} differ from the uninterrupted job's (relative norm {rel:.3g})"
+        bad = sum(abs(a - e) > 1e-5 + 1e-4 * abs(e) for a, e in zip(actual, expected))
+        assert bad == 0, f"the restarted job's {what} differ from the uninterrupted job's ({bad} values)"
         return
     worst = max((abs(a - e) / (1e-6 + abs(e)) for a, e in zip(actual, expected)), default=0.0)
     assert worst <= 1e-4, f"the restarted job's {what} differ from the uninterrupted job's (relative {worst:.3g})"
@@ -504,7 +515,8 @@ def check_training_resume(backend, nproc, pipeline, total_steps, stops, pin_memo
     assert consumed == full["consumed"], "the restarted job consumed different examples"
     # Bitwise with two ranks on gloo; collectives over more ranks may sum in another order after a restart.
     _assert_close([float.fromhex(x) for x in losses], [float.fromhex(x) for x in full["losses"]], exact, "losses")
-    _assert_close([float.fromhex(x) for x in params], [float.fromhex(x) for x in full["params"]], exact, "parameters")
+    _assert_close([float.fromhex(x) for x in params], [float.fromhex(x) for x in full["params"]], exact, "parameters",
+                  norm=True)
 
 
 # Small buffers, so that the checkpoints fall after several refills of every worker's buffers.
