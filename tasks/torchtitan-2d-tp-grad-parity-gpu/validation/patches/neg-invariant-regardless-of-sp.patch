@@ -1,0 +1,26 @@
+diff --git a/torchtitan/models/deepseek_v3/sharding.py b/torchtitan/models/deepseek_v3/sharding.py
+index 453997f17..81a43d2a0 100644
+--- a/torchtitan/models/deepseek_v3/sharding.py
++++ b/torchtitan/models/deepseek_v3/sharding.py
+@@ -50,7 +50,7 @@ def mtp_projection_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+     activation = residual_activation_placement(enable_sp=enable_sp)
+     return ShardingConfig(
+         state_shardings={
+-            "weight": dense_param_placement(tp=spmd.R),
++            "weight": dense_param_placement(tp=spmd.I),
+         },
+         input_shardings={"input": activation},
+         output_shardings=activation,
+diff --git a/torchtitan/models/qwen3_5/sharding.py b/torchtitan/models/qwen3_5/sharding.py
+index 77988fcd7..f88d484b0 100644
+--- a/torchtitan/models/qwen3_5/sharding.py
++++ b/torchtitan/models/qwen3_5/sharding.py
+@@ -49,7 +49,7 @@ def decoder_norm_sharding_config(*, enable_sp: bool) -> ShardingConfig:
+     """Pre-attention norm: Replicate weight, residual-layout activations."""
+     activation_layout = residual_activation_placement(enable_sp=enable_sp)
+     return ShardingConfig(
+-        state_shardings={"weight": dense_param_placement(tp=spmd.R)},
++        state_shardings={"weight": dense_param_placement(tp=spmd.I)},
+         input_shardings={"input": activation_layout},
+         output_shardings=activation_layout,
+     )

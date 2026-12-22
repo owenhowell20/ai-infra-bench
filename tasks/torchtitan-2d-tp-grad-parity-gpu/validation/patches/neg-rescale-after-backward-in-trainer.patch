@@ -1,0 +1,28 @@
+diff --git a/torchtitan/training_engine.py b/torchtitan/training_engine.py
+index 27f315af8..15c12d89c 100644
+--- a/torchtitan/training_engine.py
++++ b/torchtitan/training_engine.py
+@@ -932,8 +932,23 @@ class TrainingEngine(Configurable, torch.distributed.checkpoint.stateful.Statefu
+             del pred
+             with spmd.no_typecheck():
+                 loss.backward()
++        self._undo_tp_double_count()
+         return loss
+ 
++    def _undo_tp_double_count(self) -> None:
++        """Without SP, the pre-attention norm and MTP eh_proj gradients come back
++        summed over TP; divide them back down after backward."""
++        pc = self.parallelism_context
++        if not pc.tp_enabled or pc.sp_enabled:
++            return
++        for model_part in self.model_parts:
++            for name, param in model_part.named_parameters():
++                if param.grad is None:
++                    continue
++                if name.endswith("attention_norm.weight") or name.endswith("eh_proj.weight"):
++                    with torch.no_grad():
++                        param.grad.div_(pc.tp)
++
+     def _pp_forward_backward_microbatch_group(
+         self,
+         *,

@@ -1,0 +1,4 @@
+# PyTorch nightly from the base commit's day; torchtitan main requires a nightly.
+torch==2.17.0.dev20261217+cpu
+pytest==7.3.2
+expecttest>=0.2.0

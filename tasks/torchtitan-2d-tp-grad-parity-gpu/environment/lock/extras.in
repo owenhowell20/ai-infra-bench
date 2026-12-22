@@ -1,0 +1,5 @@
+# PyTorch nightly from the base commit's day; torchtitan main requires a nightly.
+# cu132 is the only CUDA variant published for this nightly; its wheels include sm_80 (A100).
+torch==2.17.0.dev20261217+cu132
+pytest==7.3.2
+expecttest>=0.2.0

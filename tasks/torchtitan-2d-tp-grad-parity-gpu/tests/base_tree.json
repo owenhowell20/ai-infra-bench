@@ -1,0 +1,2737 @@
+{
+"base_commit": "91eb55bccf7a1a3dfdd1d113c9b4cf555df5d4b4",
+"files": {
+"torchtitan/__init__.py": [
+"100644",
+"a881d3e72a2262a90eed4e535e86029317b59cad"
+],
+"torchtitan/components/checkpointer/README.md": [
+"100644",
+"a4c2706ade248426cccf2a097b0652c3fb6ed187"
+],
+"torchtitan/components/checkpointer/__init__.py": [
+"100644",
+"22a4d0a07274b302dbfc0cc8fe78bed19862736e"
+],
+"torchtitan/components/checkpointer/base.py": [
+"100644",
+"cd2d5a9643645e926c6b499d9db8436a954601e6"
+],
+"torchtitan/components/checkpointer/dcp.py": [
+"100644",
+"219dfb0ad72e4122b34fc7809249ea624a74db32"
+],
+"torchtitan/components/checkpointer/torch_checkpointing.py": [
+"100644",
+"e0375e6e4b694c389068c00c2b98daadd99b0b7d"
+],
+"torchtitan/components/checkpointer/utils.py": [
+"100644",
+"0fddc5a2ddb6045b07a55c82467e8286ab89268e"
+],
+"torchtitan/components/data/README.md": [
+"100644",
+"3f6ed43940a5a70573ab8f039721c5e79bd04ef7"
+],
+"torchtitan/components/data/__init__.py": [
+"100644",
+"92424c956d545d452d93e6191df54239defa3199"
+],
+"torchtitan/components/data/balancing.py": [
+"100644",
+"35f4de9bf6c28aa3b2d0f6ec9940496714a96dcc"
+],
+"torchtitan/components/data/collators.py": [
+"100644",
+"9f3d011af83913b3a4ab95882d8ad84747a24077"
+],
+"torchtitan/components/data/dataset.py": [
+"100644",
+"f9dd42cf3d5f4bce2a699ceb83d4d332bffce1fe"
+],
+"torchtitan/components/data/loader.py": [
+"100644",
+"a01adf42819e0eb549a16aa34db033eef1bc8ad6"
+],
+"torchtitan/components/data/multimodal/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/components/data/multimodal/mm_collator.py": [
+"100644",
+"8061597c0e85ca336620ef2c0be53366371f949c"
+],
+"torchtitan/components/data/multimodal/mm_datasets.py": [
+"100644",
+"744d8e0752a737d940dd0eb2487c77caa7ee5119"
+],
+"torchtitan/components/data/multimodal/mrope.py": [
+"100644",
+"2ee0938e79b274a0b1fad2d053772d976be05ce1"
+],
+"torchtitan/components/data/multimodal/utils/audio.py": [
+"100644",
+"be944b51efa03fd509d97380d05804c6f423d889"
+],
+"torchtitan/components/data/multimodal/utils/text.py": [
+"100644",
+"a2093a32545eefaa5b5fc2149b5128336abb4641"
+],
+"torchtitan/components/data/multimodal/vision_processor.py": [
+"100644",
+"f8e07067229e56b8d33ad71b4a068d97289e085e"
+],
+"torchtitan/components/data/packing.py": [
+"100644",
+"8fe6079c4d31ecdac09148e4766ab869e76b5de0"
+],
+"torchtitan/components/data/padding.py": [
+"100644",
+"6d3ab21b589205aad58678f6cac9522aad71b71f"
+],
+"torchtitan/components/data/sources.py": [
+"100644",
+"29811f2e0605e845d06907aeecedc3710c190887"
+],
+"torchtitan/components/data/text_datasets.py": [
+"100644",
+"8ac60941169ecf747d89e3fe68943402560aee37"
+],
+"torchtitan/components/data/types.py": [
+"100644",
+"8b0b4598dff5f3eac54b35135ac688ead044aba4"
+],
+"torchtitan/components/loss.py": [
+"100644",
+"8ab71e92ca8c9bfa2ed5c21b90c9cafd3983efa8"
+],
+"torchtitan/components/optim/BF16_OPTIMIZER_STATES.md": [
+"100644",
+"d444519903e196ad1cd6edab9ce8b522f94ff00f"
+],
+"torchtitan/components/optim/CPU_OFFLOADED_MOMENTS.md": [
+"100644",
+"b5f1eb06e25a004ba54e9ce325313b714b5df95d"
+],
+"torchtitan/components/optim/__init__.py": [
+"100644",
+"a21a6d37828666bdd9348826572f3e6562ff35a3"
+],
+"torchtitan/components/optim/ema.py": [
+"100644",
+"55aeb9696af4dc04c30ef9b18550388ae33a98f1"
+],
+"torchtitan/components/optim/lr_scheduler.py": [
+"100644",
+"2fb7d4dfd531bf9299a37af81a63b90ef3e324ae"
+],
+"torchtitan/components/optim/offloading.py": [
+"100644",
+"4295a6553b37cde9a8114dd1f632f9774a48d9f0"
+],
+"torchtitan/components/optim/optim.py": [
+"100644",
+"b454d0d06a0f0a15445d39cbb74355898510b997"
+],
+"torchtitan/components/optim/optimizer.py": [
+"100644",
+"6250bd5aa1009bb4fcf0d5364e68f6de0ef873fb"
+],
+"torchtitan/components/optim/utils.py": [
+"100644",
+"b2d9ba8ed1d2552256c3e217956a070dd00a46b8"
+],
+"torchtitan/components/renderer.py": [
+"100644",
+"efd0ce210bddc755fb9b772b811bef99926ae5d8"
+],
+"torchtitan/components/tokenizer.py": [
+"100644",
+"b6258844a011a40dc889fda9ecf159247f17a430"
+],
+"torchtitan/components/validator.py": [
+"100644",
+"b68f4346962c79c8fe3b11cf120148f2f65c471c"
+],
+"torchtitan/config/OVERRIDE.md": [
+"100644",
+"6aa4ad2beef65ae032af3ea6918fffb43019e4ab"
+],
+"torchtitan/config/README.md": [
+"100644",
+"c90d3bec46e42a201b3ae90c4b16837b79b701f9"
+],
+"torchtitan/config/__init__.py": [
+"100644",
+"bab7198641c1fc5b144827f8fa4f9209d5bd02de"
+],
+"torchtitan/config/configs.py": [
+"100644",
+"e6a3d11eadafec6ca9d6141e2a60b98960c26758"
+],
+"torchtitan/config/configurable.py": [
+"100644",
+"31c96d1c507ada0f4524fea63d010ce24f204eac"
+],
+"torchtitan/config/format.py": [
+"100644",
+"16bfebb54c0dade423a3e0fe774b647e3559b919"
+],
+"torchtitan/config/function.py": [
+"100644",
+"7ff5b1cebf55deea41203ac24cb5e51da06c8d6f"
+],
+"torchtitan/config/loader.py": [
+"100644",
+"a1b4889f9d98b439ca845eea3627662c1321c655"
+],
+"torchtitan/config/override.py": [
+"100644",
+"4019499b99112680c7d12dd7e72fe5b515909c9a"
+],
+"torchtitan/config/parallelism.py": [
+"100644",
+"d7b2cf4498fad4c803ba7e6b92b97a7396026302"
+],
+"torchtitan/config/transform/README.md": [
+"100644",
+"2b708145c1bfb44b07947a3c625bcbca55574c74"
+],
+"torchtitan/config/transform/__init__.py": [
+"100644",
+"8c2b6b29800a77d35115d3d09930a671b0b8e72f"
+],
+"torchtitan/config/transform/apply.py": [
+"100644",
+"8a68bbd405774309d41aaa047dfe92c5b9784e3b"
+],
+"torchtitan/config/transform/async_tensor_parallel.py": [
+"100644",
+"ec84c7b5f02e49fdb4b7042559a4f8101790a438"
+],
+"torchtitan/config/transform/base.py": [
+"100644",
+"811c4863c709c4ce3c7d9ddb1c3752172f1e658a"
+],
+"torchtitan/config/transform/batch_invariance.py": [
+"100644",
+"e103c7a717cdaffc114e0b58a20c56cc10d40e8d"
+],
+"torchtitan/config/transform/context_parallel.py": [
+"100644",
+"99ba57d7a884d671f96eebdb5a33aee89ffd504d"
+],
+"torchtitan/config/transform/disable_moe_load_balancing.py": [
+"100644",
+"ee30e78d048624d9ed5907cf4c431147056a6723"
+],
+"torchtitan/config/transform/dist_moe.py": [
+"100644",
+"22edc70ed6929081d2bc0d817cb76e586832ffc4"
+],
+"torchtitan/config/transform/lm_head_fp32.py": [
+"100644",
+"40fa6294d2071b69de96c9f44e3bb3e962b3d514"
+],
+"torchtitan/config/transform/lora.py": [
+"100644",
+"2407cc2af4deacd8dd3db24f4a0d7c12cb9bca8a"
+],
+"torchtitan/config/transform/quantization.py": [
+"100644",
+"109d9b99aa48f127ec74ffc19e1208b8231276cf"
+],
+"torchtitan/config/transform/relations.py": [
+"100644",
+"d2b4637dab2ef05b3a5956bcaaa6aab86be7a3d1"
+],
+"torchtitan/config/transform/token_dispatcher.py": [
+"100644",
+"677112cc5193a900b901774ad18aa79e78f3fd4f"
+],
+"torchtitan/config/validation.py": [
+"100644",
+"b651ec49f1d09fee0c23a7a99f0610f3fbce54ce"
+],
+"torchtitan/distributed/ACCELERATOR_GRAPH.md": [
+"100644",
+"69c0780ed1b95be25e2414fb70999f8aa1a93d3f"
+],
+"torchtitan/distributed/ACTIVATION_REMAT.md": [
+"100644",
+"322e354bc2557b0f4f043eb9a9186a20359d537c"
+],
+"torchtitan/distributed/ACTIVATION_STORE.md": [
+"100644",
+"578393a49fa525518afa7d1691ec101f28f8d7a8"
+],
+"torchtitan/distributed/FSDP.md": [
+"100644",
+"504ca022401fe36be82c9eac01973729e20b7292"
+],
+"torchtitan/distributed/PARALLELISM_CONTEXT.md": [
+"100644",
+"57fb92834f15d4da76e64e0f345b7f08b138077e"
+],
+"torchtitan/distributed/PIPELINE_PARALLEL.md": [
+"100644",
+"f0a246ed32df9a2ee5371bd009e07d23f2099b44"
+],
+"torchtitan/distributed/README.md": [
+"100644",
+"f86d42bcab380a1499e381c824aac4dc43d694bf"
+],
+"torchtitan/distributed/__init__.py": [
+"100644",
+"921f21f4482ba267560d859cc5d6594728beb1a9"
+],
+"torchtitan/distributed/accelerator_graph.py": [
+"100644",
+"ebd5ef46a9297cead27e5b886238e2908c5d331e"
+],
+"torchtitan/distributed/activation_quantization.py": [
+"100644",
+"a35dcdf50a081f8ae2f6cd13a990de50b8a0ec0e"
+],
+"torchtitan/distributed/activation_remat.py": [
+"100644",
+"617cb74ffb40848f59c7f64664d3990214fc0c99"
+],
+"torchtitan/distributed/activation_store.py": [
+"100644",
+"fd2b10e82ad1205bad3941b1d293f2f0cc52f67f"
+],
+"torchtitan/distributed/batch_invariant.py": [
+"100644",
+"e3ed51167406a6d3486f348fe7e823372fd8dd60"
+],
+"torchtitan/distributed/context_parallel.py": [
+"100644",
+"122e1756ad9ec2e1a7ebf99fdca7968264367caa"
+],
+"torchtitan/distributed/deepep/deepep.py": [
+"100644",
+"f299c9a603fba7c6870dcf9e58e15a2b6e1f9023"
+],
+"torchtitan/distributed/deepep/hybridep.py": [
+"100644",
+"6030f8cfac07f70c78182d4aa384e6b5bbc5d9a6"
+],
+"torchtitan/distributed/flex_shard/README.md": [
+"100644",
+"5b84a0574955b487731df463b521535bfcf4fed3"
+],
+"torchtitan/distributed/flex_shard/__init__.py": [
+"100644",
+"11adf72c1c735ffdf98b50fe8113b4da1b2b426c"
+],
+"torchtitan/distributed/flex_shard/_optimizer_reshard_runtime.py": [
+"100644",
+"7ec909635196dba853f625f96213c18281d7d5bd"
+],
+"torchtitan/distributed/flex_shard/_optimizer_reshard_schedule.py": [
+"100644",
+"64ce03811a80282ce4800bcb0da7ed533eeb82d4"
+],
+"torchtitan/distributed/flex_shard/dist_muon.py": [
+"100644",
+"48dc5ed22778701baf927a9ddfb6ec2dee2630b7"
+],
+"torchtitan/distributed/flex_shard/kernels/cuda/triton/muon.py": [
+"100644",
+"a0db0832138da749bb75dcd2c4738de3b8b0ff9b"
+],
+"torchtitan/distributed/flex_shard/optimizer_reshard.py": [
+"100644",
+"d8072a40ebd8e896d83c9885842459bd3a8fd1bb"
+],
+"torchtitan/distributed/fsdp.py": [
+"100644",
+"f54c390c3f0a5cb9264e067c2b5c6c17fc069ff3"
+],
+"torchtitan/distributed/fsdp_lifecycle.py": [
+"100644",
+"4fe0ff48ec0ff0a289897fefd3e99a3200dcbc62"
+],
+"torchtitan/distributed/local_compile.py": [
+"100644",
+"43fb755e448e7c22197609f8cceb9849e0a6cf84"
+],
+"torchtitan/distributed/offloading.py": [
+"100644",
+"6c8aba9b52fd5b8a4425293f9da8af95208078d5"
+],
+"torchtitan/distributed/parallelism_context.py": [
+"100644",
+"de6e67e424a196a4a9d78625188f8d8fc94210f6"
+],
+"torchtitan/distributed/pipeline_parallel.py": [
+"100644",
+"a78e5162dba72597c704a8ff0952f5159c74ff41"
+],
+"torchtitan/distributed/process_group_options.py": [
+"100644",
+"01cbe9070c2cfeabdd5bcb8ce1c66d96f00d310a"
+],
+"torchtitan/distributed/spmd_types.py": [
+"100644",
+"1c7ab92e8a7256dcbfc8af8325b7f336464d8cf6"
+],
+"torchtitan/distributed/storage_sharding/__init__.py": [
+"100644",
+"52a46502572f90a55cfe1874745faaf5903b8e81"
+],
+"torchtitan/distributed/storage_sharding/flex_shard.py": [
+"100644",
+"1b193cd7e90d17b3c215c8b3f683f42cdeffb9fb"
+],
+"torchtitan/distributed/storage_sharding/fsdp.py": [
+"100644",
+"2f5db266aac898fbaefd9aeeda79d46211ba49ba"
+],
+"torchtitan/distributed/storage_sharding/protocol.py": [
+"100644",
+"2a3df99cfe07fbd0ce54658a52830de027cfecad"
+],
+"torchtitan/distributed/utils.py": [
+"100644",
+"5670993ccacd6a502ad51a4ddc95718130b012da"
+],
+"torchtitan/experiments/README.md": [
+"100644",
+"e1ea9e4164714066fe30db04f72dccd8820b2e72"
+],
+"torchtitan/experiments/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/graph_trainer/.claude/CLAUDE.md": [
+"100644",
+"5b038877433ecc91ea7c4c99ad03e40fe047d851"
+],
+"torchtitan/experiments/graph_trainer/.claude/autodev.md": [
+"100644",
+"1d86f7376f99d567895409245a41747f8ff39411"
+],
+"torchtitan/experiments/graph_trainer/.claude/nightly_scout.md": [
+"100644",
+"7eb6953249b90860592ec74aff9d1388644bb327"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/autokernel/SKILL.md": [
+"100644",
+"5527e1f667289e5ec38bdacb0df0503bbb9630b9"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/autokernel/agents/openai.yaml": [
+"100644",
+"2cab308160f8fcee6c8580772e3f89ede75bf9b3"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/autokernel/assets/board.md": [
+"100644",
+"e9d695da3f3db1c71cf6a9d4b412cabd406ced9f"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/SKILL.md": [
+"100644",
+"018c929c5358124699035a64933590ccbf93b4d7"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/check_kernel.py": [
+"100644",
+"0dd960f8f4e9659a15568797fa23adfe44d0ddc8"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/fusion_finder_capture.py": [
+"100644",
+"a5a6b88b94b72ca34e6fb8679a3c791c76de30dc"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/kernel_problems.py": [
+"100644",
+"a912478a8aa1e6a3d2ca39c2de40e045d06f698c"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/lift_regions.py": [
+"100644",
+"2eb485b32283bf80e4c7419b1d89c7683f6318bc"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/measure_hbm_bandwidth.py": [
+"100644",
+"68c6a677de0306eb71fa6d631f307d9ff98ffb09"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/node_table.py": [
+"100644",
+"6d35ffc5f8682123813658a9f2662b0194e99ae4"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/fusion_finder/scripts/regions.py": [
+"100644",
+"ffef7bab3232e09796e9811435223e0b0c7a4507"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/parallel_autokernel/SKILL.md": [
+"100644",
+"d11b9663d448112f77ab1e409157259613553337"
+],
+"torchtitan/experiments/graph_trainer/.claude/skills/parallel_autokernel/scripts/worker_prompt.md": [
+"100644",
+"3779df6796334d9d63cfbec538c10af487adf668"
+],
+"torchtitan/experiments/graph_trainer/.claude/weekly_report.md": [
+"100644",
+"0e86af65a01624142c9f657319bb77b6c8c6f136"
+],
+"torchtitan/experiments/graph_trainer/AGENTS.md": [
+"120000",
+"ac55cbdc9c3fc104980dc194fcd819ebe47e9e6d"
+],
+"torchtitan/experiments/graph_trainer/MANIFESTO.md": [
+"100644",
+"7aa1fcaf4a121ad0da5a548a12cfe073e1cbfc8e"
+],
+"torchtitan/experiments/graph_trainer/README.md": [
+"100644",
+"f0375253f6950a49e6909e28ef96c333a72399ec"
+],
+"torchtitan/experiments/graph_trainer/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/graph_trainer/auto_fuser/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/graph_trainer/auto_fuser/substitute_kernels.py": [
+"100644",
+"b7bfb9673cf85fe08d282d950461d38b6c62add1"
+],
+"torchtitan/experiments/graph_trainer/autoparallel_api.py": [
+"100644",
+"55f5201411a08160c96deedf91b5aea5eb093ec7"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/README.md": [
+"100644",
+"1263bc3c28c0752022f72b76ef190fcc104d3306"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/autoresearch.md": [
+"100644",
+"b53f190f527a8f08446de7da7d0ccacc23ce478f"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/experiment_log.md": [
+"100644",
+"585e7052fb12f144f2bceda97710e66fa9816aa1"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/ideas.md": [
+"100644",
+"9473fcc16bccfbbd9b788a1cc8df387228e67b3b"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/learnings.md": [
+"100644",
+"2f543684f9ed8cdb2eafaf9c936343dfcd5ab207"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/results.tsv": [
+"100644",
+"07a32d780bc3b9f33a5911993430d244f15abdc1"
+],
+"torchtitan/experiments/graph_trainer/autoresearch/scripts/run_benchmark.sh": [
+"100755",
+"2d37dc3e4a779b073435cf51f4d7b45457408d3c"
+],
+"torchtitan/experiments/graph_trainer/chunked_loss.py": [
+"100644",
+"31e4316ab9d9929b327dbd4b1ce80c75192ae290"
+],
+"torchtitan/experiments/graph_trainer/common_utils.py": [
+"100644",
+"1b3ece26f2d36d053d95c50fc7f442b74892d644"
+],
+"torchtitan/experiments/graph_trainer/compile.py": [
+"100644",
+"07ca1932c60c0aaab492476217d9a47a835ea224"
+],
+"torchtitan/experiments/graph_trainer/configs.py": [
+"100644",
+"eb96ce6d6f8905c87987b54992bca879473a3c1d"
+],
+"torchtitan/experiments/graph_trainer/cpu_offload.py": [
+"100644",
+"aa557f1a381d2497c928c0ad54658d82c6120b9b"
+],
+"torchtitan/experiments/graph_trainer/cuda_graph.py": [
+"100644",
+"5db6860db5ced47b7436d565de392793e73321ef"
+],
+"torchtitan/experiments/graph_trainer/custom_codegen.py": [
+"100644",
+"7a8969afdd2bd3a41b346658500586dda8141228"
+],
+"torchtitan/experiments/graph_trainer/debug_utils.py": [
+"100644",
+"f905c792deb58f4777058e6e115d4230dedd2cb1"
+],
+"torchtitan/experiments/graph_trainer/decompositions.py": [
+"100644",
+"05a7be476f72d290d6c57d5bb17c1769c4c0cf1b"
+],
+"torchtitan/experiments/graph_trainer/deepseek_v3/__init__.py": [
+"100644",
+"47a3bfe95f352cca469a5f39ef8116cf0b4857a0"
+],
+"torchtitan/experiments/graph_trainer/deepseek_v3/flavors.py": [
+"100644",
+"78e5f3c3c9efa1bf80b428b8f586af14cfe6018f"
+],
+"torchtitan/experiments/graph_trainer/deepseek_v3/model.py": [
+"100644",
+"149b33cc6813eb9c8c6261bfbf079475e03de09c"
+],
+"torchtitan/experiments/graph_trainer/deepseek_v3/parallelize_autoparallel.py": [
+"100644",
+"ca35742b02f9983fee8dd8ff1881ce0848845b9b"
+],
+"torchtitan/experiments/graph_trainer/dynamic_shapes.py": [
+"100644",
+"80403a88ed26cb606e78a47c14b012dbff22720c"
+],
+"torchtitan/experiments/graph_trainer/ep_eager_chunk.py": [
+"100644",
+"89334f2f3f42d07236bc693c340093745443bd4d"
+],
+"torchtitan/experiments/graph_trainer/ep_overlap_pass.py": [
+"100644",
+"d750ede79cb2625336d848bb74bca08325d3f975"
+],
+"torchtitan/experiments/graph_trainer/ep_pass_utils.py": [
+"100644",
+"625c690f222fa56fcc2cfa50688d5a7b9bb9b207"
+],
+"torchtitan/experiments/graph_trainer/ep_process_group_pass.py": [
+"100644",
+"09426f99e23d3eb27cae8911cfdc4d96740ec438"
+],
+"torchtitan/experiments/graph_trainer/fsdp_passes.py": [
+"100644",
+"def20260efaa710732bb114a746929d80618db47"
+],
+"torchtitan/experiments/graph_trainer/fsdp_patterns.py": [
+"100644",
+"93b3d7ae595c9bf7d79f7d3f5a6648935bcd8db5"
+],
+"torchtitan/experiments/graph_trainer/gpt_oss/__init__.py": [
+"100644",
+"6c14a00507c61b766013112d75e802497fd6c07a"
+],
+"torchtitan/experiments/graph_trainer/gpt_oss/flavors.py": [
+"100644",
+"370ca6cb45ed31845b2dce37545accb35c5e0040"
+],
+"torchtitan/experiments/graph_trainer/gpt_oss/model.py": [
+"100644",
+"a9f21710253f3f1b73f9430ad2a3869ce5ed6e93"
+],
+"torchtitan/experiments/graph_trainer/grad_accumulation.py": [
+"100644",
+"1ec02e0e325b752b6680882e323cd6c0ba8733df"
+],
+"torchtitan/experiments/graph_trainer/graph_builder.py": [
+"100644",
+"f1d5cd593467e7c8e4d06543cf9ecd52ec4b487a"
+],
+"torchtitan/experiments/graph_trainer/graph_builder_utils.py": [
+"100644",
+"8a597e809b35c61f01c21824ef7900fb0d914bac"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/__init__.py": [
+"100644",
+"04e7a9e13f9f88b9051fe418ceea2aeba65cbf3a"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/graph_multiplex.py": [
+"100644",
+"c94a253c0fded16a7fc9023790f279b383c2bec9"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/partition.py": [
+"100644",
+"ae9dc8f76ced47b0a117c93c76d622d58aaffef7"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/pipeline.py": [
+"100644",
+"267d9ef55704555ebbdc1d53a5840f6730b3189f"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/pp_graph_builder.py": [
+"100644",
+"76115efcee00c18bb6ea4471b970d335812a9fd8"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/runner.py": [
+"100644",
+"baba2983f4c63115ec9e806808d5ae74bd0614f6"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/split_di_dw.py": [
+"100644",
+"aa5eabed1bec521ba8b4fc0e75f2358168f3650d"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/split_fsdp_collectives.py": [
+"100644",
+"41ae2a2be93c3b9cbabb86880563363cfd27e8ea"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/stage.py": [
+"100644",
+"dac8855e6ce30ec3cbbc28c25a1e9b01f148679e"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/stage_builder.py": [
+"100644",
+"902f8f0f9407e8a4140f3aa1c1c3c4a3dbeac638"
+],
+"torchtitan/experiments/graph_trainer/graph_pp/utils.py": [
+"100644",
+"b98cbd58034ae30dc490397e3b9fc9c11fd8dbc5"
+],
+"torchtitan/experiments/graph_trainer/inductor_passes.py": [
+"100644",
+"0ce8cd5fd0f9249a752491e3b31280d914ec591e"
+],
+"torchtitan/experiments/graph_trainer/kimi_k3/__init__.py": [
+"100644",
+"41357a6d804a7d98fc0cb8a4557c0f68bec9a289"
+],
+"torchtitan/experiments/graph_trainer/kimi_k3/flavors.py": [
+"100644",
+"4d40a367fd96e32c47db9c5268232370232ad181"
+],
+"torchtitan/experiments/graph_trainer/kimi_k3/model.py": [
+"100644",
+"03b5ebe383f3ad96bbc2567a0aadfdb462145483"
+],
+"torchtitan/experiments/graph_trainer/llama3/__init__.py": [
+"100644",
+"09db9978c578517172b70636fdce590248d05288"
+],
+"torchtitan/experiments/graph_trainer/llama3/flavors.py": [
+"100644",
+"398bee57becd63647109827c0b7c3cd5a8ee2ab9"
+],
+"torchtitan/experiments/graph_trainer/llama3/model.py": [
+"100644",
+"e8a4f26597e193cf59a64b43ce2c46a43f39601c"
+],
+"torchtitan/experiments/graph_trainer/llama3/parallelize_autoparallel.py": [
+"100644",
+"c3844f7ee3ab89a1a76e775ee2559a548db83ef6"
+],
+"torchtitan/experiments/graph_trainer/log_activation_memory_policy.py": [
+"100644",
+"fc9981820eff83bde961ea6b5400b0bf13940656"
+],
+"torchtitan/experiments/graph_trainer/make_fx_tracer.py": [
+"100644",
+"12ed0d75ffdc3678dc0d8a4cc9df3bd7313dec6e"
+],
+"torchtitan/experiments/graph_trainer/memory_policy.py": [
+"100644",
+"60f3dc7cc4bc5b6e5463658470605661b3faa368"
+],
+"torchtitan/experiments/graph_trainer/model.py": [
+"100644",
+"f3911daee46ed034f6a22916ff8ee489686e8266"
+],
+"torchtitan/experiments/graph_trainer/muse_glimmer/__init__.py": [
+"100644",
+"4f04b5b181a4b47449b866acecdb8b30d789a2f6"
+],
+"torchtitan/experiments/graph_trainer/muse_glimmer/flavors.py": [
+"100644",
+"0b208af5ab67ded7e489181ad03e508ea2aaf0ef"
+],
+"torchtitan/experiments/graph_trainer/muse_glimmer/model.py": [
+"100644",
+"a12b594dbc6459d32cb55e8e6f73a19d1afc3377"
+],
+"torchtitan/experiments/graph_trainer/mutation_utils.py": [
+"100644",
+"b01d47d91b2a71aee5a5399540b7e071b5362601"
+],
+"torchtitan/experiments/graph_trainer/paged_stash_kernels.py": [
+"100644",
+"3a907aa5afaa751d89b82683fee8e15595120c71"
+],
+"torchtitan/experiments/graph_trainer/paged_stash_memory_policy.py": [
+"100644",
+"a897a41bcc50704d084dfa28b30b7c3fe211f3b9"
+],
+"torchtitan/experiments/graph_trainer/passes.py": [
+"100644",
+"b9ef46c1cbe95ab44dc340332fbe67fb7b6bfeef"
+],
+"torchtitan/experiments/graph_trainer/performance_passes.py": [
+"100644",
+"77f9c9ac31f2e6764932b548d7abf623fea11be5"
+],
+"torchtitan/experiments/graph_trainer/precompile.py": [
+"100644",
+"7646348819f9811145755a252deaaaa6441f0f0f"
+],
+"torchtitan/experiments/graph_trainer/precompile_main.py": [
+"100644",
+"1f801a521480300eba7dc79e04028e3822abaa5b"
+],
+"torchtitan/experiments/graph_trainer/qwen3/__init__.py": [
+"100644",
+"0dd42c213d5fc763b5233d39bb2c6084015d9d5b"
+],
+"torchtitan/experiments/graph_trainer/qwen3/flavors.py": [
+"100644",
+"bc1a80957532e4dfa41298ead223005b823a4872"
+],
+"torchtitan/experiments/graph_trainer/qwen3/model.py": [
+"100644",
+"c3a99be2d947d2e402378c4aa8cb9fcdec6f9518"
+],
+"torchtitan/experiments/graph_trainer/registry.py": [
+"100644",
+"628965396298316fa28fde889bf3f9bf8b419f34"
+],
+"torchtitan/experiments/graph_trainer/remove_noop_passes.py": [
+"100644",
+"4780fd3b65b99dc94a222060507322d40b372b75"
+],
+"torchtitan/experiments/graph_trainer/run_train_precompile.sh": [
+"100755",
+"1b9f92e54a0983ed290ef935b7750811b3eea24c"
+],
+"torchtitan/experiments/graph_trainer/selective_activation_remat.py": [
+"100644",
+"3313310f22f80c9f8071631cb04cf1f601295e79"
+],
+"torchtitan/experiments/graph_trainer/simple_fsdp.py": [
+"100644",
+"0070f612ee227ad692dd875226a53c7ea2b91fb7"
+],
+"torchtitan/experiments/graph_trainer/spmd_gradient_accumulation_graph_builder.py": [
+"100644",
+"976c77aab3f9ba05d908b523c3976e269563517e"
+],
+"torchtitan/experiments/graph_trainer/spmd_graph_builder.py": [
+"100644",
+"d849ce98f751bb7aab7b420eb9823ce1f8e76dd8"
+],
+"torchtitan/experiments/graph_trainer/storage.py": [
+"100644",
+"ceb2e02bc536bfb3c0b6c1964173fe4dea4a9501"
+],
+"torchtitan/experiments/graph_trainer/subgraph_regions.py": [
+"100644",
+"004fa18c07a7073be9df03e378f4c8a892a0f477"
+],
+"torchtitan/experiments/graph_trainer/tests/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/graph_trainer/tests/_substitute_kernels_ops.py": [
+"100644",
+"07ea066664992252e276a3d19cffd80ebc4f0d79"
+],
+"torchtitan/experiments/graph_trainer/tests/_trainer_test_utils.py": [
+"100644",
+"7f8d56ea44c7140f507b793b7dc71f7d78750577"
+],
+"torchtitan/experiments/graph_trainer/tests/hardware_skips/skipped_tests.toml": [
+"100644",
+"ee46ed1fa6f27d3963057f1f3bf66a4db8510ef3"
+],
+"torchtitan/experiments/graph_trainer/tests/integration_tests.py": [
+"100644",
+"4cb0d6656620f01ea3cb726acba3377c05a4357d"
+],
+"torchtitan/experiments/graph_trainer/tests/run_precompile_tests.py": [
+"100644",
+"cf6779f36831b03f02ffd59c6cff43245cb08060"
+],
+"torchtitan/experiments/graph_trainer/tests/test_autoparallel.py": [
+"100644",
+"4c2c9b2f91656545a99fbecb5a32afcf0f793806"
+],
+"torchtitan/experiments/graph_trainer/tests/test_bitwise_deterministic.py": [
+"100644",
+"01feb2c28f8c79e86f66df014eb12358275a23cd"
+],
+"torchtitan/experiments/graph_trainer/tests/test_chunked_loss.py": [
+"100644",
+"f729e92eb14cd9171fe2e057aaf968ff000d7c9f"
+],
+"torchtitan/experiments/graph_trainer/tests/test_cpu_offload.py": [
+"100644",
+"6e86b0d496237a864f44b025c82af58c14165073"
+],
+"torchtitan/experiments/graph_trainer/tests/test_custom_codegen.py": [
+"100644",
+"6865e131a441cf2aec402e54d3d3b95ee45806cc"
+],
+"torchtitan/experiments/graph_trainer/tests/test_dist_moe.py": [
+"100644",
+"feb41c457cd631aa292b987e6cd093eb9d87c75f"
+],
+"torchtitan/experiments/graph_trainer/tests/test_grad_accumulation.py": [
+"100644",
+"69fb6f53f0ee18cdaf686906fcea3d9e2568e2a8"
+],
+"torchtitan/experiments/graph_trainer/tests/test_graph_pp_passes.py": [
+"100644",
+"f9278416e5267ac970a0132b7db077b6ad584eba"
+],
+"torchtitan/experiments/graph_trainer/tests/test_graph_pp_runner.py": [
+"100644",
+"c79736fa7fab9b077d741f00fce0d51bff69896c"
+],
+"torchtitan/experiments/graph_trainer/tests/test_inplace_wgrad_accum_config.py": [
+"100644",
+"669986909b8d395d713005d882cdfe47df6b747f"
+],
+"torchtitan/experiments/graph_trainer/tests/test_numerics.py": [
+"100644",
+"a9672cf3bef741b1f2b9d79ce9c4251b1a7104b9"
+],
+"torchtitan/experiments/graph_trainer/tests/test_optional_imports.py": [
+"100644",
+"0ecbb782215378e7d1975bd567230535610fcd27"
+],
+"torchtitan/experiments/graph_trainer/tests/test_paged_stash.py": [
+"100644",
+"1e4b08ab8f2febfb77d9827e0a0eca437905e92e"
+],
+"torchtitan/experiments/graph_trainer/tests/test_passes.py": [
+"100644",
+"a334b562b81e0e2d602bdd460f2772f30f5f8410"
+],
+"torchtitan/experiments/graph_trainer/tests/test_performance_passes.py": [
+"100644",
+"cd3cf82f88d8fa280ba27a4013ec9d00da38caf4"
+],
+"torchtitan/experiments/graph_trainer/tests/test_precompile.py": [
+"100644",
+"97c785a3975aa21347b23f50a1ddec0e7d594b05"
+],
+"torchtitan/experiments/graph_trainer/tests/test_profiler.py": [
+"100644",
+"1e00a693bf637df06db2b74c8e8c470774d686a5"
+],
+"torchtitan/experiments/graph_trainer/tests/test_registry.py": [
+"100644",
+"0118fc65cb70400e4710d5a7e37635dbd69e9a15"
+],
+"torchtitan/experiments/graph_trainer/tests/test_remat_metadata.py": [
+"100644",
+"5445913b3e83a04b33b0c0e29343fb9db18bf08c"
+],
+"torchtitan/experiments/graph_trainer/tests/test_sac_peak_memory.py": [
+"100644",
+"2189b59249c18db2396e7433e17c39ecc4152c02"
+],
+"torchtitan/experiments/graph_trainer/tests/test_simple_fsdp.py": [
+"100644",
+"4667a6db7a25e8310569c32cb92a7adcf5414e6a"
+],
+"torchtitan/experiments/graph_trainer/tests/test_subgraph_regions.py": [
+"100644",
+"03bbb9afce8125e4ea36b77d7ddc1c7f31343303"
+],
+"torchtitan/experiments/graph_trainer/tests/test_substitute_kernels.py": [
+"100644",
+"b6633999863f3a0a03700c103e2ed8e52aedcf96"
+],
+"torchtitan/experiments/graph_trainer/tests/test_trace_module.py": [
+"100644",
+"fa467c33278bd7ec49dd6dea6dff7451aeadbbe6"
+],
+"torchtitan/experiments/graph_trainer/tests/test_wgrad_accumulation.py": [
+"100644",
+"ded471bf82f1a51600ed5e363552b89f681115ad"
+],
+"torchtitan/experiments/graph_trainer/traced_optimizer.py": [
+"100644",
+"2348a209a3d2ed3d584f7fa7aa3bf9bf7d62e4ff"
+],
+"torchtitan/experiments/graph_trainer/trainer.py": [
+"100644",
+"fb3211c963640d196b8eef90b7eec72d9e1631aa"
+],
+"torchtitan/experiments/graph_trainer/wgrad_accumulation.py": [
+"100644",
+"ae2ce933013488bfbd5383fecf93dc9675255a6b"
+],
+"torchtitan/experiments/torchft/README.md": [
+"100644",
+"fb058d792db56415b43ba1c63bab4d4d450a0fb4"
+],
+"torchtitan/experiments/torchft/__init__.py": [
+"100644",
+"ee599f4799866295bf9add1f0439b9144ced6d8a"
+],
+"torchtitan/experiments/torchft/checkpoint.py": [
+"100644",
+"7885c74f32d09989abc92db8f77658cb02e1c688"
+],
+"torchtitan/experiments/torchft/config/__init__.py": [
+"100644",
+"0ea5c3a3380bc35cd9249975971fcccaf6f7a794"
+],
+"torchtitan/experiments/torchft/config/job_config.py": [
+"100644",
+"138362dbd8999c0e40809a1a8c0e7bc8722ff0ba"
+],
+"torchtitan/experiments/torchft/diloco/__init__.py": [
+"100644",
+"98d9924f28b18848a08b85c9a53529c3a140283f"
+],
+"torchtitan/experiments/torchft/diloco/utils.py": [
+"100644",
+"746999758636775d4198bf3edb36edfe1ddbfcac"
+],
+"torchtitan/experiments/torchft/llama3/__init__.py": [
+"100644",
+"5d8a5902bfb37673e484771b189962c10acc2c33"
+],
+"torchtitan/experiments/torchft/llama3/flavors.py": [
+"100644",
+"7fab27527a68fafb4d8d0be0a4a489ad8ad250af"
+],
+"torchtitan/experiments/torchft/llama3/model.py": [
+"100644",
+"2d13342fb9b803f078ea93ef48369ec1396d8fb2"
+],
+"torchtitan/experiments/torchft/manager.py": [
+"100644",
+"9eaf97c3e24a0d3a511f4563b3127239e44f8183"
+],
+"torchtitan/experiments/torchft/optimizer.py": [
+"100644",
+"68e400bfc6f5f947d4e087b090a9da74fa63f785"
+],
+"torchtitan/experiments/torchft/tests/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/torchft/tests/integration_tests.py": [
+"100644",
+"0cccf338b116256bb1fd1ae0d871b940e4576915"
+],
+"torchtitan/experiments/torchft/tests/test_torchft_checkpoint.py": [
+"100644",
+"8ee993f309b4b80f3ecd4738cd2c19f52afd54fb"
+],
+"torchtitan/experiments/torchft/tests/test_torchft_manager.py": [
+"100644",
+"92c671fcaed2cd24880d9fd4ef1ec41b724f354e"
+],
+"torchtitan/experiments/torchft/tests/test_torchft_optimizer.py": [
+"100644",
+"9402ea0a05de6ba735d3f41f29f31c6741905038"
+],
+"torchtitan/experiments/torchft/tests/test_torchft_trainer.py": [
+"100644",
+"eb05489d489ea7c5ff160d856ad1e579d35c1d9e"
+],
+"torchtitan/experiments/torchft/trainer.py": [
+"100644",
+"1ef082318b5b53f682a157920d1f16f52886fc20"
+],
+"torchtitan/experiments/transformers_modeling_backend/.claude/skills/add_moe_model/SKILL.md": [
+"100644",
+"12e1a951eff118efd518e4c74ca9fcbef9ef9532"
+],
+"torchtitan/experiments/transformers_modeling_backend/.claude/skills/add_moe_model/scripts/numerical_equivalence.py": [
+"100644",
+"00084699f9a4b78b498cd9309a0e747f21ca008e"
+],
+"torchtitan/experiments/transformers_modeling_backend/.claude/skills/add_moe_model/scripts/numerical_equivalence_pretrained.py": [
+"100644",
+"44b88b8eaa88372921dec5dd4c1d54c448b852ca"
+],
+"torchtitan/experiments/transformers_modeling_backend/MODEL_COMPATIBILITY.md": [
+"100644",
+"d83c7de0b2210ccc0450c18fdd5c23567d45800e"
+],
+"torchtitan/experiments/transformers_modeling_backend/README.md": [
+"100644",
+"609e9a89e8dd2558b63388ab142c5277b80bdef8"
+],
+"torchtitan/experiments/transformers_modeling_backend/__init__.py": [
+"100644",
+"da556635ed00ebc3495c889d029330d6a14091e8"
+],
+"torchtitan/experiments/transformers_modeling_backend/flavors.py": [
+"100644",
+"875ff748591bc2e9186d6872dd755ef5a6488570"
+],
+"torchtitan/experiments/transformers_modeling_backend/hf_sharding.py": [
+"100644",
+"57fe7a7cbdc47ddce29ac1e422fdc2b6188e188d"
+],
+"torchtitan/experiments/transformers_modeling_backend/model.py": [
+"100644",
+"e2f12fcff340230d619a728f7b72753f15808ddb"
+],
+"torchtitan/experiments/transformers_modeling_backend/module_conversion.py": [
+"100644",
+"59f01caf9d85f188eeb0b23bbd108b7da9e54a59"
+],
+"torchtitan/experiments/transformers_modeling_backend/moe_replacement.py": [
+"100644",
+"b22284387b0791e24deaac0db3aac94996d40ef8"
+],
+"torchtitan/experiments/transformers_modeling_backend/parallelize.py": [
+"100644",
+"34f47f28bc32fc39f7e19e222d3ef82862551577"
+],
+"torchtitan/experiments/transformers_modeling_backend/pipeline.py": [
+"100644",
+"61ff178b0bf75d3eef068827734959874905acbf"
+],
+"torchtitan/experiments/transformers_modeling_backend/state_dict_adapter.py": [
+"100644",
+"c00b48a0288d3eb9335f8f86eca2283554d771bf"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/cp_pp_numerical.py": [
+"100644",
+"4181f5c7af2b1b5b39bec696ef3de541afffb729"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/integration_tests.py": [
+"100644",
+"c00bb2791a8ecbb5762e9098210641f290d374fc"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/run_tests.sh": [
+"100755",
+"37338d9fa0308c2ab5b186f72621ef1582bd0ec9"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_flex_attention.py": [
+"100644",
+"8f1c0b5b63d0a6b5523548b46fb9407183b9a132"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_flex_cp_numerical.py": [
+"100644",
+"f8d96b42526337098cf2eff48ca4a91af6b671d3"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_hf_build_forward_inputs.py": [
+"100644",
+"ec041827fab206877f5a1d41265ea0252db41ac5"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_hf_sharding.py": [
+"100644",
+"e509fc719f6c18687acde15740acfc90db0b6021"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_moe_parallelism.py": [
+"100644",
+"90e2cc658bdae1d9704c041d97bb30244813f69f"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_remote_code.py": [
+"100644",
+"472205c5a00b7a34b264c8c9f5887aafa6339724"
+],
+"torchtitan/experiments/transformers_modeling_backend/tests/test_rope_init.py": [
+"100644",
+"ea67db996c6008551599cb2cc18ab0bfc069fa3a"
+],
+"torchtitan/experiments/transformers_modeling_backend/tokenizer.py": [
+"100644",
+"3938d34fe884726407bd4432e7bf2f6738099cbd"
+],
+"torchtitan/models/README.md": [
+"100644",
+"fe4dcd99df9a7d069098b1d795598cf101ff1362"
+],
+"torchtitan/models/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/models/base/__init__.py": [
+"100644",
+"fc055d3517a9d8563e0bea6c5feb614f69ecebeb"
+],
+"torchtitan/models/base/model.py": [
+"100644",
+"37e72b96b00a2dde824dd2d162ac05898e627bf8"
+],
+"torchtitan/models/base/module.py": [
+"100644",
+"17a367c1407e615e4c363ffbb6577d57373cb161"
+],
+"torchtitan/models/base/sharding.py": [
+"100644",
+"0f16ae4dd0046211e93c0847b79a955611d46dfa"
+],
+"torchtitan/models/base/state_dict_adapter.py": [
+"100644",
+"9bc0e090679d2b3a82ed323a96c93b3998c23b5e"
+],
+"torchtitan/models/common/__init__.py": [
+"100644",
+"ae4489e896e9c7be12d7e5ed97b286b767f806b6"
+],
+"torchtitan/models/common/activation.py": [
+"100644",
+"c4d4e918f95f237cf27f1240aaa91839788a5a6b"
+],
+"torchtitan/models/common/attention/__init__.py": [
+"100644",
+"73b11c3ad42e78080e84b22f25aff6f84279b8d0"
+],
+"torchtitan/models/common/attention/attention.py": [
+"100644",
+"de01810c1f092e334f55d906840a74ee839d7cac"
+],
+"torchtitan/models/common/attention/cp_attention.py": [
+"100644",
+"0ba743b7fbf57348035cede1343cb74ec905bea1"
+],
+"torchtitan/models/common/attention/cp_gdn.py": [
+"100644",
+"fd6704dbbfd92f8c606799143a04d4098f235541"
+],
+"torchtitan/models/common/attention/cp_kda.py": [
+"100644",
+"4893b848a3e37b4e6086bf6d23fb18b64143f01c"
+],
+"torchtitan/models/common/attention/cp_linear_attention.py": [
+"100644",
+"cdba348e7daea8854fd02db653be4d10d6b9e1f8"
+],
+"torchtitan/models/common/attention/cp_mla.py": [
+"100644",
+"1b2f6d271dfe86ebeefeb20990bc9026fe932bf3"
+],
+"torchtitan/models/common/attention/gdn.py": [
+"100644",
+"b186279a44bde9fd3957dde11b59a9da73929edd"
+],
+"torchtitan/models/common/attention/kda.py": [
+"100644",
+"28f16ec89b658353661cc0e33617eac485969913"
+],
+"torchtitan/models/common/attention/linear_attention.py": [
+"100644",
+"57df49bce77bb9bfd539e0835c6f98681b982f63"
+],
+"torchtitan/models/common/attention/mla.py": [
+"100644",
+"82f9d71a86c6aa94703514e135af7e93e3114717"
+],
+"torchtitan/models/common/attn_gym.py": [
+"100644",
+"f1dbfee9ffddab930b64878c8f6e8ad83878487c"
+],
+"torchtitan/models/common/aux_loss.py": [
+"100644",
+"4453bf1e9001f310f87fc1eeb82189c4db7acb14"
+],
+"torchtitan/models/common/config_utils.py": [
+"100644",
+"4c6c4fa595f40ed09f876b2291ca50f46eebb668"
+],
+"torchtitan/models/common/decoder.py": [
+"100644",
+"b57eb0ade2b7114199169018e0e7d5268744bd72"
+],
+"torchtitan/models/common/decoder_sharding.py": [
+"100644",
+"420ceb3cc80b165f87d0b87a74eb9773fb52482f"
+],
+"torchtitan/models/common/dist_moe/README.md": [
+"100644",
+"160e91ef16ea76ffb04ddee270fce36ee6e6c4d3"
+],
+"torchtitan/models/common/dist_moe/__init__.py": [
+"100644",
+"fd0a5a55b09f776161b616ca674d8eec940e7cd4"
+],
+"torchtitan/models/common/dist_moe/mxfp8.py": [
+"100644",
+"708ad0740a1104d2744fb74904b9dde8ab5ce086"
+],
+"torchtitan/models/common/dist_moe/routed_experts.py": [
+"100644",
+"d4e47ae692a520061002b59f32140178e83c36b3"
+],
+"torchtitan/models/common/dist_moe/runtime.py": [
+"100644",
+"ebf52b121bce5139be8dba45c49d21b17435addb"
+],
+"torchtitan/models/common/embedding.py": [
+"100644",
+"841f38fb188b618dd4a487a379098ded21bd6997"
+],
+"torchtitan/models/common/feed_forward.py": [
+"100644",
+"93bf8d4d9edcaf6a153844e82d1df01c0df4ee83"
+],
+"torchtitan/models/common/flops.py": [
+"100644",
+"7e9d0cfb0b8ddcaf90750d66973650499b0447c6"
+],
+"torchtitan/models/common/linear/__init__.py": [
+"100644",
+"4dc7527d47549a949846516a76511c9fc27be922"
+],
+"torchtitan/models/common/linear/async_linear.py": [
+"100644",
+"7d859fc0dd26d96688f8f2c04148516b41147968"
+],
+"torchtitan/models/common/linear/hi_mid_lo_linear.py": [
+"100644",
+"7a0e7acf6e124a79609eebafda6e29886471fc11"
+],
+"torchtitan/models/common/linear/inplace_wgrad_accum.py": [
+"100644",
+"77ca6a7eab318213c4edffda114887150e3c63b1"
+],
+"torchtitan/models/common/linear/linear.py": [
+"100644",
+"58906fbd44a3d395c6394c2c33263606dfed6652"
+],
+"torchtitan/models/common/lora.py": [
+"100644",
+"f72fa4003e53bf6a5802778ef59216df4755ae3e"
+],
+"torchtitan/models/common/moe/README.md": [
+"100644",
+"d9a7bc8e870907907c9e2a5aadb01195f2f0b9f8"
+],
+"torchtitan/models/common/moe/ROUTER_SCORE_ABSORPTION.md": [
+"100644",
+"4093ccb34527b81bb22af4a30608451373510c4c"
+],
+"torchtitan/models/common/moe/SHARDING.md": [
+"100644",
+"fdbe18f505506204982f55b05f419aa91794591a"
+],
+"torchtitan/models/common/moe/__init__.py": [
+"100644",
+"31ac83ea93c8132eaf3d3d411635fdeb3ec98b65"
+],
+"torchtitan/models/common/moe/moe.py": [
+"100644",
+"281820d4dee6ddc8bd7e6a9e058fea5bb1c3dc50"
+],
+"torchtitan/models/common/moe/sharding.py": [
+"100644",
+"684ff1299b180d0f52e8d986959d3c25c4c32c60"
+],
+"torchtitan/models/common/moe/state_dict_adapter.py": [
+"100644",
+"6efae1b51a5468fad3ea3517215bdfad403738cc"
+],
+"torchtitan/models/common/moe/token_dispatcher.py": [
+"100644",
+"fb9591ea86a3815c6c912dedc93246b0a2297711"
+],
+"torchtitan/models/common/mtp.py": [
+"100644",
+"f284514bbe3c87600e4b061c0ebf598d5ce69661"
+],
+"torchtitan/models/common/multimodal.py": [
+"100644",
+"6bf1c2a5ca5d99515b8bd54c3aa708bf48e26978"
+],
+"torchtitan/models/common/nn_modules.py": [
+"100644",
+"48cdd40fd7b059c7201c911cc8083f1b78985726"
+],
+"torchtitan/models/common/norm.py": [
+"100644",
+"b952687eea0fd2c05addc1a15586f0f540d6f6d2"
+],
+"torchtitan/models/common/param_init.py": [
+"100644",
+"4e064f910277d9333c270874e7bfb6aefb43d2c1"
+],
+"torchtitan/models/common/rope.py": [
+"100644",
+"a00c3666675324c119bde946cddefbc61bf6db17"
+],
+"torchtitan/models/common/vision_encoder.py": [
+"100644",
+"39e2cd8cdae70d8382be2006370295d59c2b4e6b"
+],
+"torchtitan/models/common/vision_encoder_sharding.py": [
+"100644",
+"5435be4d12cfda517d19a5e16951ce2522b9f8d6"
+],
+"torchtitan/models/deepseek_v3/MTP.md": [
+"100644",
+"785af81716b14dbd3b280063099cf636c49c511b"
+],
+"torchtitan/models/deepseek_v3/README.md": [
+"100644",
+"71570608b93bc4d208dddf0d15c0c4ddf478910b"
+],
+"torchtitan/models/deepseek_v3/__init__.py": [
+"100644",
+"b53d933a73e3d71c7a27132cdde9ea6be122987a"
+],
+"torchtitan/models/deepseek_v3/attention.py": [
+"100644",
+"dce79cc765697f7d27c420321ee4a304cdf1e595"
+],
+"torchtitan/models/deepseek_v3/flavors.py": [
+"100644",
+"a63c0b6f1f2f96efa307baf43951c0e42ff7972c"
+],
+"torchtitan/models/deepseek_v3/model.py": [
+"100644",
+"15f11f7bc06cb6a678d34832a20fb3287d52a479"
+],
+"torchtitan/models/deepseek_v3/moe.py": [
+"100644",
+"a1e2244093f7029c8a4f46aaac1361fa119ce5de"
+],
+"torchtitan/models/deepseek_v3/mtp.py": [
+"100644",
+"84d1320909a1a6da04472ca7ae564faa7afce36d"
+],
+"torchtitan/models/deepseek_v3/sharding.py": [
+"100644",
+"453997f17bda25ebb63148abb43a157b3e5a867b"
+],
+"torchtitan/models/deepseek_v3/state_dict_adapter.py": [
+"100644",
+"1d27f95eb11fdbf4fddf97a436d0706a8da287f5"
+],
+"torchtitan/models/deepseek_v4/README.md": [
+"100644",
+"fe8a699fdd6be1a8cc5939ea718089ec318f2e8a"
+],
+"torchtitan/models/deepseek_v4/__init__.py": [
+"100644",
+"2cac143a8bb31df4a8f1021211b54177b1d4e629"
+],
+"torchtitan/models/deepseek_v4/attention.py": [
+"100644",
+"beafbc95a5b36225cceeedd3659a4fb91626bfa6"
+],
+"torchtitan/models/deepseek_v4/compressor.py": [
+"100644",
+"dac9950ca55a265e5e6114a57a32b356207a7819"
+],
+"torchtitan/models/deepseek_v4/flavors.py": [
+"100644",
+"d84b334ed13b5a228ff0423960245440bf9ca0ef"
+],
+"torchtitan/models/deepseek_v4/mhc.py": [
+"100644",
+"64f77c79978d476bea6389278177436ab5ac616b"
+],
+"torchtitan/models/deepseek_v4/model.py": [
+"100644",
+"b67b5ed563f487d7c49bd408a3e38cf12697d375"
+],
+"torchtitan/models/deepseek_v4/moe.py": [
+"100644",
+"906c6f66849445527185f948c61712ef2fe4083b"
+],
+"torchtitan/models/deepseek_v4/mtp.py": [
+"100644",
+"8508e546c1a101bc434de45c349a2d1970c7ea05"
+],
+"torchtitan/models/deepseek_v4/sharding.py": [
+"100644",
+"e0d23223099c5c11da319e7a56787b5b05544f93"
+],
+"torchtitan/models/deepseek_v4/state_dict_adapter.py": [
+"100644",
+"4c4ac5ec0f8083a03740433a1125617692ab7fbf"
+],
+"torchtitan/models/flux/README.md": [
+"100644",
+"79abc9bc7acb492fdc35c9843f05d113fd2feec5"
+],
+"torchtitan/models/flux/__init__.py": [
+"100644",
+"57c290d4fa5fd78f06be20da1690ccd34f43bb47"
+],
+"torchtitan/models/flux/autoencoder.py": [
+"100644",
+"b9bf542e98fa6faa15efc35d8622af2952302f51"
+],
+"torchtitan/models/flux/data.py": [
+"100644",
+"29cada1267c7c7ecdd6c3324ea0e54efd961df80"
+],
+"torchtitan/models/flux/flavors.py": [
+"100644",
+"03e552dd48cfe445534a253a7ec60aac49ff77cd"
+],
+"torchtitan/models/flux/hf_embedder.py": [
+"100644",
+"e4315647fc7d4d6c19f22b58583681323646c22c"
+],
+"torchtitan/models/flux/inference/infer.py": [
+"100644",
+"f8fe2b2ea6b54eae0bb2c235c86547f20e0519c5"
+],
+"torchtitan/models/flux/inference/prompts.txt": [
+"100644",
+"23a76c5a34303fde5eeb187be64eac1d060c910c"
+],
+"torchtitan/models/flux/inference/sampling.py": [
+"100644",
+"c66e770c54dc81a567286a28b07752a5ea8c1e55"
+],
+"torchtitan/models/flux/layers.py": [
+"100644",
+"9e34db03051fa4bee36ab41181d2185483d329a0"
+],
+"torchtitan/models/flux/model.py": [
+"100644",
+"55d6d7eb58f73612e5895ec76effa103f194878d"
+],
+"torchtitan/models/flux/requirements-flux.txt": [
+"120000",
+"3b6010dc51934c9810269d58ac7d66d5d939f302"
+],
+"torchtitan/models/flux/sharding.py": [
+"100644",
+"4a12c57bfeb0b58fec5e6193e1787c7b4ccd21c7"
+],
+"torchtitan/models/flux/state_dict_adapter.py": [
+"100644",
+"db93fe4857a9db3a66c1ed2a63f0d612328988d6"
+],
+"torchtitan/models/flux/tokenizer.py": [
+"100644",
+"ef7c92aeb1675d4eed9f1409eefb1921ff1d849f"
+],
+"torchtitan/models/flux/trainer.py": [
+"100644",
+"c96558a35031089279e106df70562bdfb08f7133"
+],
+"torchtitan/models/flux/utils.py": [
+"100644",
+"75fc7c699efd4a926857fc145e3c03f955832b4a"
+],
+"torchtitan/models/flux/validator.py": [
+"100644",
+"a6d87985ae967e949ad8e44325d217d4415811ff"
+],
+"torchtitan/models/gpt_oss/README.md": [
+"100644",
+"81f5bad9d6e6348cd5a61d7a0b91f4893f2dd136"
+],
+"torchtitan/models/gpt_oss/__init__.py": [
+"100644",
+"f56880a47de2941dcb7054576c1e56d40c2d083e"
+],
+"torchtitan/models/gpt_oss/flavors.py": [
+"100644",
+"7eafc60c5ac28f5048505ad6ffee1b6f81308b17"
+],
+"torchtitan/models/gpt_oss/model.py": [
+"100644",
+"4b0e66f08fe844b3f68bf07746137e0f30cb0e81"
+],
+"torchtitan/models/gpt_oss/moe.py": [
+"100644",
+"84ceb4c585ffe8755e81806606290cadef1e9930"
+],
+"torchtitan/models/gpt_oss/sharding.py": [
+"100644",
+"a2627c8d612f0e1233d8ca4f02854ed5cc371bca"
+],
+"torchtitan/models/gpt_oss/state_dict_adapter.py": [
+"100644",
+"62c1e6b12a1dc3f19e7e0c0bb0846ec06d8eeb69"
+],
+"torchtitan/models/inkling2/README.md": [
+"100644",
+"c3f07a939977fc748c798582fed2a434cf5cbf62"
+],
+"torchtitan/models/inkling2/__init__.py": [
+"100644",
+"edc3ee166fd7c6d672d94b812d3b6abafa0b5c71"
+],
+"torchtitan/models/inkling2/attention.py": [
+"100644",
+"70d94921fbe4cf70cf44a17b7fb53c31e3d9aa95"
+],
+"torchtitan/models/inkling2/flavors.py": [
+"100644",
+"f1d96737cf0b10d06604a72267db9b32c66aa5f2"
+],
+"torchtitan/models/inkling2/model.py": [
+"100644",
+"a0e8b6f7aa774fc798efefc8667e7a3b781f7fb4"
+],
+"torchtitan/models/inkling2/moe.py": [
+"100644",
+"9e58f73157fe36e915e7d7e6ef05db0112dd1f4b"
+],
+"torchtitan/models/inkling2/state_dict_adapter.py": [
+"100644",
+"21212c2c7a014f74c32011511fc4993a8a7704be"
+],
+"torchtitan/models/kimi_k2_7/README.md": [
+"100644",
+"6ddc6204f8b33231cec2f0b72ed9afe79552c581"
+],
+"torchtitan/models/kimi_k2_7/__init__.py": [
+"100644",
+"93ccb0dbfd9281588c0dc9da11c0605b703cd3fd"
+],
+"torchtitan/models/kimi_k2_7/flavors.py": [
+"100644",
+"fb2897456d9a6a8b6b3734690a3509fb082de5de"
+],
+"torchtitan/models/kimi_k2_7/model.py": [
+"100644",
+"deab8d3d6433b00849a989eeb581aec972090202"
+],
+"torchtitan/models/kimi_k2_7/qk_clip.py": [
+"100644",
+"ad13f258f218c739b5bd54305b5d9a6b0c144166"
+],
+"torchtitan/models/kimi_k2_7/sharding.py": [
+"100644",
+"f280171ea44db74ae89546f864bcdae4ad40480d"
+],
+"torchtitan/models/kimi_k2_7/state_dict_adapter.py": [
+"100644",
+"13ba3230464bc468e41c57f96955249cb185b052"
+],
+"torchtitan/models/kimi_k2_7/vision_encoder.py": [
+"100644",
+"1cdc8e344e2f9a5aa81a677d692b4aeff861e165"
+],
+"torchtitan/models/kimi_k3/README.md": [
+"100644",
+"0dd4bce520f9c544482ff63870300f6df6d04cd4"
+],
+"torchtitan/models/kimi_k3/__init__.py": [
+"100644",
+"811e2d5c5ef31a52bbf87b2debf6573004c102aa"
+],
+"torchtitan/models/kimi_k3/attention.py": [
+"100644",
+"58a6556370b2acf910809a4a78c22d5dc65c5261"
+],
+"torchtitan/models/kimi_k3/dsa.py": [
+"100644",
+"bf4bf5055989cc0026328c546d09a8577e2f85ef"
+],
+"torchtitan/models/kimi_k3/flavors.py": [
+"100644",
+"d3021cde7a8a18d1dc059d9c43e58b241b3b8465"
+],
+"torchtitan/models/kimi_k3/model.py": [
+"100644",
+"3cbfb29105f211b9edc5af1d66a00ddab8439df0"
+],
+"torchtitan/models/kimi_k3/moe.py": [
+"100644",
+"c9c460ec75b86e0ca6e46c687b2318cc651ac98e"
+],
+"torchtitan/models/kimi_k3/pipeline_parallel/PP_ATTN_RES_CACHE.md": [
+"100644",
+"49ae9f107577e6452277cbec0d35bcee06cc2b7c"
+],
+"torchtitan/models/kimi_k3/pipeline_parallel/__init__.py": [
+"100644",
+"885f1ae3c188a65629cb9ef47930cac9fba5be97"
+],
+"torchtitan/models/kimi_k3/pipeline_parallel/cache.py": [
+"100644",
+"845de8b098565ca157380f380109bd12144ab73a"
+],
+"torchtitan/models/kimi_k3/pipeline_parallel/layout.py": [
+"100644",
+"3fdabd9bff0a9cb0fe4d63d1cd36dc4f2bf3dd2f"
+],
+"torchtitan/models/kimi_k3/pipeline_parallel/stage.py": [
+"100644",
+"cdae2d5e8afdfb7632b1eb6a56678616f1e2a021"
+],
+"torchtitan/models/kimi_k3/requirements.txt": [
+"120000",
+"7e6a889532a6106f8d429dfdf8342508a54abc7c"
+],
+"torchtitan/models/kimi_k3/sharding.py": [
+"100644",
+"7e1fc46ef903e4ea41b29473de552e08edc8e47d"
+],
+"torchtitan/models/kimi_k3/state_dict_adapter.py": [
+"100644",
+"19696ff37955e9524667123111ec26b1778014e0"
+],
+"torchtitan/models/kimi_k3/vision_encoder.py": [
+"100644",
+"bdc728e7bbbfdcd00a441cf61c0c3604d093c6b7"
+],
+"torchtitan/models/kimi_k3_1/README.md": [
+"100644",
+"654d5ac1ec7612bbf24ab30c66e5e361fb23e4ee"
+],
+"torchtitan/models/kimi_k3_1/__init__.py": [
+"100644",
+"047a8d08e3c91ff0a7a63a885f53718ff7d7fd2f"
+],
+"torchtitan/models/kimi_k3_1/flavors.py": [
+"100644",
+"28b6656421bf6727159e6eca2c150e13f6f37cd6"
+],
+"torchtitan/models/llama3/README.md": [
+"100644",
+"8c251abb041f8170498d35db2bdbcb269a774f8f"
+],
+"torchtitan/models/llama3/__init__.py": [
+"100644",
+"7af74ad7f1e7837b97a4ae175ad405d4f3334679"
+],
+"torchtitan/models/llama3/flavors.py": [
+"100644",
+"94de5e3f2999bcb90dae9b87385baa028cfe4f99"
+],
+"torchtitan/models/llama3/model.py": [
+"100644",
+"7593da35bf00b4885a86c63901aceea9a8f4ebe0"
+],
+"torchtitan/models/llama3/state_dict_adapter.py": [
+"100644",
+"6c36585712b5ffd9ebda9a5e0766f414f0ecbfbb"
+],
+"torchtitan/models/muse_glimmer/README.md": [
+"100644",
+"1ef70e47b3aed3676f32cc868dbea46226226290"
+],
+"torchtitan/models/muse_glimmer/__init__.py": [
+"100644",
+"2d11e076b8f2149e1ca4cf35ba81e1d7fb694bed"
+],
+"torchtitan/models/muse_glimmer/atem.py": [
+"100644",
+"af2c6a86ae8ad4e8dcdaf78a4c67cfe98e664a6d"
+],
+"torchtitan/models/muse_glimmer/flavors.py": [
+"100644",
+"022a72e62ac3633e17043b3f175494253dfe4cdc"
+],
+"torchtitan/models/muse_glimmer/model.py": [
+"100644",
+"baf41eb2034a3f2a552c7e32923eb77ebbc115a3"
+],
+"torchtitan/models/muse_glimmer/renderer.py": [
+"100644",
+"dbd2686eca41fed4087ed06316e2b935f5b358b3"
+],
+"torchtitan/models/muse_glimmer/sharding.py": [
+"100644",
+"09145edd71b18b1b966096ded67983b6a3ca5fc8"
+],
+"torchtitan/models/muse_glimmer/state_dict_adapter.py": [
+"100644",
+"16d48c43c195cbf13e6a2a4c93fb28ef6829f78a"
+],
+"torchtitan/models/muse_spark/README.md": [
+"100644",
+"469f05b0c488b40d2fae9fc35307b38530901963"
+],
+"torchtitan/models/muse_spark/__init__.py": [
+"100644",
+"2d8d0912ba31d422f8c9438d6ff505314557c7a3"
+],
+"torchtitan/models/muse_spark/audio_encoder.py": [
+"100644",
+"86aa0e7bfbffb5ae20fdee303ede619349caa9f9"
+],
+"torchtitan/models/muse_spark/flavors.py": [
+"100644",
+"016860bff2a7ee9c6075be71e0378913642cd786"
+],
+"torchtitan/models/muse_spark/model.py": [
+"100644",
+"d07e4676a9d03340cf0124e2bf294e6b2b26137c"
+],
+"torchtitan/models/muse_spark/moe.py": [
+"100644",
+"f47ef9b8fbf2ae7d343b0b39319a6e293d77d6f7"
+],
+"torchtitan/models/muse_spark/renderer.py": [
+"100644",
+"cbc6fddfbe1b8d6dd8cc5478b9df467c275bafd1"
+],
+"torchtitan/models/muse_spark/sharding.py": [
+"100644",
+"1ed9876f06903f1e2d826843a935afb1a62aac64"
+],
+"torchtitan/models/muse_spark/state_dict_adapter.py": [
+"100644",
+"09155e373c64eeca2b25e1b369f6626a7c392ef5"
+],
+"torchtitan/models/muse_spark/tokenizer.py": [
+"100644",
+"e513f459a063951ae40038aeb64fba2405fadbda"
+],
+"torchtitan/models/muse_spark/vision_encoder.py": [
+"100644",
+"19e3e43b30952fc8ba5dba65a3243cfebd6191a0"
+],
+"torchtitan/models/muse_spark/vision_encoder_sharding.py": [
+"100644",
+"e7c8ebf4e4f9248c73974ed41166ab2656e70dd6"
+],
+"torchtitan/models/qwen3/README.md": [
+"100644",
+"6730bc03dbd9fbe1f45500f98be55d5c7400808f"
+],
+"torchtitan/models/qwen3/__init__.py": [
+"100644",
+"64f3bc1c316ccd37b3bff4b86d8ce6b9357a8c02"
+],
+"torchtitan/models/qwen3/flavors.py": [
+"100644",
+"84286eee846f65f68dc51d50e77ac80b0f00153b"
+],
+"torchtitan/models/qwen3/model.py": [
+"100644",
+"63e4b2924af241b733e93f2210bd426ad53a6465"
+],
+"torchtitan/models/qwen3/state_dict_adapter.py": [
+"100644",
+"87b4d92fbf34a8be12d891cb2c7256a505f7502d"
+],
+"torchtitan/models/qwen3_5/README.md": [
+"100644",
+"b20250c31eb2f871bb6a08f6d6036568ea28308d"
+],
+"torchtitan/models/qwen3_5/__init__.py": [
+"100644",
+"e4215422cd3e0a38aa765998319470db2b59dbf9"
+],
+"torchtitan/models/qwen3_5/flavors.py": [
+"100644",
+"31d9b61191dc550231236ee09e7b29218e05103f"
+],
+"torchtitan/models/qwen3_5/model.py": [
+"100644",
+"f27329a8c93ed825bfa8a26800a9d116e832efc4"
+],
+"torchtitan/models/qwen3_5/moe.py": [
+"100644",
+"dff46b0e3deb81fe081d44436f6d38464df0ca15"
+],
+"torchtitan/models/qwen3_5/renderer.py": [
+"100644",
+"c1c012b0e8158b0b4ad10e079d5c05f1e5677c81"
+],
+"torchtitan/models/qwen3_5/requirements.txt": [
+"120000",
+"7e6a889532a6106f8d429dfdf8342508a54abc7c"
+],
+"torchtitan/models/qwen3_5/rope.py": [
+"100644",
+"5dd7d5ab526200013032f7aea307b57b7d544baa"
+],
+"torchtitan/models/qwen3_5/sharding.py": [
+"100644",
+"77988fcd70946f7a18a6ac3965ea17ef35b1fb40"
+],
+"torchtitan/models/qwen3_5/state_dict_adapter.py": [
+"100644",
+"7d3040a837d00643c241fbaa0c86df50d64e233f"
+],
+"torchtitan/models/qwen3_5/vision_encoder.py": [
+"100644",
+"43461869741d6871f39f58169e29c3fa3a83d742"
+],
+"torchtitan/models/qwen3_6/README.md": [
+"100644",
+"8bb80282f7e1deec12aeb11b3569b6146e17b405"
+],
+"torchtitan/models/qwen3_6/__init__.py": [
+"100644",
+"b99c007f2bb45384bf0d3b610f4afa175e31d9cc"
+],
+"torchtitan/models/qwen3_6/flavors.py": [
+"100644",
+"e5b2f806c3869d46d7166b664e17246b62bf035b"
+],
+"torchtitan/models/qwen3_8/README.md": [
+"100644",
+"9ccf8b166a3f29a8ab01f5c996631f7a07c56b83"
+],
+"torchtitan/models/qwen3_8/__init__.py": [
+"100644",
+"e4a157ca6f731aea85216a6927dfd09a7db695a6"
+],
+"torchtitan/models/qwen3_8/flavors.py": [
+"100644",
+"411b870179d6ae599f3891269af038ec25a3aee4"
+],
+"torchtitan/models/qwen3_8_flash_next/README.md": [
+"100644",
+"3c456c517a0a8549382417c31fdfccb35c665799"
+],
+"torchtitan/models/qwen3_8_flash_next/ROW_SHARDED_EMBEDDING.md": [
+"100644",
+"bfbc42602cf694d2831ab0997498898fb495179c"
+],
+"torchtitan/models/qwen3_8_flash_next/__init__.py": [
+"100644",
+"db307a9945e1c130c9008e2bab2f7a4d90b7e5b0"
+],
+"torchtitan/models/qwen3_8_flash_next/attention.py": [
+"100644",
+"10806cbd2119f1caa640d68bd1af25c52ee1fa82"
+],
+"torchtitan/models/qwen3_8_flash_next/embedding.py": [
+"100644",
+"45266a83247dcf5ddc0698294d62945f1495c21f"
+],
+"torchtitan/models/qwen3_8_flash_next/flavors.py": [
+"100644",
+"ffddcb1ad054e1e7a0723b17a2365316b00f0ad0"
+],
+"torchtitan/models/qwen3_8_flash_next/gdn.py": [
+"100644",
+"e2d55d31c689f45dbd43c3d551ea590d65ad03ac"
+],
+"torchtitan/models/qwen3_8_flash_next/model.py": [
+"100644",
+"162b9e857178389251e82e10ab44b0b17768ff73"
+],
+"torchtitan/models/qwen3_8_flash_next/norm.py": [
+"100644",
+"33a9183a7c3fc6a951eb9c75ce37d641fd72b6e1"
+],
+"torchtitan/models/qwen3_8_flash_next/row_sharded_embedding.py": [
+"100644",
+"80cff62b48daa70ffac4d8129f4930e54ee12bd1"
+],
+"torchtitan/models/qwen3_8_flash_next/sharding.py": [
+"100644",
+"87441b6cb4fd40bbe6b4637a642245a5f41ade9c"
+],
+"torchtitan/models/qwen3_8_flash_next/state_dict_adapter.py": [
+"100644",
+"d6589c8feb342b55b67673927a6d7b3eb506d73e"
+],
+"torchtitan/models/qwen4/README.md": [
+"100644",
+"8adb477f23e3f6fc42397ecbaac4c3fa1a648fb2"
+],
+"torchtitan/models/qwen4/__init__.py": [
+"100644",
+"84c3ec772bbe4461622a6f40731d5d71dcf5f021"
+],
+"torchtitan/models/qwen4/flavors.py": [
+"100644",
+"44037d85c49520e916d2d6db54e38ec0b7ad4132"
+],
+"torchtitan/observability/METRICS.md": [
+"100644",
+"1534687d170d9f73c4c93f6d1cebc61e365a137c"
+],
+"torchtitan/observability/README.md": [
+"100644",
+"b9435aa08da84fc52665ad00f12c83ecb1cd1993"
+],
+"torchtitan/observability/SILENT_DATA_CORRUPTION.md": [
+"100644",
+"a9f2e4885681b8a2bea556b9045141241a6e2e3a"
+],
+"torchtitan/observability/__init__.py": [
+"100644",
+"1d20aa61a2c226e5bc4a1e74a99dc6da63834662"
+],
+"torchtitan/observability/kernel_spans.py": [
+"100644",
+"e087a7f4c9c05a057db2ccb45b895153e3d9fc4e"
+],
+"torchtitan/observability/logging.py": [
+"100644",
+"507fde0d8983e26412b9cb0ee28e16491a0865af"
+],
+"torchtitan/observability/metrics.py": [
+"100644",
+"2cc75cb82479a5d4bb0b3fcd4ab9be3413de7eb1"
+],
+"torchtitan/observability/profiler.py": [
+"100644",
+"35c08ea9ae80223a108e214501ae3a955fb1e0ca"
+],
+"torchtitan/observability/sdc_replayer.py": [
+"100644",
+"d3a75d78fac57439dbebcc350e41aadea4d954f2"
+],
+"torchtitan/observability/structured_logger/README.md": [
+"100644",
+"c471ca0861b50683116e0f01dc7dc7430673862a"
+],
+"torchtitan/observability/structured_logger/__init__.py": [
+"100644",
+"46f8520bc7321f3cd1775d5264a110616b4389e3"
+],
+"torchtitan/observability/structured_logger/gantt_generator.py": [
+"100644",
+"2d61ca74baa99aa28bc6bb3c46d67fb9299d965c"
+],
+"torchtitan/observability/structured_logger/jsonl_handler.py": [
+"100644",
+"7afdcc2416f11e5a1a3e35bd26de7cd7dfdb16e3"
+],
+"torchtitan/observability/structured_logger/step_state.py": [
+"100644",
+"625ce5f19e58897940a2aa8205ae8f881a93e018"
+],
+"torchtitan/observability/structured_logger/structured_logging.py": [
+"100644",
+"face4498fa70ef504bc6939b56be7251cbcff8e3"
+],
+"torchtitan/ops/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/ops/grid_sample.py": [
+"100644",
+"27968ff0237355065edc571cf96d0cbeaa1924e9"
+],
+"torchtitan/ops/varlen_attn.py": [
+"100644",
+"967e12ade4ecb36b82d22d52957807283aede8d4"
+],
+"torchtitan/py.typed": [
+"100644",
+"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+],
+"torchtitan/quantization/README.md": [
+"100644",
+"50ae07bb4816dc07bb1e360e57e4d96b14d83e52"
+],
+"torchtitan/quantization/__init__.py": [
+"100644",
+"cba8e42bc03dac9fbe23b5e24f2227f6d5f977b7"
+],
+"torchtitan/quantization/_fsdp_tensor.py": [
+"100644",
+"38e8d3719dee80c7d3e333681e87f2b4e826f289"
+],
+"torchtitan/quantization/mxfp8/README.md": [
+"100644",
+"4924b6030eb0671765aeb66b4368d16dda59eb04"
+],
+"torchtitan/quantization/mxfp8/__init__.py": [
+"100644",
+"382e98dc7c4f4be4ea3a3c5e70b6558ed0e104e7"
+],
+"torchtitan/quantization/mxfp8/experts.py": [
+"100644",
+"4f118f9010c0cdb14f10dbe354c7db66a393a2c2"
+],
+"torchtitan/quantization/mxfp8/linear.py": [
+"100644",
+"a171cf1687535a8d83b6d8fd81a22f3d3df4bd74"
+],
+"torchtitan/quantization/mxfp8/tensor.py": [
+"100644",
+"33a723d37acca699556a802f627b17ddee78146a"
+],
+"torchtitan/quantization/nvfp4/README.md": [
+"100644",
+"433e9e20657f5601d50cdd17ecbf40cd17f615a3"
+],
+"torchtitan/quantization/nvfp4/__init__.py": [
+"100644",
+"28a203a95d6fbcac2223a14e5a56ce5717ca82f4"
+],
+"torchtitan/quantization/nvfp4/experts.py": [
+"100644",
+"90703243496fcbdc82b32ec9923af8ef825e8890"
+],
+"torchtitan/quantization/nvfp4/linear.py": [
+"100644",
+"01ac913f95ce956d8fe71ba385ba78214140c040"
+],
+"torchtitan/quantization/nvfp4/tensor.py": [
+"100644",
+"f75cd0028a729b8eeb115a280efef802bbe3c88b"
+],
+"torchtitan/quantization/nvfp4/utils.py": [
+"100644",
+"151394b63373b2258f06854b7b97000351f4e6bf"
+],
+"torchtitan/quantization/utils.py": [
+"100644",
+"97a5bf8d78a733ec323d1f19ada597bc3fe47a53"
+],
+"torchtitan/rl/.claude/skills/inference_perf_hillclimb/SKILL.md": [
+"100644",
+"be37235cbc2d63480d429ad39be0bab9d591a4b8"
+],
+"torchtitan/rl/BITWISE_PARITY.md": [
+"100644",
+"44dbbb0e7e446b9552778e60d61673421d4ee182"
+],
+"torchtitan/rl/README.md": [
+"100644",
+"7f07e910e49703a9bc8864e517e5843950212876"
+],
+"torchtitan/rl/__init__.py": [
+"100644",
+"cbe57391371290b4339346ff347eb4365d4a8576"
+],
+"torchtitan/rl/_env.py": [
+"100644",
+"0f25d5ae87a7dbfda773e1b83ebc6c5fe360df64"
+],
+"torchtitan/rl/actors/__init__.py": [
+"100644",
+"78f0586ce6e1602b9f3e8e1ee810d309f7bb6262"
+],
+"torchtitan/rl/actors/monarch/README.md": [
+"100644",
+"917e57979f726622ab25623e4bbeaecbcba707dd"
+],
+"torchtitan/rl/actors/monarch/__init__.py": [
+"100644",
+"3fff652780b964e1219e574a047d832a8a59a108"
+],
+"torchtitan/rl/actors/monarch/actor.py": [
+"100644",
+"67d5d3c450c41087785c833eb2806880c62bf0dc"
+],
+"torchtitan/rl/actors/monarch/generator.py": [
+"100644",
+"b5e342de12540dc2d2018388d96557b1582a755c"
+],
+"torchtitan/rl/actors/monarch/launcher/__init__.py": [
+"100644",
+"7b835be478d3c093a8be51196dad05fe97cfe70f"
+],
+"torchtitan/rl/actors/monarch/launcher/base.py": [
+"100644",
+"1d8731085f9eddcecf24197121c6d0bc2e095044"
+],
+"torchtitan/rl/actors/monarch/launcher/pbs.py": [
+"100644",
+"d73ff3fdbcb460ccb3507aa64623b0124bfe0bad"
+],
+"torchtitan/rl/actors/monarch/launcher/slurm.py": [
+"100644",
+"583e7da0c818962fc61be174acd5ba17b391f169"
+],
+"torchtitan/rl/actors/monarch/launcher/submit.py": [
+"100644",
+"d0a1d9c15f8fdb890c4ee0bc4c8e852c6d34cabc"
+],
+"torchtitan/rl/actors/monarch/provisioning.py": [
+"100644",
+"2deaac2d09da16029f8f4676ccc9c4286add8549"
+],
+"torchtitan/rl/actors/monarch/rollout_worker.py": [
+"100644",
+"2e1aff95e73b083fd5c500d18fb55d0b77fa7708"
+],
+"torchtitan/rl/actors/monarch/router.py": [
+"100644",
+"8f9dbaade9a10ff07109505f5d030a81f7495101"
+],
+"torchtitan/rl/actors/monarch/system.py": [
+"100644",
+"67d64120a8d6c1bbe30cdb9d33665cf5f4bc88dd"
+],
+"torchtitan/rl/actors/monarch/torch_elastic.py": [
+"100644",
+"a8c3871652ffa9789c764d8837c138cb7375443f"
+],
+"torchtitan/rl/actors/monarch/trainer.py": [
+"100644",
+"79322516b7276cf9a5056142a1104d6399903588"
+],
+"torchtitan/rl/actors/monarch/training_batch_builder.py": [
+"100644",
+"ccbc54f0e00fbca4f391092ee03b9b75cf05a89b"
+],
+"torchtitan/rl/actors/system.py": [
+"100644",
+"d8ceb16349ac4cb2e5997e274e2832dd1eb08569"
+],
+"torchtitan/rl/controller/WINDOWED_FIFO.md": [
+"100644",
+"9cfeb83f9866d1e38f384e3988d966af276b016b"
+],
+"torchtitan/rl/controller/__init__.py": [
+"100644",
+"422ccd001a828d2332e0880b1b86a630fd6eceff"
+],
+"torchtitan/rl/controller/controller.py": [
+"100644",
+"01cd30884f8ecb1b9a355f037c2a1327d7a2f048"
+],
+"torchtitan/rl/controller/metrics.py": [
+"100644",
+"1789be6e97704b7f780fd67757ddd4cd9cd90de7"
+],
+"torchtitan/rl/controller/work_buffer.py": [
+"100644",
+"ca5cc34407e560b03fa6458e2876073229f24fe6"
+],
+"torchtitan/rl/examples/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/rl/examples/alphabet_sort/__init__.py": [
+"100644",
+"e516f983cef7b4b31e591b6edb637f04db921b29"
+],
+"torchtitan/rl/examples/alphabet_sort/data.py": [
+"100644",
+"45306296004058bc2a0596bc17ab38bb07974ea1"
+],
+"torchtitan/rl/examples/alphabet_sort/env.py": [
+"100644",
+"b713af10c364225b3d3595f145fc0253cda6a935"
+],
+"torchtitan/rl/examples/alphabet_sort/rubric.py": [
+"100644",
+"ed1d7022a6f95d05632d99e4e06fc1e960dbccd4"
+],
+"torchtitan/rl/examples/dapo_math/README.md": [
+"100644",
+"017e02aa75ba5547982a3eb6f055bb3f079bdb94"
+],
+"torchtitan/rl/examples/dapo_math/__init__.py": [
+"100644",
+"7d940f016f77b719c8c1006a8efc5053870b795a"
+],
+"torchtitan/rl/examples/dapo_math/data.py": [
+"100644",
+"470b43eb23db6bcdbf3ae48bfa815b4d2aa9a3a2"
+],
+"torchtitan/rl/examples/dapo_math/env.py": [
+"100644",
+"e20fe6e68d7a50215d665dc3df4869f50e665275"
+],
+"torchtitan/rl/examples/dapo_math/math_verify_pool.py": [
+"100644",
+"d66f2333e6be5ace98cadd2e224cb50305cba968"
+],
+"torchtitan/rl/examples/dapo_math/requirements.txt": [
+"100644",
+"4ca03dae36f35dd135e9fe6ed0736040bfb68ce6"
+],
+"torchtitan/rl/examples/dapo_math/rubric.py": [
+"100644",
+"41b60bee2e4829b51e09833af252b3c25dbcfa8d"
+],
+"torchtitan/rl/examples/geometry3k/__init__.py": [
+"100644",
+"61797ff9d563039610b07fa39ed8b0ce79bf98d4"
+],
+"torchtitan/rl/examples/geometry3k/data.py": [
+"100644",
+"44e6686cf5aa824c7f955de24f725794795fb135"
+],
+"torchtitan/rl/examples/geometry3k/env.py": [
+"100644",
+"ce73d4d6a4957a1fd5814c78567a896796843ad4"
+],
+"torchtitan/rl/examples/search_r1/README.md": [
+"100644",
+"a3223a6f123770e7829b0ede9cc28b3fd449e77b"
+],
+"torchtitan/rl/examples/search_r1/__init__.py": [
+"100644",
+"32a439b18a017d3e0e17d65df69426aa1bad470b"
+],
+"torchtitan/rl/examples/search_r1/data.py": [
+"100644",
+"b66b3cf69d6f67de6ba716a049c49fc4a26494a9"
+],
+"torchtitan/rl/examples/search_r1/env.py": [
+"100644",
+"1790c7470680947984db7f1a14f51c4fa864e523"
+],
+"torchtitan/rl/examples/search_r1/rubric.py": [
+"100644",
+"77c2a688c4bc0fe04e60af5a1e4795ebb50cb3c0"
+],
+"torchtitan/rl/examples/slake/__init__.py": [
+"100644",
+"81b6b06139468ad7cef2b7705fe7137b8ac41791"
+],
+"torchtitan/rl/examples/slake/data.py": [
+"100644",
+"83159060eafec8b2477eaeca6e0255eb53f9a9f9"
+],
+"torchtitan/rl/examples/slake/env.py": [
+"100644",
+"7dd20f965177e3ce145fa7cf213927df4ede86b1"
+],
+"torchtitan/rl/examples/slake/rubric.py": [
+"100644",
+"0d09b2e44638a7ba891c04661d8a824a597c493b"
+],
+"torchtitan/rl/examples/verifiers/README.md": [
+"100644",
+"f5254d406dd0fce94a07162b2e839588b5eacf33"
+],
+"torchtitan/rl/examples/verifiers/__init__.py": [
+"100644",
+"aa58615d73ff61b63d824716a9b4573eec2b487e"
+],
+"torchtitan/rl/examples/verifiers/dapo_math/README.md": [
+"100644",
+"005466123799cd3cd76ff117df72a959018fdf6b"
+],
+"torchtitan/rl/examples/verifiers/dapo_math/__init__.py": [
+"100644",
+"1076c56dde8477b39849e212f2fccb16a6754415"
+],
+"torchtitan/rl/examples/verifiers/dapo_math/data.py": [
+"100644",
+"221ecc2d8e5a84d04fcc75eb74e3bed7d7219fa1"
+],
+"torchtitan/rl/examples/verifiers/dapo_math/requirements.txt": [
+"100644",
+"3282f0ae8e018ed2c0582e2dfe5c2a9187ae5513"
+],
+"torchtitan/rl/examples/verifiers/data.py": [
+"100644",
+"a5ae4763f84fffd3a51f0d6ad5d3759eae180048"
+],
+"torchtitan/rl/examples/verifiers/generation_server.py": [
+"100644",
+"281c3cf009f5ea39f2c62a477150df912ff7dd59"
+],
+"torchtitan/rl/examples/verifiers/rollouter.py": [
+"100644",
+"884fbb1be3c884e7eaec37fa6192dd81cbd51091"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/README.md": [
+"100644",
+"ee66e875a52bbee2b8ab38e1cef6b4b98950a11f"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/__init__.py": [
+"100644",
+"76a4b27b29da3a5d727579d8e96549d6c51fff65"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/harness.py": [
+"100644",
+"8f2c62ea0f48de0bcb134c04a456b224a2b7c1bd"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/prepare_tmax.py": [
+"100644",
+"2de0c91f11c91e9b213865f2f0f72570c43e3e15"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/requirements.txt": [
+"100644",
+"01d39d856aa25ab10fd5af3569e086bab4ad13d9"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/taskset.py": [
+"100644",
+"60520dba7a1e8d049b95d10042c0fcce3485b140"
+],
+"torchtitan/rl/examples/verifiers/terminal_bench/terminus_harness.py": [
+"100644",
+"d28a7c6c84beb4895553404a66bffd9a68e065c7"
+],
+"torchtitan/rl/examples/verifiers/worker_setup.py": [
+"100644",
+"bd72cf5f2fc9e5f8fa50d1ae16ebc2cfeb73142d"
+],
+"torchtitan/rl/generate.py": [
+"100644",
+"f37435cd2031e5567850b33f0d8d44f6b5cfc40f"
+],
+"torchtitan/rl/generator/__init__.py": [
+"100644",
+"ea27c82c5ee3be2c5428660c790fb944abb9cf8d"
+],
+"torchtitan/rl/generator/attention/__init__.py": [
+"100644",
+"6013b837eac71a9fb77520ef9192b42c78a16286"
+],
+"torchtitan/rl/generator/attention/attention.py": [
+"100644",
+"5de4f322bfe3b41baed7af8db7e93d6267deb219"
+],
+"torchtitan/rl/generator/attention/gdn.py": [
+"100644",
+"e93f72e13a0bdd13bd32a27221fdfefe2bdf58a6"
+],
+"torchtitan/rl/generator/attention/kda.py": [
+"100644",
+"505d3984af68fc54835cac676aa2ba3fa41e4be6"
+],
+"torchtitan/rl/generator/dispatcher.py": [
+"100644",
+"65429eb59af6e3606eb683edf52996644949fd8f"
+],
+"torchtitan/rl/generator/engine.py": [
+"100644",
+"c220a231bd8c487b9f2b011c36b24e68ce422eab"
+],
+"torchtitan/rl/generator/engine_loop.py": [
+"100644",
+"3fa178831065f3590ea396e3e8b16cbb3e0de003"
+],
+"torchtitan/rl/generator/generator.py": [
+"100644",
+"e76ce20d25d8df01cec3d69a0ded8167dceb5108"
+],
+"torchtitan/rl/generator/local_compile.py": [
+"100644",
+"fc177781701d59c384fcb249dc1fd1cbc0236b82"
+],
+"torchtitan/rl/generator/model.py": [
+"100644",
+"d6c13837c623f4143b705d15afbabe27b0ab625d"
+],
+"torchtitan/rl/generator/mooncake_master.py": [
+"100644",
+"3c0e7565b6569de2daa14401c8df6e8327ee0bf9"
+],
+"torchtitan/rl/generator/parallelism.py": [
+"100644",
+"6fd0f03ef4e823671dce12a5f51fa3eda3f0a958"
+],
+"torchtitan/rl/generator/sglang/README.md": [
+"100644",
+"371e53e7756aa9acc368883a0d41e5ab3d0dc022"
+],
+"torchtitan/rl/generator/sglang/__init__.py": [
+"100644",
+"e0e0a1c5b5a1ee909fab150cea7b05b94e7a2baa"
+],
+"torchtitan/rl/generator/sglang/attention/__init__.py": [
+"100644",
+"1965aa6cc463812a5005c959827bb1d3f7fbd575"
+],
+"torchtitan/rl/generator/sglang/attention/attention.py": [
+"100644",
+"f6aa018c1cd31fe26f40b18f3346235f8baedd29"
+],
+"torchtitan/rl/generator/sglang/attention/gdn.py": [
+"100644",
+"59007f9cad0031b509cd4d839650bb11dff37aaf"
+],
+"torchtitan/rl/generator/sglang/attention/kda.py": [
+"100644",
+"61a88bb89903aa2666243c5b19f46ed7fdfa1864"
+],
+"torchtitan/rl/generator/sglang/attention/linear_attention.py": [
+"100644",
+"535958b3ddd5a1a9db0e2e8f71eb1392d8adfcb3"
+],
+"torchtitan/rl/generator/sglang/batch_invariance.py": [
+"100644",
+"479dc033eb9faef6759747b87be7ba14b4eaef73"
+],
+"torchtitan/rl/generator/sglang/engine.py": [
+"100644",
+"5ce99f603cc9613171877df31e7563f52c53ed7e"
+],
+"torchtitan/rl/generator/sglang/model_wrapper.py": [
+"100644",
+"5c61d0599733d60c72a785e661ad0b2198523305"
+],
+"torchtitan/rl/generator/sglang/registry.py": [
+"100644",
+"4cd1c253c40f29dc659adf96fb391a6e8f3434e1"
+],
+"torchtitan/rl/generator/types.py": [
+"100644",
+"05d76b7ff5ac1e029fea76cb79529873b3b9516f"
+],
+"torchtitan/rl/generator/vllm/MOONCAKE_STORE.md": [
+"100644",
+"ff4b0f2e6a8a4a291b3c4edbfe855b1b646c98b8"
+],
+"torchtitan/rl/generator/vllm/SIMPLE_CPU_OFFLOAD.md": [
+"100644",
+"79098cf5dc3fa056327c1a42a4ab86a3b93fbd9a"
+],
+"torchtitan/rl/generator/vllm/__init__.py": [
+"100644",
+"b6c9d5a98e2eec39bf2cd30f1ea036ac5d8bc389"
+],
+"torchtitan/rl/generator/vllm/attention/__init__.py": [
+"100644",
+"8f56bebdfcb2921df874855fcb9abcc2fe2fcfe3"
+],
+"torchtitan/rl/generator/vllm/attention/attention.py": [
+"100644",
+"764a8035dd369e4a7b01fe9b8c41792f94122f8b"
+],
+"torchtitan/rl/generator/vllm/attention/gdn.py": [
+"100644",
+"622880af839f59d594acccfc1a3b0ace79459a14"
+],
+"torchtitan/rl/generator/vllm/attention/kda.py": [
+"100644",
+"778e903ddc207fb0c0aac6c1082b50bc5dd829bc"
+],
+"torchtitan/rl/generator/vllm/attention/linear_attention.py": [
+"100644",
+"0678b49c44d2dfb796a2a0adecdf296ad57dff76"
+],
+"torchtitan/rl/generator/vllm/attention/mla.py": [
+"100644",
+"105392c463b1ad7e175d98e885d1610d61042e91"
+],
+"torchtitan/rl/generator/vllm/attention/qsa.py": [
+"100644",
+"f6c8dd5e23c76e08d4342d7b08782fc689935965"
+],
+"torchtitan/rl/generator/vllm/attention/query_positions.py": [
+"100644",
+"541a486f972f4daadf4893ab6a4d3fc5cc1b1607"
+],
+"torchtitan/rl/generator/vllm/batch_invariance.py": [
+"100644",
+"ba14456242f38b3975ef30a40b6b83ba6a00b5f2"
+],
+"torchtitan/rl/generator/vllm/config.py": [
+"100644",
+"49fd8806b878cb337f2357fb2274249606c2cb07"
+],
+"torchtitan/rl/generator/vllm/engine.py": [
+"100644",
+"5730ec7f6fef942eb2ccfa742cba522aa0810cda"
+],
+"torchtitan/rl/generator/vllm/kv_offload_scheduler.py": [
+"100644",
+"38724019801dd1dc2464ecb79eb40e6c8fd19965"
+],
+"torchtitan/rl/generator/vllm/model/__init__.py": [
+"100644",
+"7dd57311eb6a1333ee654fa380eff84b8879be98"
+],
+"torchtitan/rl/generator/vllm/model/ple.py": [
+"100644",
+"b53f0346c9c879b62cb702cd5b30e9cc1c02e2a0"
+],
+"torchtitan/rl/generator/vllm/model_wrapper.py": [
+"100644",
+"11add0bd442d2c2ef280ad89714cd78d0e963a2f"
+],
+"torchtitan/rl/generator/vllm/mooncake.py": [
+"100644",
+"6c5d076b23a17a0fc20158f4ceb4451a32f6ac6d"
+],
+"torchtitan/rl/generator/vllm/multimodal_wrapper.py": [
+"100644",
+"4997e384563caa0c48ffa6fe9e8b7c09ca4e7b6e"
+],
+"torchtitan/rl/generator/vllm/registry.py": [
+"100644",
+"08dbcb31fa9565fb4dffbb86bd45ab1083c27111"
+],
+"torchtitan/rl/generator/vllm/session_kv_holder.py": [
+"100644",
+"2481e19486a52dd170af61225485204d0035152d"
+],
+"torchtitan/rl/generator/vllm/simple_cpu_offload_connector.py": [
+"100644",
+"5b4d5f0bcadc27c2afa315b4ea5cffc537b731b0"
+],
+"torchtitan/rl/generator/vllm/stat_logger.py": [
+"100644",
+"6b125271043647b3854be7550c0a8b4102679866"
+],
+"torchtitan/rl/generator/vllm/worker.py": [
+"100644",
+"1d4bf9de528fe48f993a5c31a4acf3f4bde9d2bc"
+],
+"torchtitan/rl/observability/__init__.py": [
+"100644",
+"2e41cd717f6a439a9c08d76a9d0e4a54e190fc5a"
+],
+"torchtitan/rl/observability/metrics/README.md": [
+"100644",
+"cdbe208228cfb7e3b12b84da91b9f3869cb7c940"
+],
+"torchtitan/rl/observability/metrics/__init__.py": [
+"100644",
+"e5e630c4f4e181b4627aa1eca96c0fc62d4f99e2"
+],
+"torchtitan/rl/observability/metrics/console.py": [
+"100644",
+"5e2368678348061a6002b6765af5ffd8d2f3f2e9"
+],
+"torchtitan/rl/observability/metrics/loop_lag.py": [
+"100644",
+"12d713e1b974a0412569bb2b59c478e692759e12"
+],
+"torchtitan/rl/observability/metrics/processor.py": [
+"100644",
+"8c89a9a7b90918ecf99c3df9ddbef3cc10e5b2a3"
+],
+"torchtitan/rl/observability/metrics/types.py": [
+"100644",
+"9d4e027928572385cec4e88deb5c20ed6cf8ede0"
+],
+"torchtitan/rl/requirements.txt": [
+"120000",
+"7c0d389a496a3f300f4cee37c9d251a639fdd639"
+],
+"torchtitan/rl/rollout/__init__.py": [
+"100644",
+"01a3dcc8ae2dc1bdbea4176933d56acaa821b2c3"
+],
+"torchtitan/rl/rollout/advantage.py": [
+"100644",
+"7bb3919b244315628af78493ca8549a111381461"
+],
+"torchtitan/rl/rollout/data.py": [
+"100644",
+"4f6456009d00bb5901098f423083dda81b676022"
+],
+"torchtitan/rl/rollout/message_env.py": [
+"100644",
+"2ee4f406f40eca3cc45c1c49432671a938a8eb7f"
+],
+"torchtitan/rl/rollout/recorder.py": [
+"100644",
+"32a43438eaf333c5a9988567ee75d4ccca6b78c2"
+],
+"torchtitan/rl/rollout/rollouter.py": [
+"100644",
+"87c4f4bf729d60670b752d7c9e23eec177b6f731"
+],
+"torchtitan/rl/rollout/rubric.py": [
+"100644",
+"dd7abc2f67b1d827d65dc93a56cafac213cc5f04"
+],
+"torchtitan/rl/rollout/token_env.py": [
+"100644",
+"e67d545ef640238dfcae5929b0dc55849c36df9b"
+],
+"torchtitan/rl/rollout/types.py": [
+"100644",
+"b2a14ef9e4d0ef21dd9ca579bd7968cf207c4892"
+],
+"torchtitan/rl/routing/__init__.py": [
+"100644",
+"4586fb050738d520b18cfeb637925ac48f5ece31"
+],
+"torchtitan/rl/routing/inter_generator.py": [
+"100644",
+"19116f63ce5adcc9386d091988b2975f22f828d1"
+],
+"torchtitan/rl/routing/intra_generator.py": [
+"100644",
+"667feb7a8c6558670d4ec65bb5118eabfbbc806a"
+],
+"torchtitan/rl/routing/strategies.py": [
+"100644",
+"1c55434b3b799316efb9f76f76c17c826973205f"
+],
+"torchtitan/rl/routing/types.py": [
+"100644",
+"ec2be31c1afe626d258aa884abc8621077bb93cc"
+],
+"torchtitan/rl/train.py": [
+"100644",
+"a89c4b1251b28d6740dac7f02f0b66686da76649"
+],
+"torchtitan/rl/trainer/__init__.py": [
+"100644",
+"290d9ae9228a4d866b0ba11cdc6f8fd2e2f1b758"
+],
+"torchtitan/rl/trainer/losses/README.md": [
+"100644",
+"564208897e09a145af43adb13c0e1907ff124542"
+],
+"torchtitan/rl/trainer/losses/__init__.py": [
+"100644",
+"c771379c5f7fb1650de4789781b80fccf1264467"
+],
+"torchtitan/rl/trainer/losses/cispo.py": [
+"100644",
+"cd6433654e0f01f68f48c298949daf8195781955"
+],
+"torchtitan/rl/trainer/losses/dapo.py": [
+"100644",
+"1aa6a855efdab04231653a56882a0eff6f37a6ca"
+],
+"torchtitan/rl/trainer/losses/dppo.py": [
+"100644",
+"c37b76c1e8bdd9b9d57c5c2c57d56c18506eec94"
+],
+"torchtitan/rl/trainer/losses/grpo.py": [
+"100644",
+"d3a479c601e85ff7a19efef58e1e1fbdaaeac530"
+],
+"torchtitan/rl/trainer/losses/icepop.py": [
+"100644",
+"bc4d84f0a2ff8d3f8d81a696ab20831311bc5e05"
+],
+"torchtitan/rl/trainer/losses/policy_gradient.py": [
+"100644",
+"47f4dcf75517bcbababfb23eaf02f863e38f84b9"
+],
+"torchtitan/rl/trainer/losses/score_centering.py": [
+"100644",
+"b1e74c2fd6b70bff74873a906527548936c7d8db"
+],
+"torchtitan/rl/trainer/trainer.py": [
+"100644",
+"1fd7885aff8606cc0ab90ed398dbfdedeb16cf3a"
+],
+"torchtitan/rl/trainer/training_batch_builder.py": [
+"100644",
+"33c83f7cbf1c6b741f3ee2f1a23a6da611177304"
+],
+"torchtitan/rl/trainer/training_sample_builder.py": [
+"100644",
+"a9ec971fac26048eb939ae4506487612d7faa925"
+],
+"torchtitan/rl/transport/MODEL_STATE_DICT_TRANSPORT.md": [
+"100644",
+"131c2309731117b2ed9643e0df2823d5e053136f"
+],
+"torchtitan/rl/transport/__init__.py": [
+"100644",
+"2518653cbd375bdb64173485588b84869d5ecc3f"
+],
+"torchtitan/rl/transport/_double_buffered_reader.py": [
+"100644",
+"55bc6a796969aa21fa08f085dcd02815de10d2dc"
+],
+"torchtitan/rl/transport/model_state_dict.py": [
+"100644",
+"7766cc1c341ff08e4128ff70060dfb349bf0d382"
+],
+"torchtitan/rl/transport/model_state_dict_delta_compression.py": [
+"100644",
+"1d69c3e956f6cbbae9660f4da587060add24b92c"
+],
+"torchtitan/rl/transport/model_state_dict_delta_encoding.py": [
+"100644",
+"c4d007acca2821d89107c4ff3015d801197f2432"
+],
+"torchtitan/rl/transport/model_state_dict_delta_transport.py": [
+"100644",
+"927bdcb414869d6391a3e740f2d97f99a25bf415"
+],
+"torchtitan/rl/transport/rdma_microbatch.py": [
+"100644",
+"1541df7d0687e946b6dd0b7a484a86c0b73a6d3d"
+],
+"torchtitan/tools/filesystem.py": [
+"100644",
+"a82d9b6bee5c699bb3621f2a6712afeca7e8abca"
+],
+"torchtitan/tools/garbage_collector.py": [
+"100644",
+"a445b7c11c19b78e8677a4874d477fab20a3d802"
+],
+"torchtitan/tools/utils.py": [
+"100644",
+"68b00ee387aa274679e446f7fd1891481af79c7e"
+],
+"torchtitan/train.py": [
+"100644",
+"cba0bc639c9f1fbbb5ea03919eb58e96e9e12019"
+],
+"torchtitan/trainer.py": [
+"100644",
+"982b4e63dbd9874d54b2b30156b392ecfd5ec264"
+],
+"torchtitan/training_engine.py": [
+"100644",
+"27f315af8e89d162dc2d59ed35dbd3c057fc568b"
+]
+}
+}
