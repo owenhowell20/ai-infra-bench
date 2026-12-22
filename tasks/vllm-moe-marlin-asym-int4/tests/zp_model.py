@@ -29,7 +29,11 @@ DTYPES = {"float16": torch.float16, "bfloat16": torch.bfloat16}
 def draw_spec(rng, *, symmetric, group_size, dtype, tp, seed):
     """A random small Qwen3-MoE shape that vLLM's Marlin MoE path accepts at this TP size."""
     hidden = int(rng.choice([256, 384, 512]))
-    choices = [n for n in (512, 768, 1024) if (n // tp) % max(64, group_size) == 0]
+    # Each rank keeps at least two quantization groups along the expert intermediate dimension. With a
+    # single group per rank (group_size == K per rank), upstream Marlin MoE is inaccurate even for
+    # symmetric checkpoints, so that edge case is out of scope.
+    unit = max(64, group_size)
+    choices = [n for n in (512, 768, 1024) if (n // tp) % unit == 0 and (n // tp) // unit >= 2]
     inter = int(rng.choice(choices))
     experts = int(rng.choice([e for e in (4, 6, 8) if e >= tp]))
     return {

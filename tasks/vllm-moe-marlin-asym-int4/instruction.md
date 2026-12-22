@@ -46,7 +46,8 @@ Asymmetric int4 compressed-tensors MoE checkpoints must load and produce correct
 
 The grader writes fresh random Qwen3-MoE checkpoints (`Qwen3MoeForCausalLM`, one decoder layer,
 4 to 8 experts, top-2 routing with normalized top-k probabilities, hidden size 256 to 512, expert
-intermediate size 512 to 1024, vocabulary of 512 tokens). Only the experts are quantized; the
+intermediate size 512 to 1024 with at least two quantization groups per tensor-parallel shard,
+vocabulary of 512 tokens). Only the experts are quantized; the
 attention, router, norms, embeddings and `lm_head` stay in the model dtype. It serves each
 checkpoint through `vllm.LLM(..., tensor_parallel_size=N, dtype=..., enforce_eager=True)` from a
 copy of your `/workspace/repo/vllm` package, requests full-vocabulary prompt log-probabilities
