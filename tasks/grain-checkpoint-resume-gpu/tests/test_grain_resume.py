@@ -345,12 +345,32 @@ def _elastic_spec(name):
   gbs = math.lcm(old_hosts, new_hosts) * r.choice([1, 2])
   num_shards = old_hosts * r.choice([5, 6])
   shard_len = r.choice([3, 4])
-  # Read roughly a third of the data of every old dataset before the checkpoint.
+  old_w = {k: 1 for k in old_keys}
+  new_w = {k: 1 for k in new_keys}
+  # A restore that pairs the saved datasets with the new ones by position hands
+  # the state of old_keys[i] to new_keys[i]. Make every such swap observable.
+  moved = [(o, n) for o, n in zip(old_keys, new_keys) if o != n]
+  for o, n in moved:
+    if n in old_w:
+      # A kept dataset that changes position is read more often than the one
+      # whose position it takes: with that one's state it reads again elements
+      # it has already read.
+      old_w[n] = old_w[o] + r.choice([1, 2])
+  # Read roughly a third of the data of the old datasets before the checkpoint.
   total = num_shards * shard_len * len(old_keys)
   per_round = gbs  # one batch from every host
   rounds = max(1, round(total / 3 / per_round))
-  old_w = {k: 1 for k in old_keys}
-  new_w = {k: 1 for k in new_keys}
+  host_batch = gbs // old_hosts
+
+  def read_per_host(key):
+    return rounds * host_batch * old_w[key] // sum(old_w.values())
+
+  # A replaced dataset stops part-way through a shard: a new dataset that takes
+  # its state does not start at position 0.
+  while any(
+      n not in old_w and read_per_host(o) % shard_len == 0 for o, n in moved
+  ):
+    rounds += 1
   return {
       "kind": "elastic",
       "old_keys": list(old_keys),
