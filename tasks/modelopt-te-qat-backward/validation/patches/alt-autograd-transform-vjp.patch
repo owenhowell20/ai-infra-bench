@@ -1,0 +1,85 @@
+diff --git a/modelopt/torch/quantization/plugins/transformer_engine.py b/modelopt/torch/quantization/plugins/transformer_engine.py
+index 5e21a50c1..d75108c98 100644
+--- a/modelopt/torch/quantization/plugins/transformer_engine.py
++++ b/modelopt/torch/quantization/plugins/transformer_engine.py
+@@ -410,6 +410,22 @@ class _QuantTEGroupedLinear(_ParallelLinear):
+     _quantized_linear_fn = te_grouped_quantized_linear_fn
+ 
+ 
++def _straight_through_vjp(quantizer, grad):
++    """Pull ``grad`` back through ``quantizer`` with QDQ treated as identity.
++
++    Under the straight-through estimator a quantizer is just its transforms (pre-quant scale,
++    rotation, rotate-back), which ``apply_without_qdq`` applies; autograd differentiates them.
++    The transforms are linear, so the point they are differentiated at does not matter.
++    """
++    with torch.enable_grad():
++        probe = torch.zeros_like(grad, requires_grad=True)
++        transformed = apply_without_qdq(quantizer, probe)
++        if transformed is probe or not transformed.requires_grad:
++            return grad
++        (pulled,) = torch.autograd.grad(transformed, probe, grad.to(transformed.dtype))
++    return pulled.to(grad.dtype)
++
++
+ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+     """Patched version of _LayerNormLinear to quantize the input to the GEMM operation."""
+ 
+@@ -435,6 +451,7 @@ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+         if ctx is not None:
+             # We need to recompute the quantized input for the backward pass, so we save the input_quantizer
+             ctx.modelopt_input_quantizer = input_quantizer
++            ctx.modelopt_weight_quantizer = weight_quantizer
+             ctx.modelopt_unquantized_rows = unquantized_rows
+ 
+         original_gemm = te_layernorm_linear.general_gemm
+@@ -479,6 +496,10 @@ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+             # dgrad GEMM; dx = dy * qw; Called as gemm(qw, dy, ...)
+             if gemm_call_counter["count"] == 0:
+                 gemm_call_counter["count"] += 1
++                # dx_ln = T_in^T(dy @ qw) = dy @ T_in^T(qw): pull the weight's rows back through the
++                # input quantizer's transforms, so whatever TE does with the GEMM output (including
++                # fused reduce-scatters) already sees the right gradient.
++                a = _straight_through_vjp(ctx.modelopt_input_quantizer, a)
+                 return original_gemm(a, b, *gemm_args, **gemm_kwargs)
+ 
+             # The second time, gemm is used for wgrad calculation
+@@ -488,6 +509,12 @@ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+             # but gemm is called with the unquantized input (a)
+             # So lets first get the quantized input (qinput) and then call the gemm
+             qinput = ctx.modelopt_input_quantizer(a)
++            # The GEMM gives the gradient of the transformed weight; it still has to be pulled back
++            # through the weight quantizer before it may be accumulated anywhere.
++            accumulate_into = gemm_kwargs.get("out")
++            accumulate = bool(gemm_kwargs.get("accumulate", False))
++            if accumulate_into is not None:
++                gemm_kwargs = dict(gemm_kwargs, out=None, accumulate=False)
+             outputs = original_gemm(qinput, b, *gemm_args, **gemm_kwargs)
+             rows = ctx.modelopt_unquantized_rows
+             if rows is not None and outputs[0] is not None:
+@@ -497,7 +524,16 @@ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+                 outputs[0][rows] = (dy.t() @ x.reshape(dy.shape[0], -1).to(dy.dtype)).to(
+                     outputs[0].dtype
+                 )
+-            return outputs
++            if outputs[0] is None:
++                return outputs
++            dw = _straight_through_vjp(ctx.modelopt_weight_quantizer, outputs[0])
++            if accumulate_into is not None:
++                if accumulate:
++                    accumulate_into.add_(dw.to(accumulate_into.dtype))
++                else:
++                    accumulate_into.copy_(dw.to(accumulate_into.dtype))
++                dw = accumulate_into
++            return (dw, *outputs[1:])
+ 
+         with replace_function(
+             te_layernorm_linear,
+@@ -509,6 +545,7 @@ class _QuantLayerNormLinearFunc(torch.autograd.Function):
+             outputs = te_layernorm_linear._LayerNormLinear.backward(ctx, *grad_outputs)
+ 
+         delattr(ctx, "modelopt_input_quantizer")
++        delattr(ctx, "modelopt_weight_quantizer")
+         delattr(ctx, "modelopt_unquantized_rows")
+         return outputs
+ 

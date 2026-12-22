@@ -1,0 +1,46 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "NVIDIA/Model-Optimizer",
+  "base_commit": "1f2e3c62257a28c694cbc71040c00fbc6c3ef51c",
+  "dependency_cutoff": "2026-12-07T20:38:08Z",
+  "parent_image": {
+    "reference": "nvcr.io/nvidia/pytorch:26.11-py3",
+    "digest": "sha256:0d31ce7e80cda1b1f07357004530a2f41d6754a6ddae28af508134c63c59fe0b",
+    "release": "2026-11",
+    "created": "2026-11-07T04:08:36Z",
+    "cuda": "13.5.0",
+    "torch": "2.15.0a0+fd23299",
+    "transformer_engine": "2.21"
+  },
+  "parent_image_note": "Transformer Engine's PyTorch extension is published only as an sdist that needs a CUDA toolchain to build, so the task uses the NGC release that ships it prebuilt. 26.11 is the newest release before the base commit. Its bundled nvidia-modelopt 0.47.1 is uninstalled; ModelOpt's runtime dependencies come from the parent.",
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "inputs": [
+    "setuptools-scm>=8,<9"
+  ],
+  "command": "uv pip compile in.txt --no-deps --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-12-07T20:38:08Z --generate-hashes",
+  "packages": [
+    {
+      "name": "setuptools-scm",
+      "version": "8.3.1",
+      "url": "https://pypi.org/pypi/setuptools-scm/8.3.1/json",
+      "earliest_upload": "2025-04-23T11:53:17.922423Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "bd3c044c9d98b01aec7eb592d2c48b7863bc626a6ae49c8c16014a99e7119c3f"
+  },
+  "source_dependencies": {
+    "fast-hadamard-transform": {
+      "repository": "Dao-AILab/fast-hadamard-transform",
+      "ref": "v1.1.0.post2",
+      "commit": "e7706faf8d1c3b9f241e36860640ad1dac644ede",
+      "tree": "0d464b6162be2f0363fb0ad0af1637c1af3ba96d",
+      "commit_date": "2026-03-10T08:56:51Z",
+      "version": "1.1.0",
+      "reason": "The PyPI sdists of 1.1.0 omit csrc/, so they cannot be built; the GitHub source at the v1.1.0.post2 tag is built instead."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Installed on top of the digest-pinned NGC PyTorch 26.11 parent (torch, Transformer Engine 2.21 and
+# ModelOpt's runtime dependencies come from it). uv pip compile --no-deps, see lock/manifest.json.
+# fast-hadamard-transform is built from a pinned source commit (lock/manifest.json source_dependencies).
+setuptools-scm==8.3.1 \
+    --hash=sha256:332ca0d43791b818b841213e76b1971b7711a960761c5bea5fc5cdb5196fbce3 \
+    --hash=sha256:3d555e92b75dacd037d32bafdf94f97af51ea29ae8c7b234cf94b7a5bd242a63

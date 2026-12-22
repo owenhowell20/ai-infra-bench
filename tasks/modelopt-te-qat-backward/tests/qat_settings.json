@@ -1,0 +1,15 @@
+{
+  "device": "cuda",
+  "python": "/usr/bin/python3",
+  "worker_dir": "/opt/qat-verifier",
+  "candidate_dir": "/opt/qat-verifier/candidate",
+  "recipes_dir": "/opt/modelopt-base-recipes",
+  "worker_path": "/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/bin",
+  "worker_env": {"UB_SKIPMC": "1"},
+  "passthrough_env": ["LD_LIBRARY_PATH", "CUDA_HOME", "CUDA_PATH", "CUDA_VISIBLE_DEVICES", "NVIDIA_VISIBLE_DEVICES", "NVIDIA_DRIVER_CAPABILITIES", "NVIDIA_REQUIRE_CUDA", "LIBRARY_PATH", "CUDA_VERSION", "CUDA_DRIVER_VERSION", "NCCL_VERSION", "CUDNN_VERSION", "NCCL_DEBUG"],
+  "timeouts": {"single": 1500, "tp": 900, "ub": 900},
+  "tolerances": {
+    "float32": {"relative": 1e-2, "element": 3e-2},
+    "bfloat16": {"relative": 5e-2, "element": 1.5e-1}
+  }
+}
