@@ -143,7 +143,19 @@ def _ragged_plan(rng, ndev, groups, empty_collision):
     Returns per-device input_offsets, send_sizes, output_offsets, recv_sizes in
     the layout ragged_all_to_all expects (output_offsets are offsets in the
     receiver's buffer, indexed by the receiver's position within the group).
+
+    Each sender splits up to RAG_ROWS rows among its group, so a receiver can be
+    sent more than its RAG_OUT-row buffer holds; such draws are rejected and
+    redrawn.
     """
+    while True:
+        plan = _ragged_plan_once(rng, ndev, groups, empty_collision)
+        if plan is not None:
+            return plan
+
+
+def _ragged_plan_once(rng, ndev, groups, empty_collision):
+    """One draw of _ragged_plan; None if some receiver's rows overflow RAG_OUT."""
     members = groups if groups is not None else [list(range(ndev))]
     gsize = len(members[0])
     send = np.zeros((ndev, gsize), np.int32)
@@ -174,7 +186,8 @@ def _ragged_plan(rng, ndev, groups, empty_collision):
                 recv[r, p] = send[s, q]
                 out_off_recv[r, p] = start
                 start += send[s, q]
-            assert start <= RAG_OUT
+            if start > RAG_OUT:
+                return None
     # output_offsets on the sender side: where in receiver q's buffer my rows go
     out_off = np.zeros_like(send)
     for grp in members:
