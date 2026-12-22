@@ -8,7 +8,8 @@ set -euo pipefail
 import glob, os, sysconfig
 
 purelib = sysconfig.get_paths()["purelib"]
-for path in glob.glob(os.path.join(purelib, "__editable__*")) + glob.glob(os.path.join(purelib, "*datasets*.pth")):
+hooks = set(glob.glob(os.path.join(purelib, "__editable__*"))) | set(glob.glob(os.path.join(purelib, "*datasets*.pth")))
+for path in sorted(hooks):
     os.unlink(path)
 UNHOOK
 # Shared verification follows the agent phase. Stop its remaining processes first: SIGKILL every process
