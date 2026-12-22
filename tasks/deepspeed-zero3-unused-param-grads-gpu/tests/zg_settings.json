@@ -1,0 +1,10 @@
+{
+  "device": "cuda",
+  "worker_dir": "/opt/zg-verifier",
+  "worker_env": {
+    "DS_ACCELERATOR": "cuda",
+    "NCCL_SOCKET_IFNAME": "lo",
+    "NCCL_SHM_DISABLE": "1",
+    "TORCH_NCCL_ASYNC_ERROR_HANDLING": "1"
+  }
+}

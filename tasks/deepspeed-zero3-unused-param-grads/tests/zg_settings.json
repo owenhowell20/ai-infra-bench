@@ -1,0 +1,8 @@
+{
+  "device": "cpu",
+  "worker_dir": "/opt/zg-verifier",
+  "worker_env": {
+    "GLOO_SOCKET_IFNAME": "lo",
+    "DS_ACCELERATOR": "cpu"
+  }
+}

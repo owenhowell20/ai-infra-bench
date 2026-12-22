@@ -1,0 +1,29 @@
+diff --git a/deepspeed/runtime/zero/stage3.py b/deepspeed/runtime/zero/stage3.py
+index a93e3a7cd..cc222579e 100644
+--- a/deepspeed/runtime/zero/stage3.py
++++ b/deepspeed/runtime/zero/stage3.py
+@@ -2115,13 +2115,14 @@ class DeepSpeedZeroOptimizer_Stage3(ZeROOptimizer):
+                 param.grad = None
+                 continue
+ 
+-            # Record active param so unmanaged offload finalize skips params unused this window.
++            # The first gradient of a param since the last step() or zero_grad() replaces its partition.
++            first_grad = param.ds_id not in self._offload_boundary_param_ids
+             self._offload_boundary_param_ids.add(param.ds_id)
+ 
+             # move or accumulate gradient partition to target buffer
+             grad_buffer = self.__param_id_to_grad_partition[param.ds_id].narrow(0, 0, grad_partition.numel())
+             buffers.append(grad_buffer)
+-            if self.micro_step_id == 0:  # don't accumulate
++            if first_grad:  # don't accumulate
+                 grad_buffer.copy_(grad_partition, non_blocking=True)
+                 # ensure grad buffer is a CUDA buffer to speed up the next few
+                 # operations and so it can be used asynchronously
+@@ -2471,6 +2472,7 @@ class DeepSpeedZeroOptimizer_Stage3(ZeROOptimizer):
+         Zero FP16 parameter grads.
+         """
+         self.micro_step_id = 0
++        self._offload_boundary_param_ids = set()
+         # Reset the epilogue flag so the next forward doesn't increment micro_step_id.
+         # Without this, calling zero_grad() between backward and forward would cause
+         # micro_step_id to be incremented at the next forward, leading to incorrect

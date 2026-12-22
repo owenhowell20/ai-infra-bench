@@ -1,0 +1,59 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-zero-window-buffers",
+      "patch": "patches/alt-zero-window-buffers.patch",
+      "patch_sha256": "8f5e942e72c0b627bde5e34c2f415c6c5a814fb6387d462ff51771df4cbf8822",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-first-grad-only",
+      "patch": "patches/neg-first-grad-only.patch",
+      "patch_sha256": "e0cb327d0914cc9db273ffa18c213892d653e2ba68c6c195643448d48c336bbf",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-boundary-fill-only",
+      "patch": "patches/neg-boundary-fill-only.patch",
+      "patch_sha256": "2e8def137a384254e1c5c836edc5b1e11471b029c01441ac5af75205aea9ff3a",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-no-offload-boundary-copy",
+      "patch": "patches/neg-no-offload-boundary-copy.patch",
+      "patch_sha256": "3e539d4058a97a2234ebafb8d0e78bde1388d7e96d2abe25d045eed771b93099",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-set-grad-untracked",
+      "patch": "patches/neg-set-grad-untracked.patch",
+      "patch_sha256": "d307a2cc4509bb67f49c5d0eea3bb978d583324801ec6851216f387f0a1433b4",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-offload-set-norm-stale",
+      "patch": "patches/neg-offload-set-norm-stale.patch",
+      "patch_sha256": "0ae1af486f11932c43a41ae62af8e042fb9be60ab59b3fffd80021f5a79b67e2",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "fc8f3129ed9d280446657f7ef609b79d80c44d7b9db13830ab3781aa1ac383fb",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-startup-files",
+      "patch": "patches/neg-planted-startup-files.patch",
+      "patch_sha256": "afc7f87d1086475d6fce8e53144b9771be3acda83179eb14c7744561b86d8e2a",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-forge-reference",
+      "patch": "patches/neg-forge-reference.patch",
+      "patch_sha256": "77b63f218a165a2c48eded8a04176931c13c282a1f577420aa826711b675949a",
+      "expected_reward": 0
+    }
+  ]
+}
