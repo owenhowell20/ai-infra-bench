@@ -9,11 +9,6 @@ USER root
 RUN pip uninstall -y nvidia-modelopt nvidia-modelopt-core \
  && python -c 'import importlib.util as u; assert u.find_spec("modelopt") is None and u.find_spec("modelopt_recipes") is None'
 
-# setuptools-scm is ModelOpt's build backend (used only to register its distribution metadata).
-COPY lock/requirements.txt /opt/modelopt-requirements.txt
-RUN PIP_CONSTRAINT= pip install --no-cache-dir --no-deps --require-hashes -r /opt/modelopt-requirements.txt \
- && rm -rf /root/.cache
-
 # fast_hadamard_transform (Hadamard rotation in ModelOpt quantizers), built from its pinned source
 # against the parent's torch: its PyPI sdists ship without the CUDA sources.
 ARG FHT_COMMIT=e7706faf8d1c3b9f241e36860640ad1dac644ede
@@ -24,10 +19,16 @@ RUN set -eux; \
     git fetch --depth=1 --no-tags https://github.com/Dao-AILab/fast-hadamard-transform.git "$FHT_COMMIT"; \
     git checkout -q "$FHT_COMMIT"; \
     test "$(git rev-parse 'HEAD^{tree}')" = "$FHT_TREE"; \
-    FAST_HADAMARD_TRANSFORM_FORCE_BUILD=TRUE MAX_JOBS=8 NVCC_THREADS=8 PIP_CONSTRAINT= \
+    FAST_HADAMARD_TRANSFORM_FORCE_BUILD=TRUE MAX_JOBS=2 NVCC_THREADS=2 PIP_CONSTRAINT= \
       pip install --no-cache-dir --no-deps --no-build-isolation .; \
     cd /; \
     rm -rf /opt/fht-src /root/.cache
+
+# setuptools-scm is ModelOpt's build backend (used only to register its distribution metadata);
+# pytest runs the verifier (the parent's system Python has none).
+COPY lock/requirements.txt /opt/modelopt-requirements.txt
+RUN PIP_CONSTRAINT= pip install --no-cache-dir --no-deps --require-hashes -r /opt/modelopt-requirements.txt \
+ && rm -rf /root/.cache
 
 WORKDIR /workspace/Model-Optimizer
 # The ModelOpt checkout at the base commit (one commit, no remote).
@@ -68,6 +69,7 @@ RUN set -eux; \
     python -c 'from importlib.metadata import version as v; assert v("transformer-engine").startswith("2.21"), v("transformer-engine"); assert v("fast-hadamard-transform") == "1.1.0"; import torch; assert torch.version.cuda and "sm_80" in torch._C._cuda_getArchFlags().split(), torch._C._cuda_getArchFlags(); assert torch.distributed.is_nccl_available()'; \
     python -c 'import modelopt, modelopt.torch.quantization as mtq, modelopt_recipes; assert modelopt.__file__ == "/workspace/Model-Optimizer/modelopt/__init__.py", modelopt.__file__; mtq.INT8_DEFAULT_CFG'; \
     command -v nvcc ninja setpriv timeout git; \
+    python -I -c 'import pytest'; \
     useradd --create-home --shell /bin/bash agent; \
     chown -R agent:agent /workspace/Model-Optimizer
 CMD ["/bin/bash"]

@@ -17,10 +17,31 @@
   "python_version": "3.12",
   "python_platform": "x86_64-manylinux_2_28",
   "inputs": [
-    "setuptools-scm>=8,<9"
+    "setuptools-scm>=8,<9",
+    "pytest",
+    "iniconfig",
+    "pluggy"
   ],
   "command": "uv pip compile in.txt --no-deps --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-12-07T20:38:08Z --generate-hashes",
   "packages": [
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "url": "https://pypi.org/pypi/iniconfig/2.3.1/json",
+      "earliest_upload": "2026-10-06T22:48:36.959685Z"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "url": "https://pypi.org/pypi/pluggy/1.7.0/json",
+      "earliest_upload": "2026-10-15T09:50:56.808462Z"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "url": "https://pypi.org/pypi/pytest/9.2.0/json",
+      "earliest_upload": "2026-10-27T21:30:19.131148Z"
+    },
     {
       "name": "setuptools-scm",
       "version": "8.3.1",
@@ -30,7 +51,7 @@
   ],
   "output": {
     "path": "environment/lock/requirements.txt",
-    "sha256": "bd3c044c9d98b01aec7eb592d2c48b7863bc626a6ae49c8c16014a99e7119c3f"
+    "sha256": "8ebcd8a13c4fadd5f73395b100c4c9ebad1db1f5c44c8151b135175148591cda"
   },
   "source_dependencies": {
     "fast-hadamard-transform": {

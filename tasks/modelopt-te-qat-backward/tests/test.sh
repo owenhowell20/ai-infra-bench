@@ -4,7 +4,7 @@ unset PYTHONPATH PYTHONHOME PYTHONSTARTUP PYTHONUSERBASE PYTEST_ADDOPTS
 PY=/usr/bin/python3
 # No editable-install path hooks may reach a root interpreter (the agent's checkout is writable).
 for sp in /usr/local/lib/python3*/dist-packages /usr/local/lib/python3*/site-packages /usr/lib/python3/dist-packages; do
-  [ -d "$sp" ] && find "$sp" -maxdepth 1 \( -name '__editable__*' -o -name '*modelopt*.pth' \) -print -exec rm -rf {} + || true
+  [ -d "$sp" ] && find "$sp" -maxdepth 1 \( -name '__editable__*modelopt*' -o -name '*modelopt*.pth' \) -print -exec rm -rf {} + || true
 done
 $PY -I - <<'CLEANUP' || echo "initial agent cleanup did not converge"
 import os
