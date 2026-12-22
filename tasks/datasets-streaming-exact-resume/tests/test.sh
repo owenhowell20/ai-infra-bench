@@ -1,9 +1,16 @@
 #!/bin/bash
 set -euo pipefail
 # The editable install's .pth hook puts the agent-owned source tree on the sys.path of every interpreter,
-# including the trusted ones below. Remove it before any Python runs; the harnesses get the tree through
+# including the trusted ones below. Remove it before any other Python runs; the harnesses get the tree through
 # PYTHONPATH instead.
-rm -f /usr/local/lib/python3.12/site-packages/__editable__*datasets* /usr/local/lib/python3.12/site-packages/*datasets*.pth
+# -S keeps site, and so the .pth hooks, from loading in this interpreter.
+/usr/local/bin/python -I -S - <<'UNHOOK'
+import glob, os, sysconfig
+
+purelib = sysconfig.get_paths()["purelib"]
+for path in glob.glob(os.path.join(purelib, "__editable__*")) + glob.glob(os.path.join(purelib, "*datasets*.pth")):
+    os.unlink(path)
+UNHOOK
 # Shared verification follows the agent phase. Stop its remaining processes first: SIGKILL every process
 # of the agent user until two consecutive /proc scans find none, thread groups included, exempting only
 # PID 1 and its startup keepalive. This mirrors terminate_agent_processes in verifier_lib.py and is inline
