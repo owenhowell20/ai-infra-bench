@@ -1,0 +1,230 @@
+diff --git a/src/datasets/iterable_dataset.py b/src/datasets/iterable_dataset.py
+index ac04fd26bee6cbaffa43f0e34bf177a0e9a04e10..5fcebb2c6291a891766569752b5fc6390b68fe00 100644
+--- a/src/datasets/iterable_dataset.py
++++ b/src/datasets/iterable_dataset.py
+@@ -2147,18 +2147,21 @@ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+         return self._iter_arrow if self.ex_iterable.iter_arrow else None
+ 
+     def _init_state_dict(self) -> dict:
+-        self._state_dict = self.ex_iterable._init_state_dict()
+-        self._original_state_dict = self.state_dict()
++        self._state_dict = {
++            "examples_iterable": self.ex_iterable._init_state_dict(),
++            "rng": None,  # bit generator state after the last permutation
++            "buffer": None,  # python: list of (key, example); arrow: {"key", "schema", "rows"}
++            "cursor": -1,  # python only: next position to yield in a permuted buffer, -1 when filling
++            "yield_end": 0,
++            "type": self.__class__.__name__,
++        }
+         return self._state_dict
+ 
+-    def load_state_dict(self, state_dict: dict) -> dict:
+-        if self._state_dict:
+-            if state_dict != self._original_state_dict:
+-                logger.warning(
+-                    "Loading a state dict of a shuffle buffer of a dataset without the buffer content."
+-                    "The shuffle buffer will be refilled before starting to yield new examples."
+-                )
+-        return super().load_state_dict(state_dict)
++    def _rng(self) -> np.random.Generator:
++        rng = deepcopy(self.generator)
++        if self._state_dict and self._state_dict["rng"] is not None:
++            rng.bit_generator.state = self._state_dict["rng"]
++        return rng
+ 
+     @staticmethod
+     def _iter_random_indices(rng: np.random.Generator, buffer_size: int, random_batch_size=1000) -> Iterator[int]:
+@@ -2166,68 +2169,81 @@ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+             yield from (int(i) for i in rng.integers(0, buffer_size, size=random_batch_size))
+ 
+     def __iter__(self):
+-        buffer_size = self.buffer_size
+-        rng = deepcopy(self.generator)
+-        # this is the shuffle buffer that we keep in memory
+-        mem_buffer = []
+-        current_len = 0
+-        for x in self.ex_iterable:
+-            mem_buffer.append(x)
+-            current_len += 1
+-
+-            # Amortize shuffle cost by waiting until buffer is full.
+-            # Once the buffer reaches `buffer_size`, we shuffle it, yield half, and keep half.
+-            # This maintains a rolling randomized buffer while strictly bounding memory usage.
+-            if current_len >= buffer_size:
+-                indices = rng.permutation(current_len)
+-                keep_rows = buffer_size // 2
+-                rows_to_yield = current_len - keep_rows
+-                for i in indices[:rows_to_yield]:
+-                    yield mem_buffer[i]
+-
+-                mem_buffer = [mem_buffer[i] for i in indices[rows_to_yield:]]
+-                current_len = keep_rows
+-
+-        if current_len > 0:
+-            indices = rng.permutation(current_len)
+-            for i in indices:
+-                yield mem_buffer[i]
++        st = self._state_dict or {"buffer": None, "cursor": -1, "yield_end": 0, "rng": None}
++        rng = self._rng()
++        buf = list(st["buffer"]) if st["buffer"] is not None else []
++
++        def drain(buf, end):
++            # buf is permuted; yield buf[cursor:end] and keep buf[end:]
++            while st["cursor"] < end:
++                key, example = buf[st["cursor"]]
++                st["cursor"] += 1
++                yield key, example
++            st["cursor"] = -1
++            st["buffer"] = buf = buf[end:]
++
++        if st["cursor"] >= 0:
++            end = st["yield_end"]
++            yield from drain(buf, end)
++            buf = buf[end:]
++        st["buffer"] = buf
++        for key, example in self.ex_iterable:
++            # checkpoints are loaded with torch.load(weights_only=True): keep keys as builtins
++            buf.append([key if isinstance(key, (int, str)) else str(key), example])
++            if len(buf) >= self.buffer_size:
++                indices = rng.permutation(len(buf))
++                buf = [buf[i] for i in indices]
++                end = len(buf) - self.buffer_size // 2
++                st.update(buffer=buf, cursor=0, yield_end=end, rng=rng.bit_generator.state)
++                yield from drain(buf, end)
++                buf = buf[end:]
++                st["buffer"] = buf
++        if buf:
++            indices = rng.permutation(len(buf))
++            buf = [buf[i] for i in indices]
++            st.update(buffer=buf, cursor=0, yield_end=len(buf), rng=rng.bit_generator.state)
++            yield from drain(buf, len(buf))
+ 
+     def _iter_arrow(self):
+-        from copy import deepcopy
+-
+         import pyarrow as pa
+         import pyarrow.compute as pc
+ 
+-        rng = deepcopy(self.generator)
++        st = self._state_dict
++        rng = self._rng()
+         tables = []
+         current_len = 0
+         last_key = None
++        if st and st["buffer"]:
++            saved = st["buffer"]
++            last_key = saved["key"]
++            schema = pa.ipc.read_schema(pa.py_buffer(saved["schema"]))
++            tables.append(pa.Table.from_pylist(saved["rows"], schema=schema))
++            current_len = len(tables[0])
+ 
+         for key, pa_table in self.ex_iterable.iter_arrow():
+             last_key = key
+             tables.append(pa_table)
+             current_len += len(pa_table)
+-
+-            # Amortize shuffle cost by waiting until buffer is full.
+-            # Once the buffer reaches `buffer_size`, we shuffle it, yield half, and keep half.
+-            # This maintains a rolling randomized buffer while strictly bounding memory usage.
+             if current_len >= self.buffer_size:
+                 buffer_table = pa.concat_tables(tables)
+                 indices = rng.permutation(current_len)
+                 shuffled_table = pc.take(buffer_table, indices)
+-
+-                # Keep half of the buffer to mix with incoming data on the next iteration
+                 keep_rows = self.buffer_size // 2
+                 rows_to_yield = current_len - keep_rows
+-                yield key, shuffled_table.slice(0, rows_to_yield)
+-
+-                tables = [shuffled_table.slice(rows_to_yield)]
++                kept = shuffled_table.slice(rows_to_yield)
++                tables = [kept]
+                 current_len = keep_rows
++                if st:
++                    st["rng"] = rng.bit_generator.state
++                    st["buffer"] = {"key": key, "schema": kept.schema.serialize().to_pybytes(), "rows": kept.to_pylist()}
++                yield key, shuffled_table.slice(0, rows_to_yield)
+ 
+         if current_len > 0:
+             buffer_table = pa.concat_tables(tables)
+             indices = rng.permutation(current_len)
++            if st:
++                st["rng"] = rng.bit_generator.state
++                st["buffer"] = None
+             yield last_key, pc.take(buffer_table, indices)
+ 
+     def shuffle_data_sources(self, generator: np.random.Generator) -> "BufferShuffledExamplesIterable":
+@@ -2910,6 +2926,19 @@ class IterableDataset(DatasetInfoMixin):
+         >>> dataloader.load_state_dict(state_dict)  # uses ds.load_state_dict() under the hood
+         ```
+         """
++        pending = self._starting_state_dict
++        if pending is not None and pending["epoch"] == self.epoch:
++            return _fast_copy(pending)
++        worker_info = None
++        if "torch" in sys.modules:
++            import torch.utils.data
++
++            worker_info = torch.utils.data.get_worker_info()
++        started = self._state_dict is not None and self._state_dict["epoch"] == self.epoch
++        if worker_info is not None:
++            started = started and getattr(self, "_worker_epoch_started", None) == (worker_info.id, self.epoch)
++        if not started:
++            return {"examples_iterable": None, "epoch": self.epoch}
+         return _fast_copy(self._state_dict)
+ 
+     def load_state_dict(self, state_dict: dict) -> None:
+@@ -3004,9 +3033,9 @@ class IterableDataset(DatasetInfoMixin):
+         return self.num_shards
+ 
+     def _iter_pytorch(self):
+-        # _prepare_ex_iterable_for_iteration() consumes the loaded state, but the worker's shards need it too
++        # The state was saved by this worker for its own shards: load it after the split below only.
+         starting_state_dict = self._starting_state_dict
+-        ex_iterable = self._prepare_ex_iterable_for_iteration()
++        ex_iterable = self._prepare_ex_iterable_for_iteration(load_state=False)
+         # Fix for fsspec when using multiprocess to avoid hanging in the ML training loop. (only required for fsspec >= 0.9.0)
+         # See https://github.com/fsspec/gcsfs/issues/379
+         fsspec.asyn.reset_lock()
+@@ -3041,10 +3070,13 @@ class IterableDataset(DatasetInfoMixin):
+                 "examples_iterable": ex_iterable._init_state_dict(),
+                 "epoch": self.epoch,
+             }
++            self._worker_epoch_started = (worker_info.id, self.epoch)
+             if starting_state_dict and self.epoch == starting_state_dict["epoch"]:
+-                ex_iterable.load_state_dict(starting_state_dict["examples_iterable"])
+-                # re-point at the live ex_iterable state so progress tracking
+-                self._state_dict["examples_iterable"] = ex_iterable._state_dict
++                if starting_state_dict["examples_iterable"] is not None:
++                    ex_iterable.load_state_dict(starting_state_dict["examples_iterable"])
++                    # re-point at the live ex_iterable state so progress tracking
++                    self._state_dict["examples_iterable"] = ex_iterable._state_dict
++                self._starting_state_dict = None
+ 
+             if self._formatting and (ex_iterable.iter_arrow or self._formatting.is_table):
+                 formatter = get_formatter(self._formatting.format_type, features=self.features)
+@@ -3075,7 +3107,7 @@ class IterableDataset(DatasetInfoMixin):
+         return True
+ 
+     def _prepare_ex_iterable_for_iteration(
+-        self, batch_size: int = 1, drop_last_batch: bool = False
++        self, batch_size: int = 1, drop_last_batch: bool = False, load_state: bool = True
+     ) -> _BaseExamplesIterable:
+         # Each iteration gets its own nodes, so it owns the state dicts it updates.
+         # shift_ex_examples_rngs() below copies the tree again, but only when epoch > 0:
+@@ -3148,10 +3180,11 @@ class IterableDataset(DatasetInfoMixin):
+             "examples_iterable": ex_iterable._init_state_dict(),
+             "epoch": self.epoch,
+         }
+-        if self._starting_state_dict and self.epoch == self._starting_state_dict["epoch"]:
+-            ex_iterable.load_state_dict(self._starting_state_dict["examples_iterable"])
+-            # re-point at the live ex_iterable state so progress tracking
+-            self._state_dict["examples_iterable"] = ex_iterable._state_dict
++        if load_state and self._starting_state_dict and self.epoch == self._starting_state_dict["epoch"]:
++            if self._starting_state_dict["examples_iterable"] is not None:
++                ex_iterable.load_state_dict(self._starting_state_dict["examples_iterable"])
++                # re-point at the live ex_iterable state so progress tracking
++                self._state_dict["examples_iterable"] = ex_iterable._state_dict
+             # resume once: the next pass over the dataset starts from the beginning again
+             self._starting_state_dict = None
+         return ex_iterable

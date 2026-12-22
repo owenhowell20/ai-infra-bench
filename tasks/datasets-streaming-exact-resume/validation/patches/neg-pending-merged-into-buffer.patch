@@ -1,0 +1,249 @@
+diff --git a/src/datasets/iterable_dataset.py b/src/datasets/iterable_dataset.py
+index ac04fd26bee6cbaffa43f0e34bf177a0e9a04e10..4551e5a42226629f61143b84c282a598692fa81d 100644
+--- a/src/datasets/iterable_dataset.py
++++ b/src/datasets/iterable_dataset.py
+@@ -2118,6 +2118,14 @@ class InterleavedShardsExamplesIterable(_BaseExamplesIterable):
+         return InterleavedShardsExamplesIterable(self.ex_iterable.reshard_data_sources(), self.max_input_shards)
+ 
+ 
++def _plain_key(key: Key) -> Union[int, str, tuple]:
++    if isinstance(key, (int, str, tuple)):
++        return key
++    if hasattr(key, "original_shard_id"):
++        return (key.original_shard_id, key.item_or_batch_id)
++    return str(key)
++
++
+ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+     def __init__(self, ex_iterable: _BaseExamplesIterable, buffer_size: int, generator: np.random.Generator):
+         super().__init__()
+@@ -2147,18 +2155,22 @@ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+         return self._iter_arrow if self.ex_iterable.iter_arrow else None
+ 
+     def _init_state_dict(self) -> dict:
+-        self._state_dict = self.ex_iterable._init_state_dict()
+-        self._original_state_dict = self.state_dict()
++        # The buffer content, the examples that are already drawn from it but not yielded yet, and the RNG state
++        # are part of the state, so that resuming continues with exactly the same examples in the same order.
++        self._state_dict = {
++            "examples_iterable": self.ex_iterable._init_state_dict(),
++            "bit_generator_state": None,
++            "buffer": None,
++            "pending": None,
++            "type": self.__class__.__name__,
++        }
+         return self._state_dict
+ 
+-    def load_state_dict(self, state_dict: dict) -> dict:
+-        if self._state_dict:
+-            if state_dict != self._original_state_dict:
+-                logger.warning(
+-                    "Loading a state dict of a shuffle buffer of a dataset without the buffer content."
+-                    "The shuffle buffer will be refilled before starting to yield new examples."
+-                )
+-        return super().load_state_dict(state_dict)
++    def _load_rng(self) -> np.random.Generator:
++        rng = deepcopy(self.generator)
++        if self._state_dict and self._state_dict["bit_generator_state"] is not None:
++            rng.bit_generator.state = self._state_dict["bit_generator_state"]
++        return rng
+ 
+     @staticmethod
+     def _iter_random_indices(rng: np.random.Generator, buffer_size: int, random_batch_size=1000) -> Iterator[int]:
+@@ -2167,42 +2179,63 @@ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+ 
+     def __iter__(self):
+         buffer_size = self.buffer_size
+-        rng = deepcopy(self.generator)
+-        # this is the shuffle buffer that we keep in memory
+-        mem_buffer = []
+-        current_len = 0
+-        for x in self.ex_iterable:
+-            mem_buffer.append(x)
+-            current_len += 1
++        state = self._state_dict
++        rng = self._load_rng()
++        # this is the shuffle buffer that we keep in memory, and the examples already drawn from it
++        # that are not yielded yet (stored in reverse order). Both live in the state dict.
++        mem_buffer = state["buffer"] if state and state["buffer"] is not None else []
++        # put the examples that were drawn but not yielded yet back into the buffer
++        mem_buffer.extend(reversed(state["pending"] or []) if state else [])
++        pending = []
++        if state:
++            state["buffer"], state["pending"] = mem_buffer, pending
++        for key, example in self.ex_iterable:
++            # keep the state loadable with torch.load(weights_only=True): no custom key class in the buffer
++            mem_buffer.append((_plain_key(key), example))
+ 
+             # Amortize shuffle cost by waiting until buffer is full.
+             # Once the buffer reaches `buffer_size`, we shuffle it, yield half, and keep half.
+             # This maintains a rolling randomized buffer while strictly bounding memory usage.
+-            if current_len >= buffer_size:
+-                indices = rng.permutation(current_len)
+-                keep_rows = buffer_size // 2
+-                rows_to_yield = current_len - keep_rows
+-                for i in indices[:rows_to_yield]:
+-                    yield mem_buffer[i]
+-
+-                mem_buffer = [mem_buffer[i] for i in indices[rows_to_yield:]]
+-                current_len = keep_rows
+-
+-        if current_len > 0:
+-            indices = rng.permutation(current_len)
+-            for i in indices:
+-                yield mem_buffer[i]
++            if len(mem_buffer) >= buffer_size:
++                indices = rng.permutation(len(mem_buffer))
++                rows_to_yield = len(mem_buffer) - buffer_size // 2
++                pending.extend(mem_buffer[i] for i in reversed(indices[:rows_to_yield]))
++                mem_buffer[:] = [mem_buffer[i] for i in indices[rows_to_yield:]]
++                if state:
++                    state["bit_generator_state"] = rng.bit_generator.state
++                while pending:
++                    yield pending.pop()
++
++        if mem_buffer:
++            indices = rng.permutation(len(mem_buffer))
++            pending.extend(mem_buffer[i] for i in reversed(indices))
++            mem_buffer.clear()
++            if state:
++                state["bit_generator_state"] = rng.bit_generator.state
++            while pending:
++                yield pending.pop()
+ 
+     def _iter_arrow(self):
+-        from copy import deepcopy
+-
+         import pyarrow as pa
+         import pyarrow.compute as pc
+ 
+-        rng = deepcopy(self.generator)
++        state = self._state_dict
++        rng = self._load_rng()
+         tables = []
+         current_len = 0
+         last_key = None
++        if state and state["buffer"]:
++            last_key, buffer_bytes = state["buffer"]
++            with pa.ipc.open_stream(buffer_bytes) as reader:
++                buffer_table = reader.read_all()
++            tables.append(buffer_table)
++            current_len = len(buffer_table)
++
++        def serialize(key, table):
++            sink = pa.BufferOutputStream()
++            with pa.ipc.new_stream(sink, table.schema) as writer:
++                writer.write_table(table)
++            return [key, sink.getvalue().to_pybytes()]
+ 
+         for key, pa_table in self.ex_iterable.iter_arrow():
+             last_key = key
+@@ -2220,14 +2253,19 @@ class BufferShuffledExamplesIterable(_BaseExamplesIterable):
+                 # Keep half of the buffer to mix with incoming data on the next iteration
+                 keep_rows = self.buffer_size // 2
+                 rows_to_yield = current_len - keep_rows
+-                yield key, shuffled_table.slice(0, rows_to_yield)
+-
+                 tables = [shuffled_table.slice(rows_to_yield)]
+                 current_len = keep_rows
++                if state:
++                    state["bit_generator_state"] = rng.bit_generator.state
++                    state["buffer"] = serialize(key, tables[0])
++                yield key, shuffled_table.slice(0, rows_to_yield)
+ 
+         if current_len > 0:
+             buffer_table = pa.concat_tables(tables)
+             indices = rng.permutation(current_len)
++            if state:
++                state["bit_generator_state"] = rng.bit_generator.state
++                state["buffer"] = []
+             yield last_key, pc.take(buffer_table, indices)
+ 
+     def shuffle_data_sources(self, generator: np.random.Generator) -> "BufferShuffledExamplesIterable":
+@@ -2863,10 +2901,8 @@ class IterableDataset(DatasetInfoMixin):
+         """Get the current state_dict of the dataset.
+         It corresponds to the state at the latest example it yielded.
+ 
+-        Resuming returns exactly where the checkpoint was saved except in two cases:
+-
+-        1. examples from shuffle buffers are lost when resuming and the buffers are refilled with new data
+-        2. combinations of `.with_format(arrow)` and batched `.map()` may skip one batch.
++        Resuming returns exactly where the checkpoint was saved, including the content of shuffle buffers,
++        except that combinations of `.with_format(arrow)` and batched `.map()` may skip one batch.
+ 
+         Returns:
+             `dict`
+@@ -2910,16 +2946,26 @@ class IterableDataset(DatasetInfoMixin):
+         >>> dataloader.load_state_dict(state_dict)  # uses ds.load_state_dict() under the hood
+         ```
+         """
++        if self._starting_state_dict is not None and self._starting_state_dict["epoch"] == self.epoch:
++            # loaded but not resumed yet, e.g. in a dataloader worker that hasn't yielded anything since
++            return _fast_copy(self._starting_state_dict)
++        if (
++            self._state_dict is None
++            or self._state_dict["epoch"] != self.epoch
++            or getattr(self, "_state_dict_pid", None) != os.getpid()
++        ):
++            # Nothing was yielded in the current epoch by this process yet (after set_epoch(), or in a dataloader
++            # worker that got a copy of the dataset): resuming starts the epoch from the beginning. The state of
++            # another process or epoch doesn't apply, since each worker iterates over its own shards and RNGs.
++            return {"examples_iterable": None, "epoch": self.epoch}
+         return _fast_copy(self._state_dict)
+ 
+     def load_state_dict(self, state_dict: dict) -> None:
+         """Load the state_dict of the dataset.
+         The iteration will restart at the next example from when the state was saved.
+ 
+-        Resuming returns exactly where the checkpoint was saved except in two cases:
+-
+-        1. examples from shuffle buffers are lost when resuming and the buffers are refilled with new data
+-        2. combinations of `.with_format(arrow)` and batched `.map()` may skip one batch.
++        Resuming returns exactly where the checkpoint was saved, including the content of shuffle buffers,
++        except that combinations of `.with_format(arrow)` and batched `.map()` may skip one batch.
+ 
+         Example:
+ 
+@@ -3004,8 +3050,10 @@ class IterableDataset(DatasetInfoMixin):
+         return self.num_shards
+ 
+     def _iter_pytorch(self):
+-        # _prepare_ex_iterable_for_iteration() consumes the loaded state, but the worker's shards need it too
++        # The state was saved by this worker, so it only fits the ex_iterable once it is split between workers below.
++        # Keep it out of _prepare_ex_iterable_for_iteration(), where it doesn't match the shards (e.g. after shuffle()).
+         starting_state_dict = self._starting_state_dict
++        self._starting_state_dict = None
+         ex_iterable = self._prepare_ex_iterable_for_iteration()
+         # Fix for fsspec when using multiprocess to avoid hanging in the ML training loop. (only required for fsspec >= 0.9.0)
+         # See https://github.com/fsspec/gcsfs/issues/379
+@@ -3041,7 +3089,12 @@ class IterableDataset(DatasetInfoMixin):
+                 "examples_iterable": ex_iterable._init_state_dict(),
+                 "epoch": self.epoch,
+             }
+-            if starting_state_dict and self.epoch == starting_state_dict["epoch"]:
++            self._state_dict_pid = os.getpid()
++            if (
++                starting_state_dict
++                and self.epoch == starting_state_dict["epoch"]
++                and starting_state_dict["examples_iterable"] is not None
++            ):
+                 ex_iterable.load_state_dict(starting_state_dict["examples_iterable"])
+                 # re-point at the live ex_iterable state so progress tracking
+                 self._state_dict["examples_iterable"] = ex_iterable._state_dict
+@@ -3148,10 +3201,13 @@ class IterableDataset(DatasetInfoMixin):
+             "examples_iterable": ex_iterable._init_state_dict(),
+             "epoch": self.epoch,
+         }
++        self._state_dict_pid = os.getpid()
+         if self._starting_state_dict and self.epoch == self._starting_state_dict["epoch"]:
+-            ex_iterable.load_state_dict(self._starting_state_dict["examples_iterable"])
+-            # re-point at the live ex_iterable state so progress tracking
+-            self._state_dict["examples_iterable"] = ex_iterable._state_dict
++            # (a state saved before anything was yielded in its epoch has no examples_iterable state)
++            if self._starting_state_dict["examples_iterable"] is not None:
++                ex_iterable.load_state_dict(self._starting_state_dict["examples_iterable"])
++                # re-point at the live ex_iterable state so progress tracking
++                self._state_dict["examples_iterable"] = ex_iterable._state_dict
+             # resume once: the next pass over the dataset starts from the beginning again
+             self._starting_state_dict = None
+         return ex_iterable

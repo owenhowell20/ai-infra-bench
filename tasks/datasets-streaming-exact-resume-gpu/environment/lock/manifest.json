@@ -1,0 +1,52 @@
+{
+  "schema_version": "python_dependency_lock.v1",
+  "repository": "huggingface/datasets",
+  "base_commit": "ac5c3058c5775ba15877bd5bb4cc5d0381ca831c",
+  "dependency_cutoff": "2026-12-10T15:57:02Z",
+  "dependency_cutoff_overrides": [],
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "torch_backend": "cu126",
+  "index_urls": [
+    "https://pypi.org/simple",
+    "https://download.pytorch.org/whl/cu126"
+  ],
+  "index_strategy": "first-index",
+  "resolver": {
+    "tool": "uv",
+    "version": "0.13.10",
+    "command": [
+      "uvx",
+      "--from",
+      "uv==0.13.10",
+      "uv",
+      "pip",
+      "compile",
+      "environment/lock/extras.in",
+      "--python-version",
+      "3.12",
+      "--python-platform",
+      "x86_64-manylinux_2_28",
+      "--exclude-newer",
+      "2026-12-10T15:57:02Z",
+      "--index-strategy",
+      "first-index",
+      "--index-url",
+      "https://pypi.org/simple",
+      "--torch-backend",
+      "cu126",
+      "--output-file",
+      "environment/lock/requirements.txt"
+    ]
+  },
+  "inputs": {
+    "environment/lock/extras.in": {
+      "sha256": "5bbf17b1cf92e0ed94538c677686c24ef61c8d2c15f9ba969e25583a1f83a6e5"
+    }
+  },
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "packages": 59,
+    "sha256": "d8dd9a92abf4119ee2e5b5f344968fe7a29606c89647607c7b6ba8585944a84d"
+  }
+}

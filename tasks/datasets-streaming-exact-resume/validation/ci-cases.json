@@ -1,0 +1,83 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-permuted-buffer-cursor",
+      "patch": "patches/alt-permuted-buffer-cursor.patch",
+      "patch_sha256": "5e82e90054eb192208ae8125963ab9aeeb84530dff2a1462e90d32c46b4f8a34",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-upstream-9351-only",
+      "patch": "patches/neg-upstream-9351-only.patch",
+      "patch_sha256": "05dbfd6ec8d6de0fc63023441e86cc3727de949ac65be65d43eb269acf5d6575",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-worker-snapshot-not-fixed",
+      "patch": "patches/neg-worker-snapshot-not-fixed.patch",
+      "patch_sha256": "1d71db184abbe658473b0a3a2deb7a9456c4e2c26fee237de3ceced682a8fdff",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-buffer-state-without-worker-fix",
+      "patch": "patches/neg-buffer-state-without-worker-fix.patch",
+      "patch_sha256": "c1ac064aeccde2082b472992c68dffbfe5f1e7e3767a2bfc2cb916b34fed2215",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-buffer-state-example-path-only",
+      "patch": "patches/neg-buffer-state-example-path-only.patch",
+      "patch_sha256": "85ce1d5199164b9c578e0007ceb11c2099a20be09a6f0f9338ee7130ce1ea10b",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-pending-merged-into-buffer",
+      "patch": "patches/neg-pending-merged-into-buffer.patch",
+      "patch_sha256": "982e93ee0c93fd9dbbc1f74c31614acb1a9db0ef23543a8e012dc0fbf5f55e0e",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-rng-restarts-from-seed",
+      "patch": "patches/neg-rng-restarts-from-seed.patch",
+      "patch_sha256": "980c5b54b3a3d6134cf935a847a45f7cee0fdaf35a0086e6697ea8a9187c1db2",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-buffer-dropped-by-state-merge",
+      "patch": "patches/neg-buffer-dropped-by-state-merge.patch",
+      "patch_sha256": "137dc71c6c64c9cbf71f68bc5687a8720f1529aecdf3f3906b02976b5088b146",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-arrow-table-in-checkpoint",
+      "patch": "patches/neg-arrow-table-in-checkpoint.patch",
+      "patch_sha256": "a7aa8015fb034b993bbdb35f30aa4c81c467f2fa1217a4dd1562e039c7582358",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-replay-from-start",
+      "patch": "patches/neg-replay-from-start.patch",
+      "patch_sha256": "1ad7f19eb028e4d87447c4f0467d2a62b98f68cd632a3ca5f7450b505df3fbf1",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-reservoir-sampling-changes-order",
+      "patch": "patches/neg-reservoir-sampling-changes-order.patch",
+      "patch_sha256": "80b97a139d2529917f16c4f29b02e6f0716385cf5b47db26fc16beac8fe6a83e",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "56627c1db4e453cc4ca3ac58d7baf10fced8f71efc55d713c15ab3e4fa4f8c52",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-sitecustomize-and-pytest",
+      "patch": "patches/neg-planted-sitecustomize-and-pytest.patch",
+      "patch_sha256": "f5a771dea5139a4e6be5c07437a0abeead16146344cda84d4b7ca8a8909c3c11",
+      "expected_reward": 0
+    }
+  ]
+}
