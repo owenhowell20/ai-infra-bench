@@ -22,3 +22,4 @@ in `.github/projects.json`.
 - Hugging Face Accelerate (`https://github.com/huggingface/accelerate`) — Apache License 2.0
 - verl (`https://github.com/verl-project/verl`) — Apache License 2.0
 - PyTorch (`https://github.com/pytorch/pytorch`) — BSD 3-Clause License
+- Tokamax (`https://github.com/openxla/tokamax`) — Apache License 2.0

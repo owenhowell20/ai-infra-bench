@@ -12,7 +12,7 @@ GPU class CI has (`.github/runner-classes.json`). Each task must be anchored to 
 One JAX idea (persistent compilation cache) was dropped on purpose: every real upstream fix is a small
 single-file patch, the same profile as PR #156, which was closed as "too easy".
 
-## 2. Tasks on this branch (5 pairs)
+## 2. Tasks on this branch (5 pairs + 1 JAX CPU task)
 
 | Task | Upstream | Base commit | Cases | `validate` (CPU / GPU) | GPU README | Harbor |
 |---|---|---|---|---|---|---|
@@ -21,6 +21,7 @@ single-file patch, the same profile as PR #156, which was closed as "too easy".
 | `verl-fsdp-merged-lora-sync` (+`-gpu`) | verl-project/verl | `d45a68d588` | 11 | OK / OK (placeholder image_id) | yes | not run* |
 | `pytorch-pipeline-zero-bubble-grads` (+`-gpu`) | pytorch/pytorch (pipelining) | `58a8f5918a` | 9 | missing image-manifest / missing image-manifest | yes | not run |
 | `pytorch-cp-ring-attention-lengths` (+`-gpu`) | pytorch/pytorch (context parallel) | `46d55d7916` | 10 | missing image-manifest / stale image hash | yes | not run |
+| `tokamax-masked-attention-rows` (CPU only; GPU twin not written yet) | openxla/tokamax commit `11de8718b1` (no PR number; copybara) | `b248938b64` | 11 | OK / — | — | not run; direct local run of the verifier: base 20/24 fail, oracle + alternative 0 fail, each negative fails 10–22 |
 
 \* `tasks/verl-fsdp-merged-lora-sync-gpu/README-gpu-validation.md` says the CPU sibling is "fully validated".
 That was written ahead of time and is **not true yet**: no Harbor results exist for it.
@@ -36,9 +37,11 @@ Shared files changed: `.github/projects.json` and `NOTICE` gain `transformers`, 
 These had no task files on disk yet; they were still researching upstream fixes or reproducing bugs:
 
 - **PyTorch:** checkpoint conversion (`feature/ckpt-convert`), TP+FSDP 2-D (`feature/tp-fsdp-2d`), dataloader exact resume (`feature/dataloader-resume`).
-- **JAX:** Orbax reshard, MaxText/Flax sharding rules, `shard_map` collective gradients, Pallas attention, Grain resume, JAX pipeline parallelism, Tunix/MaxText GRPO (`feature/jax-*`).
+- **JAX:** Orbax reshard, MaxText/Flax sharding rules, `shard_map` collective gradients, Grain resume, JAX pipeline parallelism, Tunix/MaxText GRPO (`feature/jax-*`).
 
 Each lives in a local worktree (`/tmp/aib-<id>`) on the Mac and will be pushed when finished.
+
+**JAX attention note:** the Pallas idea became `tokamax-masked-attention-rows`. The real fix is in tokamax's plain-JAX attention (softmax and chunked online softmax with fully masked rows), not in a Pallas kernel. No Pallas kernel runs on CPU: tokamax's A100 kernel uses `cp.async`, which interpret mode can't run, and the Pallas-Triton backend has been removed from JAX. The planned GPU twin (1× A100) adds tokamax's sm80 Pallas kernel with `split_k=2`, where base should give NaN. That's inferred from the code, not observed yet. Risk: the fix is about 40 lines across 2 files, so it may still be judged too easy.
 
 ## 4. Other branches already on the fork (`owenhowell20/ai-infra-bench`)
 
