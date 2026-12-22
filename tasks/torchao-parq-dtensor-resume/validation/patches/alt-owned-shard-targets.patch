@@ -1,0 +1,113 @@
+diff --git a/torchao/prototype/parq/optim/quantopt.py b/torchao/prototype/parq/optim/quantopt.py
+index e6eb8289d..bc2201223 100644
+--- a/torchao/prototype/parq/optim/quantopt.py
++++ b/torchao/prototype/parq/optim/quantopt.py
+@@ -13,8 +13,8 @@ import torch
+ from torch import Tensor, nn
+ from torch.optim import Optimizer
+ 
+-from torchao.quantization import quantize_
+ from torchao.quantization.quant_api import _is_linear
++from torchao.quantization.quant_api import quantize_ as _quantize_model
+ 
+ from ..quant import Quantizer, UnifTorchaoQuantizer
+ from ..quant.config_torchao import (
+@@ -230,7 +230,7 @@ class QuantOptimizer(Optimizer):
+             _attach_hf_quantization_config(model, filter_fns, configs, module_to_config)
+ 
+         for config, filter_fn in zip(configs_orig, filter_fns_orig):
+-            quantize_(model, config, filter_fn=filter_fn)
++            _quantize_model(model, config, filter_fn=filter_fn)
+ 
+     @torch._disable_dynamo
+     def state_dict(self) -> dict[str, Any]:
+@@ -238,7 +238,74 @@ class QuantOptimizer(Optimizer):
+ 
+     @torch._disable_dynamo
+     def load_state_dict(self, state_dict: dict[str, Any]) -> None:
++        # The base optimizer casts floating state to the parameter dtype; the
++        # quantization targets are kept exactly as they were saved instead.
++        ids = [i for group in state_dict["param_groups"] for i in group["params"]]
++        params = [p for group in self.param_groups for p in group["params"]]
++        targets = {}
++        for i, p in zip(ids, params):
++            saved = state_dict["state"].get(i)
++            if isinstance(saved, dict) and "quants" in saved:
++                targets[p] = saved["quants"]
+         self.base_optimizer.load_state_dict(state_dict)
++        for p, quants in targets.items():
++            self.state[p]["quants"] = quants.detach().to(device=p.device).clone()
++
++    def _sharded_step(self, p, state, quantizer, b, block_size, quant_update, gamma):
++        """Per-channel PARQ on the rows/blocks this rank owns, without communication.
++
++        The targets live in a DTensor of global shape (rows, groups, levels) that
++        uses the parameter's own placements, so a resharded checkpoint lines up
++        with the resharded parameter.
++        """
++        from torch.distributed.tensor import DTensor
++
++        if p.device_mesh.get_coordinate() is None:
++            return None
++        local = p.to_local()
++        if self.quant_shrink:
++            local.div_(gamma)
++        rows, cols = p.shape
++        levels = quantizer.get_quant_size(b)
++        if block_size is None:
++            if any(pl.is_shard() and pl.dim == 1 for pl in p.placements):
++                raise ValueError("per-row quantization of a column-sharded parameter")
++            width, groups, local_groups = local.size(1), 1, 1
++        else:
++            if cols % block_size or local.size(1) % block_size:
++                raise ValueError(f"column shard is not a whole number of {block_size=}")
++            width, groups, local_groups = block_size, cols // block_size, local.size(1) // block_size
++        shape = (rows, groups, levels)
++        quants = state.get("quants")
++        fresh = quant_update
++        if (
++            not isinstance(quants, DTensor)
++            or tuple(quants.shape) != shape
++            or quants.placements != p.placements
++            or quants.device_mesh != p.device_mesh
++        ):
++            buffer = torch.empty(local.size(0), local_groups, levels, device=local.device)
++            quants = DTensor.from_local(
++                buffer,
++                p.device_mesh,
++                p.placements,
++                run_check=False,
++                shape=torch.Size(shape),
++                stride=(groups * levels, levels, 1),
++            )
++            state["quants"] = quants
++            fresh = True
++        targets = quants.to_local().view(-1, levels)
++        work = local.contiguous().view(-1, width)
++        if work.numel() == 0:
++            return None
++        q = None
++        if fresh:
++            q = self.quantize_(work, targets, quantizer=quantizer, b=b, dim=-1)
++        inv_slope = self.prox_map.apply_(work, q, targets, step_count=self.num_steps, dim=-1)
++        if work.data_ptr() != local.data_ptr():
++            local.copy_(work.view_as(local))
++        return inv_slope
+ 
+     @torch.no_grad()
+     def step(self, closure: Optional[Callable[[], float]] = None) -> Optional[float]:
+@@ -293,6 +360,14 @@ class QuantOptimizer(Optimizer):
+                 # save latent parameters, need detach()? or copy p)
+                 state["latent"].copy_(p)
+ 
++                if is_dtensor(p) and self.quant_per_channel and p.dim() == 2:
++                    sharded = self._sharded_step(
++                        p, state, quantizer, b, block_size, quant_update, gamma
++                    )
++                    if sharded is not None:
++                        inv_slope = sharded
++                    continue
++
+                 # in-place scaling of parameters by 1/gamma if specified
+                 if self.quant_shrink:
+                     p.div_(gamma)

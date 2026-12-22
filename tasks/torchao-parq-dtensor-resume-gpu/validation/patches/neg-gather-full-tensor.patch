@@ -1,0 +1,44 @@
+diff --git a/torchao/prototype/parq/optim/quantopt.py b/torchao/prototype/parq/optim/quantopt.py
+index e6eb8289d..75902a137 100644
+--- a/torchao/prototype/parq/optim/quantopt.py
++++ b/torchao/prototype/parq/optim/quantopt.py
+@@ -13,8 +13,8 @@ import torch
+ from torch import Tensor, nn
+ from torch.optim import Optimizer
+ 
+-from torchao.quantization import quantize_
+-from torchao.quantization.quant_api import _is_linear
++# The package export can resolve to the quantize_ submodule instead of the callable.
++from torchao.quantization.quant_api import _is_linear, quantize_
+ 
+ from ..quant import Quantizer, UnifTorchaoQuantizer
+ from ..quant.config_torchao import (
+@@ -293,6 +293,15 @@ class QuantOptimizer(Optimizer):
+                 # save latent parameters, need detach()? or copy p)
+                 state["latent"].copy_(p)
+ 
++                # Sharded parameters: run the projection on the gathered full
++                # tensor, exactly as in single-process training, and keep the
++                # rows/blocks this rank owns.
++                owner = full = None
++                if is_dtensor(p):
++                    owner = p
++                    full = p.full_tensor()
++                    p = full
++
+                 # in-place scaling of parameters by 1/gamma if specified
+                 if self.quant_shrink:
+                     p.div_(gamma)
+@@ -355,6 +364,12 @@ class QuantOptimizer(Optimizer):
+                         ),
+                     )
+                 inv_slope = pfunc(p, q, state["quants"])
++                if owner is not None:
++                    owner.to_local().copy_(
++                        distribute_tensor(
++                            full, owner.device_mesh, owner.placements, src_data_rank=None
++                        ).to_local()
++                    )
+ 
+             # quantized parameters share the same PARQ inverse slope
+             if inv_slope:

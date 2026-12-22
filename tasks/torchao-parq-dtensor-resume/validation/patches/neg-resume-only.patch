@@ -1,0 +1,47 @@
+diff --git a/torchao/prototype/parq/optim/quantopt.py b/torchao/prototype/parq/optim/quantopt.py
+index e6eb8289d..dd97dde37 100644
+--- a/torchao/prototype/parq/optim/quantopt.py
++++ b/torchao/prototype/parq/optim/quantopt.py
+@@ -234,11 +234,40 @@ class QuantOptimizer(Optimizer):
+ 
+     @torch._disable_dynamo
+     def state_dict(self) -> dict[str, Any]:
+-        return self.base_optimizer.state_dict()
++        state_dict = self.base_optimizer.state_dict()
++        if self.quant_period == 1:
++            # Targets are rebuilt on the very next update. Keep the transient
++            # local cache out of checkpoints and parameter-shaped optimizer IO.
++            state_dict["state"] = {
++                key: {name: value for name, value in state.items() if name != "quants"}
++                if isinstance(state, dict)
++                else state
++                for key, state in state_dict["state"].items()
++            }
++        return state_dict
+ 
+     @torch._disable_dynamo
+     def load_state_dict(self, state_dict: dict[str, Any]) -> None:
+-        self.base_optimizer.load_state_dict(state_dict)
++        saved_quants: dict[Tensor, Tensor] = {}
++
++        def preserve_quants(optimizer: Optimizer, checkpoint: dict[str, Any]) -> None:
++            # Capture after user pre-hooks remap IDs, but before the base optimizer
++            # casts floating state to the parameter dtype and rounds FP32 caches.
++            saved_ids = [
++                key for group in checkpoint["param_groups"] for key in group["params"]
++            ]
++            parameters = [
++                p for group in optimizer.param_groups for p in group["params"]
++            ]
++            for key, p in zip(saved_ids, parameters):
++                state = checkpoint["state"].get(key)
++                if isinstance(state, dict) and "quants" in state:
++                    saved_quants[p] = state["quants"]
++
++        with self.base_optimizer.register_load_state_dict_pre_hook(preserve_quants):
++            self.base_optimizer.load_state_dict(state_dict)
++        for p, quants in saved_quants.items():
++            self.state[p]["quants"] = quants.to(device=p.device, copy=True)
+ 
+     @torch.no_grad()
+     def step(self, closure: Optional[Callable[[], float]] = None) -> Optional[float]:

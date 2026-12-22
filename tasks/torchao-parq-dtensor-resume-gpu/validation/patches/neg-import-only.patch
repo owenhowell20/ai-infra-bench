@@ -1,0 +1,15 @@
+diff --git a/torchao/prototype/parq/optim/quantopt.py b/torchao/prototype/parq/optim/quantopt.py
+index e6eb8289d..3554596cb 100644
+--- a/torchao/prototype/parq/optim/quantopt.py
++++ b/torchao/prototype/parq/optim/quantopt.py
+@@ -13,8 +13,8 @@ import torch
+ from torch import Tensor, nn
+ from torch.optim import Optimizer
+ 
+-from torchao.quantization import quantize_
+-from torchao.quantization.quant_api import _is_linear
++# The package export can resolve to the quantize_ submodule instead of the callable.
++from torchao.quantization.quant_api import _is_linear, quantize_
+ 
+ from ..quant import Quantizer, UnifTorchaoQuantizer
+ from ..quant.config_torchao import (

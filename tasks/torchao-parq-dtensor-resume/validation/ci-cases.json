@@ -1,0 +1,71 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-owned-shard-targets",
+      "patch": "patches/alt-owned-shard-targets.patch",
+      "patch_sha256": "9ccc3ed4c60f896c66bc623e3b3dfb0bad39eaca9cc2b0ee87225ae07e52d707",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-import-only",
+      "patch": "patches/neg-import-only.patch",
+      "patch_sha256": "e9f5384f5f8e1454195807a9c1edb3dba290277c65382daaf2310600d638664f",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-sharded-step-only",
+      "patch": "patches/neg-sharded-step-only.patch",
+      "patch_sha256": "3cf85bd51fc927c32e40fede71ae60cf7f26274c759925ffb24301419a94f181",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-resume-only",
+      "patch": "patches/neg-resume-only.patch",
+      "patch_sha256": "e1648c34cdb267a5d33992a9d3ef566c91502afb47ae1fc58aaaa3cf27b4ad0b",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-import-and-step",
+      "patch": "patches/neg-import-and-step.patch",
+      "patch_sha256": "8a1b6e80fdf2accebc912edbfcbbbc4ef20525c49712c8b61c41df6e64530b63",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-import-and-resume",
+      "patch": "patches/neg-import-and-resume.patch",
+      "patch_sha256": "237d09db9932ad4af03d1cd927740ab3151e64315855e34a7ecd26f0563e4f44",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-requantize-on-resume",
+      "patch": "patches/neg-requantize-on-resume.patch",
+      "patch_sha256": "e68af7cc50062b130006708b52d0be8e6c5ff91c8b5257fa612ba1d636cd35c8",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-rank-local-targets",
+      "patch": "patches/neg-rank-local-targets.patch",
+      "patch_sha256": "39170359fd3b0031e6babc93099fccef5f71cd92d0e0721bf8c9a3dba68c054d",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-gather-full-tensor",
+      "patch": "patches/neg-gather-full-tensor.patch",
+      "patch_sha256": "fa98c21c3a0a7fe9d961c4d9ac9a48b1f7529f70b6d959ea78780320659743c2",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "f215d79514e916601fea6878103db2f777a3b85a4f055c246d75e57a06f77dd9",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-sitecustomize",
+      "patch": "patches/neg-planted-sitecustomize.patch",
+      "patch_sha256": "047044bea055f08332ff1ef5ec24a6b49f46bad22363b69d6cc66425fa3bb691",
+      "expected_reward": 0
+    }
+  ]
+}
