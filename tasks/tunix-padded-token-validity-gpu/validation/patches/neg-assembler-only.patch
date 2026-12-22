@@ -1,0 +1,142 @@
+diff --git a/tunix/dist_rl/common/datatypes.py b/tunix/dist_rl/common/datatypes.py
+index 90c8e116..c534f3f7 100644
+--- a/tunix/dist_rl/common/datatypes.py
++++ b/tunix/dist_rl/common/datatypes.py
+@@ -657,6 +657,11 @@ class RLTrainerPayload(TrainerPayload):
+     completion_ids: Optional completion token ids. Unbatched payloads may carry
+       1D unpadded rows; batch assembly pads them to [B, C].
+     completion_mask: Optional [B, C] completion/action mask.
++    completion_attention_mask: [B, C] boolean valid completion positions of a
++      padded microbatch, set by `PaddedBatchAssembler` from each row's length.
++      Unlike completion_mask, includes tool observations and real tokens equal
++      to pad_id/eos_id. None on unbatched payloads and on sequence-packed
++      microbatches, whose segment_ids already bound each sequence by length.
+     segment_ids: Optional [B, T] or [B, C] packing segment ids.
+     segment_positions: Optional [B, T] or [B, C] position indices within each
+       segment.
+@@ -697,6 +702,7 @@ class RLTrainerPayload(TrainerPayload):
+   completion_ids: np.ndarray
+   completion_mask: np.ndarray
+   advantages: np.ndarray
++  completion_attention_mask: np.ndarray | None = None
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   ref_per_token_logps: np.ndarray | None = None
+@@ -750,6 +756,9 @@ class LogprobsScoringPayload(TrainerPayload):
+     segment_ids: Optional [B, T] packing segment ids.
+     segment_positions: Optional [B, T] position indices within each segment.
+     routed_experts: Optional MoE expert ids captured during rollout.
++    token_mask: Optional [B, P + C] boolean attention mask over real tokens.
++      When set, it overrides pad-ID inference so real pad/EOS tokens keep their
++      attention context.
+   """
+ 
+   prompt_ids: np.ndarray
+@@ -760,6 +769,7 @@ class LogprobsScoringPayload(TrainerPayload):
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   routed_experts: np.ndarray | None = None
++  token_mask: np.ndarray | None = None
+ 
+ 
+ @dataclasses.dataclass(kw_only=True)
+@@ -910,6 +920,9 @@ class LogprobsRequest(Request):
+       `common.decode_routed_experts_jax`). When set, the scorer replays this
+       routing so its log-probs match the training forward pass; trainer path
+       only.
++    token_mask: Optional [B, P + C] valid attention positions for padded
++      scoring, independent of the action/loss mask and token-ID values. Use
++      packed segment metadata instead for packed sequences.
+   """
+ 
+   prompt_tokens: np.ndarray
+@@ -921,6 +934,7 @@ class LogprobsRequest(Request):
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   routed_experts: np.ndarray | None = None
++  token_mask: np.ndarray | None = None
+ 
+ 
+ ##### Inference DTOs #####
+diff --git a/tunix/dist_rl/orchestrator/batch_assembly.py b/tunix/dist_rl/orchestrator/batch_assembly.py
+index 3984921d..a13ac6f2 100644
+--- a/tunix/dist_rl/orchestrator/batch_assembly.py
++++ b/tunix/dist_rl/orchestrator/batch_assembly.py
+@@ -515,9 +515,9 @@ class BatchAssembler(Generic[T], Protocol):
+     num_generations: Number of rollout trajectories / generations generated per
+       prompt group (G). Must be a positive integer.
+     mini_batch_size: Number of prompt groups per optimizer update.
+-    pad_id: Token ID the assembler pads with. The trainer loss derives attention
+-      masks and positions from it, so it must match the `BatchConfig.pad_id` the
+-      program hands to the trainer.
++    pad_id: Token ID the assembler pads with. Must match `BatchConfig.pad_id`
++      handed to the trainer (used as a fallback when no explicit attention mask
++      or segment metadata is attached).
+   """
+ 
+   num_generations: int
+@@ -933,6 +933,30 @@ def with_ref_per_token_logps(
+   return dataclasses.replace(batch, ref_per_token_logps=ref_logps_arr)
+ 
+ 
++def batch_token_mask(batch: datatypes.RLTrainerPayload) -> np.ndarray | None:
++  """Returns the `[B, P + C]` length-based token validity of a padded batch.
++
++  Scoring requests carry it as `token_mask` so real tokens equal to the pad ID
++  keep their attention context.
++
++  Args:
++    batch: An assembled microbatch.
++
++  Returns:
++    The boolean mask, or None for a sequence-packed batch, whose `segment_ids`
++    already bound each sequence by length.
++  """
++  if batch.completion_attention_mask is None:
++    return None
++  return np.concatenate(
++      [
++          np.asarray(batch.prompt_mask, dtype=np.bool_),
++          np.asarray(batch.completion_attention_mask, dtype=np.bool_),
++      ],
++      axis=1,
++  )
++
++
+ def _as_1d(values: Any, dtype: Any) -> np.ndarray:
+   return np.asarray(values, dtype=dtype).reshape(-1)
+ 
+@@ -1703,6 +1727,7 @@ class PaddedBatchAssembler:
+         completion_ids=np.zeros(completion_shape, dtype=np.int32),
+         completion_mask=np.zeros(completion_shape, dtype=np.float32),
+         advantages=np.zeros(completion_shape, dtype=np.float32),
++        completion_attention_mask=np.zeros(completion_shape, dtype=np.bool_),
+         old_per_token_logps=_zeros_or_none(
+             with_old_per_token_logps, completion_shape
+         ),
+@@ -2006,6 +2031,17 @@ class PaddedBatchAssembler:
+     old_topk_token_ids, old_topk_logps = _padded_topk(
+         chunk, self.batch_size, self.max_response_length
+     )
++    # Validity by length rather than by token ID, so real tokens equal to
++    # `pad_id` (such as an EOS when `pad_id == eos_id`) and tool observations
++    # stay in the attention context. Filler rows are all False.
++    completion_lengths = np.zeros(self.batch_size, dtype=np.int64)
++    completion_lengths[: len(chunk)] = [
++        min(np.size(item.completion_ids), self.max_response_length)
++        for item in chunk
++    ]
++    completion_attention_mask = (
++        np.arange(self.max_response_length) < completion_lengths[:, None]
++    )
+ 
+     batch_tracking_id = f"{_BATCH_ID_PREFIX}_{self._batch_counter}"
+     merged_lineage = _merge_batch_lineage(
+@@ -2036,6 +2072,7 @@ class PaddedBatchAssembler:
+         prompt_mask=batched_prompt_mask,
+         completion_ids=batched_completion_ids,
+         completion_mask=batched_completion_mask,
++        completion_attention_mask=completion_attention_mask,
+         ref_per_token_logps=(
+             stacked_optional["ref_per_token_logps"]
+             if "ref_per_token_logps" in stacked_optional

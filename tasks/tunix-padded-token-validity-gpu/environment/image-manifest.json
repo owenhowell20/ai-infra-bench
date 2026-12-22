@@ -1,0 +1,7 @@
+{
+  "files": {
+    "Dockerfile": "a677c6feee117b5fbcfdde7e60b116a292d5545095a10c08fce2a702820341e7",
+    "lock/requirements.txt": "63b398d354ff29d886b5aa4a3a9798fb85d1cdd15ad58a0d2a38b2bf479e3761",
+    "lock/manifest.json": "1d3ed732e0684ee1306d8e0be96b97bab58552a3e8bf1a5983611d94ecc984a0"
+  }
+}

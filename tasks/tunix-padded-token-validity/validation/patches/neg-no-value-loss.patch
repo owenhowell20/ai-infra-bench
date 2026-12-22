@@ -1,0 +1,536 @@
+diff --git a/tunix/dist_rl/common/datatypes.py b/tunix/dist_rl/common/datatypes.py
+index 90c8e116..c534f3f7 100644
+--- a/tunix/dist_rl/common/datatypes.py
++++ b/tunix/dist_rl/common/datatypes.py
+@@ -657,6 +657,11 @@ class RLTrainerPayload(TrainerPayload):
+     completion_ids: Optional completion token ids. Unbatched payloads may carry
+       1D unpadded rows; batch assembly pads them to [B, C].
+     completion_mask: Optional [B, C] completion/action mask.
++    completion_attention_mask: [B, C] boolean valid completion positions of a
++      padded microbatch, set by `PaddedBatchAssembler` from each row's length.
++      Unlike completion_mask, includes tool observations and real tokens equal
++      to pad_id/eos_id. None on unbatched payloads and on sequence-packed
++      microbatches, whose segment_ids already bound each sequence by length.
+     segment_ids: Optional [B, T] or [B, C] packing segment ids.
+     segment_positions: Optional [B, T] or [B, C] position indices within each
+       segment.
+@@ -697,6 +702,7 @@ class RLTrainerPayload(TrainerPayload):
+   completion_ids: np.ndarray
+   completion_mask: np.ndarray
+   advantages: np.ndarray
++  completion_attention_mask: np.ndarray | None = None
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   ref_per_token_logps: np.ndarray | None = None
+@@ -750,6 +756,9 @@ class LogprobsScoringPayload(TrainerPayload):
+     segment_ids: Optional [B, T] packing segment ids.
+     segment_positions: Optional [B, T] position indices within each segment.
+     routed_experts: Optional MoE expert ids captured during rollout.
++    token_mask: Optional [B, P + C] boolean attention mask over real tokens.
++      When set, it overrides pad-ID inference so real pad/EOS tokens keep their
++      attention context.
+   """
+ 
+   prompt_ids: np.ndarray
+@@ -760,6 +769,7 @@ class LogprobsScoringPayload(TrainerPayload):
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   routed_experts: np.ndarray | None = None
++  token_mask: np.ndarray | None = None
+ 
+ 
+ @dataclasses.dataclass(kw_only=True)
+@@ -910,6 +920,9 @@ class LogprobsRequest(Request):
+       `common.decode_routed_experts_jax`). When set, the scorer replays this
+       routing so its log-probs match the training forward pass; trainer path
+       only.
++    token_mask: Optional [B, P + C] valid attention positions for padded
++      scoring, independent of the action/loss mask and token-ID values. Use
++      packed segment metadata instead for packed sequences.
+   """
+ 
+   prompt_tokens: np.ndarray
+@@ -921,6 +934,7 @@ class LogprobsRequest(Request):
+   segment_ids: np.ndarray | None = None
+   segment_positions: np.ndarray | None = None
+   routed_experts: np.ndarray | None = None
++  token_mask: np.ndarray | None = None
+ 
+ 
+ ##### Inference DTOs #####
+diff --git a/tunix/dist_rl/orchestrator/batch_assembly.py b/tunix/dist_rl/orchestrator/batch_assembly.py
+index 3984921d..a13ac6f2 100644
+--- a/tunix/dist_rl/orchestrator/batch_assembly.py
++++ b/tunix/dist_rl/orchestrator/batch_assembly.py
+@@ -515,9 +515,9 @@ class BatchAssembler(Generic[T], Protocol):
+     num_generations: Number of rollout trajectories / generations generated per
+       prompt group (G). Must be a positive integer.
+     mini_batch_size: Number of prompt groups per optimizer update.
+-    pad_id: Token ID the assembler pads with. The trainer loss derives attention
+-      masks and positions from it, so it must match the `BatchConfig.pad_id` the
+-      program hands to the trainer.
++    pad_id: Token ID the assembler pads with. Must match `BatchConfig.pad_id`
++      handed to the trainer (used as a fallback when no explicit attention mask
++      or segment metadata is attached).
+   """
+ 
+   num_generations: int
+@@ -933,6 +933,30 @@ def with_ref_per_token_logps(
+   return dataclasses.replace(batch, ref_per_token_logps=ref_logps_arr)
+ 
+ 
++def batch_token_mask(batch: datatypes.RLTrainerPayload) -> np.ndarray | None:
++  """Returns the `[B, P + C]` length-based token validity of a padded batch.
++
++  Scoring requests carry it as `token_mask` so real tokens equal to the pad ID
++  keep their attention context.
++
++  Args:
++    batch: An assembled microbatch.
++
++  Returns:
++    The boolean mask, or None for a sequence-packed batch, whose `segment_ids`
++    already bound each sequence by length.
++  """
++  if batch.completion_attention_mask is None:
++    return None
++  return np.concatenate(
++      [
++          np.asarray(batch.prompt_mask, dtype=np.bool_),
++          np.asarray(batch.completion_attention_mask, dtype=np.bool_),
++      ],
++      axis=1,
++  )
++
++
+ def _as_1d(values: Any, dtype: Any) -> np.ndarray:
+   return np.asarray(values, dtype=dtype).reshape(-1)
+ 
+@@ -1703,6 +1727,7 @@ class PaddedBatchAssembler:
+         completion_ids=np.zeros(completion_shape, dtype=np.int32),
+         completion_mask=np.zeros(completion_shape, dtype=np.float32),
+         advantages=np.zeros(completion_shape, dtype=np.float32),
++        completion_attention_mask=np.zeros(completion_shape, dtype=np.bool_),
+         old_per_token_logps=_zeros_or_none(
+             with_old_per_token_logps, completion_shape
+         ),
+@@ -2006,6 +2031,17 @@ class PaddedBatchAssembler:
+     old_topk_token_ids, old_topk_logps = _padded_topk(
+         chunk, self.batch_size, self.max_response_length
+     )
++    # Validity by length rather than by token ID, so real tokens equal to
++    # `pad_id` (such as an EOS when `pad_id == eos_id`) and tool observations
++    # stay in the attention context. Filler rows are all False.
++    completion_lengths = np.zeros(self.batch_size, dtype=np.int64)
++    completion_lengths[: len(chunk)] = [
++        min(np.size(item.completion_ids), self.max_response_length)
++        for item in chunk
++    ]
++    completion_attention_mask = (
++        np.arange(self.max_response_length) < completion_lengths[:, None]
++    )
+ 
+     batch_tracking_id = f"{_BATCH_ID_PREFIX}_{self._batch_counter}"
+     merged_lineage = _merge_batch_lineage(
+@@ -2036,6 +2072,7 @@ class PaddedBatchAssembler:
+         prompt_mask=batched_prompt_mask,
+         completion_ids=batched_completion_ids,
+         completion_mask=batched_completion_mask,
++        completion_attention_mask=completion_attention_mask,
+         ref_per_token_logps=(
+             stacked_optional["ref_per_token_logps"]
+             if "ref_per_token_logps" in stacked_optional
+diff --git a/tunix/dist_rl/orchestrator/rl_program.py b/tunix/dist_rl/orchestrator/rl_program.py
+index b407ab32..9c15c622 100644
+--- a/tunix/dist_rl/orchestrator/rl_program.py
++++ b/tunix/dist_rl/orchestrator/rl_program.py
+@@ -1788,6 +1788,7 @@ class StandardRLProgram(RLProgram):
+         # actual training forward rather than a freshly re-gated one.
+         routed_experts=batch.routed_experts,
+         metadata=self._lineage_metadata(batch.metadata),
++        token_mask=batch_assembly.batch_token_mask(batch),
+     )
+     trainer_logps = await self.engine.per_token_logps(
+         datatypes.Role.ACTOR, items=logps_req
+@@ -2163,6 +2164,7 @@ class StandardRLProgram(RLProgram):
+                 segment_ids=batch.segment_ids,
+                 segment_positions=batch.segment_positions,
+                 metadata=batch_lineage_meta,
++                token_mask=batch_assembly.batch_token_mask(batch),
+             )
+             ref_logps = await self.engine.per_token_logps(
+                 datatypes.Role.REFERENCE,
+diff --git a/tunix/dist_rl/worker/inference_worker.py b/tunix/dist_rl/worker/inference_worker.py
+index 370cfa3c..84586032 100644
+--- a/tunix/dist_rl/worker/inference_worker.py
++++ b/tunix/dist_rl/worker/inference_worker.py
+@@ -45,6 +45,7 @@ class ReferenceScoringCore(Protocol):
+       temperature: float = 1.0,
+       segment_ids: jax.Array | None = None,
+       segment_positions: jax.Array | None = None,
++      token_mask: jax.Array | None = None,
+   ) -> jax.Array:
+     ...
+ 
+@@ -184,37 +185,50 @@ class InferenceWorker(abstract_worker.Worker):
+             "LogprobsRequest must specify both segment_ids and"
+             " segment_positions or neither."
+         )
++      if segment_ids is not None and req.token_mask is not None:
++        raise ValueError("Use packed segment metadata or token_mask, not both.")
++      side_inputs: dict[str, np.ndarray] = {}
++      if segment_ids is not None:
++        assert segment_positions is not None
++        side_inputs["segment_ids"] = segment_ids
++        side_inputs["segment_positions"] = segment_positions
++      if req.token_mask is not None:
++        token_mask = np.asarray(req.token_mask, dtype=np.bool_)
++        expected_shape = (
++            prompt_tokens.shape[0],
++            prompt_tokens.shape[1] + completion_tokens.shape[1],
++        )
++        if token_mask.shape != expected_shape:
++          raise ValueError(
++              f"token_mask shape {token_mask.shape} does not match expected"
++              f" shape {expected_shape}."
++          )
++        side_inputs["token_mask"] = token_mask
+ 
+       def _score(
+           prompt_chunk: np.ndarray,
+           completion_chunk: np.ndarray,
+-          segment_ids_chunk: np.ndarray | None = None,
+-          segment_positions_chunk: np.ndarray | None = None,
++          *side_chunks: np.ndarray,
+       ) -> jax.Array:
+-        segment_kwargs: dict[str, jax.Array] = {}
+-        if (
+-            segment_ids_chunk is not None
+-            and segment_positions_chunk is not None
+-        ):
+-          segment_kwargs = {
+-              "segment_ids": jnp.asarray(segment_ids_chunk, dtype=jnp.int32),
+-              "segment_positions": jnp.asarray(
+-                  segment_positions_chunk, dtype=jnp.int32
+-              ),
+-          }
+         return self._core.get_ref_per_token_logps(
+             prompt_tokens=jnp.asarray(prompt_chunk, dtype=jnp.int32),
+             completion_tokens=jnp.asarray(completion_chunk, dtype=jnp.int32),
+             pad_id=self._pad_id,
+             eos_id=self._eos_id,
+             temperature=temperature,
+-            **segment_kwargs,
++            **{
++                name: jnp.asarray(chunk)
++                for name, chunk in zip(side_inputs, side_chunks, strict=True)
++            },
+         )
+ 
+-      chunk_inputs = [prompt_tokens, completion_tokens]
+-      if segment_ids is not None and segment_positions is not None:
+-        chunk_inputs.extend([segment_ids, segment_positions])
+-      logps = batch_utils.apply_chunked(_score, self._chunk_size, *chunk_inputs)
++      logps = batch_utils.apply_chunked(
++          _score,
++          self._chunk_size,
++          prompt_tokens,
++          completion_tokens,
++          *side_inputs.values(),
++      )
+       return datatypes.LogprobsResponse(
+           request_id=req.request_id,
+           per_token_logps=np.asarray(logps, dtype=np.float32),
+diff --git a/tunix/dist_rl/worker/trainer_worker.py b/tunix/dist_rl/worker/trainer_worker.py
+index b0ac1246..d2220b43 100644
+--- a/tunix/dist_rl/worker/trainer_worker.py
++++ b/tunix/dist_rl/worker/trainer_worker.py
+@@ -149,6 +149,7 @@ def _wrap_policy_loss_fn(
+             temperature=temperature,
+             chunk_size=kwargs.get("compute_logps_chunk_size", 0),
+             routed_experts=train_example.routed_experts,
++            token_mask=algo_core.explicit_token_mask(train_example),
+         ),
+     )
+     per_token_logps = jnp.astype(per_token_logps, jnp.float32)
+@@ -268,6 +269,11 @@ def _compute_per_token_logps(
+           if payload.routed_experts is None
+           else jnp.asarray(payload.routed_experts)
+       ),
++      token_mask=(
++          None
++          if payload.token_mask is None
++          else jnp.asarray(payload.token_mask)
++      ),
+   )
+   return cast(jax.Array, logps)
+ 
+@@ -798,6 +804,20 @@ class TrainerWorker(abstract_worker.Worker):
+             if routed_enc in ("uint8", "uint10")
+             else np.asarray(routed_raw, dtype=np.int16)
+         )
++      if items.token_mask is None:
++        token_mask = None
++      else:
++        if seg_ids is not None or seg_pos is not None:
++          raise ValueError(
++              "Use packed segment metadata or token_mask, not both."
++          )
++        token_mask = np.asarray(items.token_mask, dtype=np.bool_)
++        expected_shape = (batch_size, prompt.shape[1] + completion.shape[1])
++        if token_mask.shape != expected_shape:
++          raise ValueError(
++              f"token_mask shape {token_mask.shape} does not match expected"
++              f" shape {expected_shape}."
++          )
+       with self._otel.track_rpc(phase="per_token_logps"):
+         micro_batch_size = self._logps_micro_batch_size or batch_size
+         outs = []
+@@ -812,6 +832,7 @@ class TrainerWorker(abstract_worker.Worker):
+               segment_ids=None if seg_ids is None else seg_ids[sl],
+               segment_positions=None if seg_pos is None else seg_pos[sl],
+               routed_experts=None if routed is None else routed[sl],
++              token_mask=None if token_mask is None else token_mask[sl],
+           )
+           outs.append(trainer.fwd_only(payload))
+         result = np.asarray(jnp.concatenate(outs, axis=0), dtype=np.float32)
+diff --git a/tunix/experimental/torchtitan/engine.py b/tunix/experimental/torchtitan/engine.py
+index 7a50af7e..885f095f 100644
+--- a/tunix/experimental/torchtitan/engine.py
++++ b/tunix/experimental/torchtitan/engine.py
+@@ -571,6 +571,9 @@ class TorchTitanEngine:
+     prompt_ids = local_payload.prompt_ids
+     prompt_mask = local_payload.prompt_mask
+     completion_ids = local_payload.completion_ids
++    # `completion_attention_mask` needs no handling: completion tokens are
++    # placed by position after the prompt, so real tokens equal to `pad_id`
++    # stay in context and causal attention never reaches the right padding.
+     completion_mask = local_payload.completion_mask
+     advantages = local_payload.advantages
+     old_logps = local_payload.old_per_token_logps
+@@ -737,11 +740,24 @@ class TorchTitanEngine:
+       completion_tokens: np.ndarray,
+       pad_id: int,
+       temperature: float = 1.0,
++      *,
++      prompt_mask: np.ndarray,
+   ) -> np.ndarray:
+-    """Computes per-token log-probabilities under current weights."""
++    """Computes per-token log-probabilities under current weights.
++
++    Args:
++      prompt_tokens: `[B, P]` left-padded prompt token IDs.
++      completion_tokens: `[B, C]` right-padded completion token IDs.
++      pad_id: Pad token ID used to fill the compacted sequence.
++      temperature: Sampling temperature the logits are divided by.
++      prompt_mask: `[B, P]` boolean validity of `prompt_tokens`. Completion
++        tokens need no mask: they are placed by position after the prompt.
++
++    Returns:
++      `[B, C]` log-probabilities of the completion tokens.
++    """
+     self.model.eval()
+     with torch.no_grad():
+-      p_mask = prompt_tokens != pad_id
+       orig_c_width = completion_tokens.shape[1]
+       c_ids = completion_tokens
+       c_pad, total_length = self._bucket_lengths(
+@@ -751,7 +767,7 @@ class TorchTitanEngine:
+         c_ids = np.pad(c_ids, ((0, 0), (0, c_pad)), constant_values=pad_id)
+       logps = self._compute_completion_logps(
+           prompt_ids=prompt_tokens,
+-          prompt_mask=p_mask,
++          prompt_mask=prompt_mask,
+           completion_ids=c_ids,
+           pad_id=pad_id,
+           temperature=temperature,
+diff --git a/tunix/experimental/torchtitan/worker.py b/tunix/experimental/torchtitan/worker.py
+index f6c9afb8..685792d8 100644
+--- a/tunix/experimental/torchtitan/worker.py
++++ b/tunix/experimental/torchtitan/worker.py
+@@ -73,6 +73,9 @@ def slice_payload_for_rank(
+       completion_ids=_slice_required(payload.completion_ids),
+       completion_mask=_slice_required(payload.completion_mask),
+       advantages=_slice_required(payload.advantages),
++      completion_attention_mask=_slice_optional(
++          payload.completion_attention_mask
++      ),
+       segment_ids=_slice_optional(payload.segment_ids),
+       segment_positions=_slice_optional(payload.segment_positions),
+       ref_per_token_logps=_slice_optional(payload.ref_per_token_logps),
+@@ -463,7 +466,20 @@ class TorchTitanTrainerWorker(abstract_worker.Worker):
+       )
+ 
+     pad_id = int(items.pad_id)
+-    if np.any((prompt != pad_id).sum(axis=1) <= 0):
++    if items.token_mask is None:
++      prompt_mask = prompt != pad_id
++    else:
++      token_mask = np.asarray(items.token_mask, dtype=np.bool_)
++      expected_shape = (batch_size, prompt.shape[1] + completion.shape[1])
++      if token_mask.shape != expected_shape:
++        raise ValueError(
++            f"token_mask shape {token_mask.shape} does not match expected"
++            f" shape {expected_shape}."
++        )
++      # Keeps real prompt tokens equal to `pad_id`. The completion part is not
++      # needed: the engine places completion tokens by position.
++      prompt_mask = token_mask[:, : prompt.shape[1]]
++    if np.any(prompt_mask.sum(axis=1) <= 0):
+       raise ValueError(
+           "Every RL prompt must have >= 1 valid token; found row with"
+           " prompt_len <= 0."
+@@ -484,17 +500,24 @@ class TorchTitanTrainerWorker(abstract_worker.Worker):
+         if padded_bs > batch_size:
+           pad_count = padded_bs - batch_size
+           dummy_p = np.tile(prompt[:1], (pad_count, 1))
++          dummy_m = np.tile(prompt_mask[:1], (pad_count, 1))
+           dummy_c = np.tile(completion[:1], (pad_count, 1))
+           padded_p = np.concatenate([prompt, dummy_p], axis=0)
++          padded_m = np.concatenate([prompt_mask, dummy_m], axis=0)
+           padded_c = np.concatenate([completion, dummy_c], axis=0)
+         else:
+           padded_p = prompt
++          padded_m = prompt_mask
+           padded_c = completion
+ 
+         slices_p = [
+             padded_p[r * per_rank : (r + 1) * per_rank]
+             for r in range(world_size)
+         ]
++        slices_m = [
++            padded_m[r * per_rank : (r + 1) * per_rank]
++            for r in range(world_size)
++        ]
+         slices_c = [
+             padded_c[r * per_rank : (r + 1) * per_rank]
+             for r in range(world_size)
+@@ -502,7 +525,14 @@ class TorchTitanTrainerWorker(abstract_worker.Worker):
+ 
+         with self._spmd_collective():
+           dist.broadcast_object_list(
+-              [["per_token_logps", slices_p, slices_c, pad_id, temperature]],
++              [[
++                  "per_token_logps",
++                  slices_p,
++                  slices_m,
++                  slices_c,
++                  pad_id,
++                  temperature,
++              ]],
+               src=0,
+               group=self._control_pg,
+           )
+@@ -511,6 +541,7 @@ class TorchTitanTrainerWorker(abstract_worker.Worker):
+               completion_tokens=slices_c[0],
+               pad_id=pad_id,
+               temperature=temperature,
++              prompt_mask=slices_m[0],
+           )
+           gathered: list[Any] = [None] * world_size
+           dist.gather_object(
+@@ -529,6 +560,7 @@ class TorchTitanTrainerWorker(abstract_worker.Worker):
+             completion_tokens=completion,
+             pad_id=pad_id,
+             temperature=temperature,
++            prompt_mask=prompt_mask,
+         )
+       return datatypes.LogprobsResponse(
+           request_id=items.request_id,
+@@ -843,12 +875,13 @@ def run_follower_loop(
+     elif cmd == "update":
+       engine.update(dp_group=dp_pg)
+     elif cmd == "per_token_logps":
+-      slices_p, slices_c, pad_id, temperature = cmd_data[1:]
++      slices_p, slices_m, slices_c, pad_id, temperature = cmd_data[1:]
+       local_logps = engine.per_token_logps(
+           prompt_tokens=slices_p[rank],
+           completion_tokens=slices_c[rank],
+           pad_id=pad_id,
+           temperature=temperature,
++          prompt_mask=slices_m[rank],
+       )
+       dist.gather_object(local_logps, None, dst=0, group=control_pg)
+     elif cmd == "prepare_weight_sync":
+diff --git a/tunix/rl/algo_core.py b/tunix/rl/algo_core.py
+index 9789673d..751bde6f 100644
+--- a/tunix/rl/algo_core.py
++++ b/tunix/rl/algo_core.py
+@@ -165,6 +165,33 @@ def masked_var(
+   return variance * bessel_corr
+ 
+ 
++def explicit_token_mask(train_example) -> jax.Array | None:
++  """Returns `[B, P + C]` length-based token validity when the batch has it.
++
++  Padded batches that carry `completion_attention_mask` keep real tokens equal
++  to the pad ID (and tool observations) in the attention context. Without it,
++  scoring infers validity from token IDs.
++
++  Args:
++    train_example: The training batch.
++
++  Returns:
++    The prompt mask concatenated with the completion attention mask, or None.
++  """
++  completion_attention_mask = getattr(
++      train_example, "completion_attention_mask", None
++  )
++  if not isinstance(completion_attention_mask, (jax.Array, np.ndarray)):
++    return None
++  return jnp.concatenate(
++      [
++          jnp.asarray(train_example.prompt_mask, dtype=jnp.bool_),
++          jnp.asarray(completion_attention_mask, dtype=jnp.bool_),
++      ],
++      axis=1,
++  )
++
++
+ # ==============================================================================
+ # PPO Core
+ # ==============================================================================
+@@ -202,6 +229,7 @@ def ppo_policy_loss_fn(
+       segment_ids=getattr(train_example, "segment_ids", None),
+       segment_positions=getattr(train_example, "segment_positions", None),
+       chunk_size=kwargs.get("compute_logps_chunk_size", 0),
++      token_mask=explicit_token_mask(train_example),
+   )
+   if return_entropy:
+     per_token_logps, token_entropy = outputs
+@@ -481,14 +509,7 @@ def grpo_loss_fn(
+ 
+   # TODO(tsbao): split can be avoided with updated peft_trainer model handling.
+   graphdef, state = nnx.split(model)
+-  completion_attention_mask = getattr(
+-      train_example, "completion_attention_mask", None
+-  )
+-  token_mask = None
+-  if isinstance(completion_attention_mask, (jax.Array, np.ndarray)):
+-    token_mask = jnp.concatenate(
+-        [train_example.prompt_mask, completion_attention_mask], axis=1
+-    )
++  token_mask = explicit_token_mask(train_example)
+   use_score_centering = algo_config.score_centering
+   sampler_is_weights = train_example.sampler_is_weights
+   should_fuse_sampler_agreement = (
+diff --git a/tunix/rl/common/train_common.py b/tunix/rl/common/train_common.py
+index 69124608..1a6d5abc 100644
+--- a/tunix/rl/common/train_common.py
++++ b/tunix/rl/common/train_common.py
+@@ -1443,6 +1443,7 @@ def compute_score(
+     stop_gradient: bool = True,
+     segment_ids: jax.Array | None = None,
+     segment_positions: jax.Array | None = None,
++    token_mask: jax.Array | None = None,
+ ):
+   """Computes reward using the provided model."""
+   (
+@@ -1457,6 +1458,7 @@ def compute_score(
+       eos_id,
+       segment_ids,
+       segment_positions,
++      token_mask,
+   )
+ 
+   has_segment_ids = model_call_contains(model, "segment_ids")

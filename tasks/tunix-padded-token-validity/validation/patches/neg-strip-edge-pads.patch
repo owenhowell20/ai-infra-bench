@@ -1,0 +1,21 @@
+diff --git a/tunix/rl/common/train_common.py b/tunix/rl/common/train_common.py
+index 69124608..c07a83ff 100644
+--- a/tunix/rl/common/train_common.py
++++ b/tunix/rl/common/train_common.py
+@@ -356,8 +356,14 @@ def process_ids(
+     return prompt_completion_ids, segment_positions, attn_mask, None
+ 
+   if token_mask is None:
+-    prompt_mask = prompt_tokens != pad_id
+-    completion_mask = completion_tokens != pad_id
++    # Prompts are left-padded and completions right-padded, so only a run of
++    # pad IDs at the outer edge is padding; pad-valued tokens inside a
++    # sequence are real.
++    prompt_mask = jnp.cumsum(prompt_tokens != pad_id, axis=-1) > 0
++    completion_mask = (
++        jnp.cumsum((completion_tokens != pad_id)[:, ::-1], axis=-1)[:, ::-1]
++        > 0
++    )
+     prompt_completion_mask = jnp.concatenate(
+         [prompt_mask, completion_mask], axis=-1
+     )

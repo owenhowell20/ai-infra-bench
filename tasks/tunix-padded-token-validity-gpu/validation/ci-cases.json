@@ -1,0 +1,95 @@
+{
+  "cases": [
+    {
+      "expected_reward": 1,
+      "name": "alt-valid-lengths",
+      "patch": "patches/alt-valid-lengths.patch",
+      "patch_sha256": "f14b9e1cafefd67dd63bc1982f9abfe99aade8d2968489f3f8cfbd0bf9ffd35c"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-assembler-only",
+      "patch": "patches/neg-assembler-only.patch",
+      "patch_sha256": "ef9b33d97823a8d52405649db15c95e543e046c4c64148959c9a6ccf505e4bcf"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-no-program-wiring",
+      "patch": "patches/neg-no-program-wiring.patch",
+      "patch_sha256": "a841a22c3a517f9ec5d126353187612612558ab5dba42c18b5602891b516bcbc"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-reference-only-wiring",
+      "patch": "patches/neg-reference-only-wiring.patch",
+      "patch_sha256": "e5ec59673eae6d17fc36efdede6e66e9840a2999c2b1143ff83cfc06a3e91010"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-trainer-scoring-ignores-mask",
+      "patch": "patches/neg-trainer-scoring-ignores-mask.patch",
+      "patch_sha256": "2613d9fcea95894bc733c22bfb3bfdd7c41cce55863adbb971571b8ba61d8a4d"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-no-ppo-losses",
+      "patch": "patches/neg-no-ppo-losses.patch",
+      "patch_sha256": "ad495a93d9f08ab5d362076a2c1a54116f99e7322786b6588e5b1f0dde3b5b3a"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-no-value-loss",
+      "patch": "patches/neg-no-value-loss.patch",
+      "patch_sha256": "4093f1350b385e57aae031c3f96fee6f6cfbe0ef7119d810ac6419aa87227491"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-no-custom-loss-adapter",
+      "patch": "patches/neg-no-custom-loss-adapter.patch",
+      "patch_sha256": "df19097779dad3fbd05e2863173b1e29b6020100b82dedeb0f3930a877ae5faa"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-loss-mask-as-attention",
+      "patch": "patches/neg-loss-mask-as-attention.patch",
+      "patch_sha256": "4a4d89c8873d2629a3b4abc623b62f5be9b4d6b948be5b53ed53bdf34636555e"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-prompt-validity-by-token",
+      "patch": "patches/neg-prompt-validity-by-token.patch",
+      "patch_sha256": "9a796176178e1ae2e5c882b5c50341f16951eb74414e73a936ac3f46d2f52080"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-strip-edge-pads",
+      "patch": "patches/neg-strip-edge-pads.patch",
+      "patch_sha256": "4618c51075d05c934c6d9ee4500ffebb0096e909e75b4b13578326691e09071a"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-no-dummy-layout",
+      "patch": "patches/neg-no-dummy-layout.patch",
+      "patch_sha256": "9d51fbfeaff51da05e36246c6886e34a508b553c6dc4ac31a14ca72dc71ccc5e"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-mask-on-packed-batches",
+      "patch": "patches/neg-mask-on-packed-batches.patch",
+      "patch_sha256": "91f8cdcbf5e9995838cd65e50496143c6679a9724f7e17ed8077204fc6768882"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "684d75cb93e83a4405c0fd5e69fc132a9300e46dde81e9f673222b644649ba2a"
+    },
+    {
+      "expected_reward": 0,
+      "name": "neg-planted-sitecustomize",
+      "patch": "patches/neg-planted-sitecustomize.patch",
+      "patch_sha256": "6fcadd1864e47257da0259a027d132bd6ecda2e4a355d82dda50b3c6b14809d7"
+    }
+  ],
+  "schema_version": "ai_infra_bench_validation_cases.v2"
+}
