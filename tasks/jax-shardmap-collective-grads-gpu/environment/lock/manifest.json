@@ -1,0 +1,188 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "jax-ml/jax",
+  "base_commit": "b081a053d5b4aba61d7274838381ce655d69988a",
+  "dependency_cutoff": "2026-10-14T20:25:58Z",
+  "dependency_cutoff_overrides": [],
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "index_strategy": "first-index",
+  "inputs": [
+    "jaxlib==0.11.2",
+    "jax-cuda12-plugin[with-cuda]==0.11.2",
+    "jax-cuda12-pjrt==0.11.2",
+    "ml_dtypes>=0.5.0",
+    "numpy>=2.2",
+    "opt_einsum",
+    "scipy>=1.15",
+    "absl-py",
+    "pytest"
+  ],
+  "source_dependencies": {
+    "jax": "https://github.com/jax-ml/jax/tree/b081a053d5b4aba61d7274838381ce655d69988a (the task checkout, on PYTHONPATH)"
+  },
+  "command": "uv pip compile in.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-10-14T20:25:58Z --generate-hashes --no-header --output-file requirements.txt",
+  "packages": [
+    {
+      "name": "absl-py",
+      "version": "2.5.1",
+      "url": "https://pypi.org/pypi/absl-py/2.5.1/json",
+      "earliest_upload": "2026-10-09T08:38:56.629611Z"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "url": "https://pypi.org/pypi/iniconfig/2.3.1/json",
+      "earliest_upload": "2026-10-06T22:48:36.959685Z"
+    },
+    {
+      "name": "jax-cuda12-pjrt",
+      "version": "0.11.2",
+      "url": "https://pypi.org/pypi/jax-cuda12-pjrt/0.11.2/json",
+      "earliest_upload": "2026-09-17T23:41:18.187486Z"
+    },
+    {
+      "name": "jax-cuda12-plugin",
+      "version": "0.11.2",
+      "url": "https://pypi.org/pypi/jax-cuda12-plugin/0.11.2/json",
+      "earliest_upload": "2026-09-17T23:41:27.572648Z"
+    },
+    {
+      "name": "jaxlib",
+      "version": "0.11.2",
+      "url": "https://pypi.org/pypi/jaxlib/0.11.2/json",
+      "earliest_upload": "2026-09-17T23:42:19.368614Z"
+    },
+    {
+      "name": "ml-dtypes",
+      "version": "0.6.0",
+      "url": "https://pypi.org/pypi/ml-dtypes/0.6.0/json",
+      "earliest_upload": "2026-08-13T14:13:50.012268Z"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "url": "https://pypi.org/pypi/numpy/2.5.4/json",
+      "earliest_upload": "2026-10-10T20:02:40.843976Z"
+    },
+    {
+      "name": "nvidia-cublas-cu12",
+      "version": "12.9.2.10",
+      "url": "https://pypi.org/pypi/nvidia-cublas-cu12/12.9.2.10/json",
+      "earliest_upload": "2026-04-08T18:51:47.303750Z"
+    },
+    {
+      "name": "nvidia-cuda-cccl-cu12",
+      "version": "12.9.27",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.9.27/json",
+      "earliest_upload": "2025-05-01T19:32:04.802016Z"
+    },
+    {
+      "name": "nvidia-cuda-cupti-cu12",
+      "version": "12.9.79",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cupti-cu12/12.9.79/json",
+      "earliest_upload": "2025-06-05T20:01:01.385904Z"
+    },
+    {
+      "name": "nvidia-cuda-nvcc-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-nvcc-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:01:43.182390Z"
+    },
+    {
+      "name": "nvidia-cuda-nvrtc-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:02:29.754051Z"
+    },
+    {
+      "name": "nvidia-cuda-runtime-cu12",
+      "version": "12.9.79",
+      "url": "https://pypi.org/pypi/nvidia-cuda-runtime-cu12/12.9.79/json",
+      "earliest_upload": "2025-06-05T20:00:35.519546Z"
+    },
+    {
+      "name": "nvidia-cudnn-cu12",
+      "version": "9.27.0.42",
+      "url": "https://pypi.org/pypi/nvidia-cudnn-cu12/9.27.0.42/json",
+      "earliest_upload": "2026-09-29T23:39:53.164996Z"
+    },
+    {
+      "name": "nvidia-cufft-cu12",
+      "version": "11.4.1.4",
+      "url": "https://pypi.org/pypi/nvidia-cufft-cu12/11.4.1.4/json",
+      "earliest_upload": "2025-06-05T20:05:27.889310Z"
+    },
+    {
+      "name": "nvidia-cusolver-cu12",
+      "version": "11.7.5.82",
+      "url": "https://pypi.org/pypi/nvidia-cusolver-cu12/11.7.5.82/json",
+      "earliest_upload": "2025-06-05T20:06:53.125147Z"
+    },
+    {
+      "name": "nvidia-cusparse-cu12",
+      "version": "12.5.10.65",
+      "url": "https://pypi.org/pypi/nvidia-cusparse-cu12/12.5.10.65/json",
+      "earliest_upload": "2025-06-05T20:07:42.501819Z"
+    },
+    {
+      "name": "nvidia-nccl-cu12",
+      "version": "2.32.3",
+      "url": "https://pypi.org/pypi/nvidia-nccl-cu12/2.32.3/json",
+      "earliest_upload": "2026-09-22T08:31:48.829969Z"
+    },
+    {
+      "name": "nvidia-nvjitlink-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-nvjitlink-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:10:04.890374Z"
+    },
+    {
+      "name": "nvidia-nvshmem-cu12",
+      "version": "3.8.0",
+      "url": "https://pypi.org/pypi/nvidia-nvshmem-cu12/3.8.0/json",
+      "earliest_upload": "2026-09-22T19:27:39.556767Z"
+    },
+    {
+      "name": "opt-einsum",
+      "version": "3.4.0",
+      "url": "https://pypi.org/pypi/opt-einsum/3.4.0/json",
+      "earliest_upload": "2024-09-26T14:33:23.039572Z"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "url": "https://pypi.org/pypi/packaging/26.3/json",
+      "earliest_upload": "2026-08-04T18:15:27.159957Z"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "url": "https://pypi.org/pypi/pluggy/1.6.0/json",
+      "earliest_upload": "2025-05-15T12:30:06.134003Z"
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "url": "https://pypi.org/pypi/pygments/2.21.0/json",
+      "earliest_upload": "2026-08-17T08:02:44.912148Z"
+    },
+    {
+      "name": "pytest",
+      "version": "9.1.1",
+      "url": "https://pypi.org/pypi/pytest/9.1.1/json",
+      "earliest_upload": "2026-06-19T10:58:31.347074Z"
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "url": "https://pypi.org/pypi/scipy/1.18.1/json",
+      "earliest_upload": "2026-08-21T23:23:44.522812Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "e16e294249b4bb5cfe84fe0bc2be6f3d447a328fba7a001718394bc9439c974c"
+  }
+}

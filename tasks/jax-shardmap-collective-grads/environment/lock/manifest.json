@@ -1,0 +1,102 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "jax-ml/jax",
+  "base_commit": "b081a053d5b4aba61d7274838381ce655d69988a",
+  "dependency_cutoff": "2026-10-14T20:25:58Z",
+  "dependency_cutoff_overrides": [],
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "universal (linux/amd64 and linux/arm64)",
+  "index_strategy": "first-index",
+  "inputs": [
+    "jaxlib==0.11.2",
+    "ml_dtypes>=0.5.0",
+    "numpy>=2.2",
+    "opt_einsum",
+    "scipy>=1.15",
+    "absl-py",
+    "pytest"
+  ],
+  "source_dependencies": {
+    "jax": "https://github.com/jax-ml/jax/tree/b081a053d5b4aba61d7274838381ce655d69988a (the task checkout, on PYTHONPATH)"
+  },
+  "command": "uv pip compile in.txt --universal --python-version 3.12 --exclude-newer 2026-10-14T20:25:58Z --generate-hashes --no-header --output-file requirements.txt",
+  "packages": [
+    {
+      "name": "absl-py",
+      "version": "2.5.1",
+      "url": "https://pypi.org/pypi/absl-py/2.5.1/json",
+      "earliest_upload": "2026-10-09T08:38:56.629611Z"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "url": "https://pypi.org/pypi/colorama/0.4.6/json",
+      "earliest_upload": "2022-10-25T02:36:20.889702Z"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "url": "https://pypi.org/pypi/iniconfig/2.3.1/json",
+      "earliest_upload": "2026-10-06T22:48:36.959685Z"
+    },
+    {
+      "name": "jaxlib",
+      "version": "0.11.2",
+      "url": "https://pypi.org/pypi/jaxlib/0.11.2/json",
+      "earliest_upload": "2026-09-17T23:42:19.368614Z"
+    },
+    {
+      "name": "ml-dtypes",
+      "version": "0.6.0",
+      "url": "https://pypi.org/pypi/ml-dtypes/0.6.0/json",
+      "earliest_upload": "2026-08-13T14:13:50.012268Z"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "url": "https://pypi.org/pypi/numpy/2.5.4/json",
+      "earliest_upload": "2026-10-10T20:02:40.843976Z"
+    },
+    {
+      "name": "opt-einsum",
+      "version": "3.4.0",
+      "url": "https://pypi.org/pypi/opt-einsum/3.4.0/json",
+      "earliest_upload": "2024-09-26T14:33:23.039572Z"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "url": "https://pypi.org/pypi/packaging/26.3/json",
+      "earliest_upload": "2026-08-04T18:15:27.159957Z"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "url": "https://pypi.org/pypi/pluggy/1.6.0/json",
+      "earliest_upload": "2025-05-15T12:30:06.134003Z"
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "url": "https://pypi.org/pypi/pygments/2.21.0/json",
+      "earliest_upload": "2026-08-17T08:02:44.912148Z"
+    },
+    {
+      "name": "pytest",
+      "version": "9.1.1",
+      "url": "https://pypi.org/pypi/pytest/9.1.1/json",
+      "earliest_upload": "2026-06-19T10:58:31.347074Z"
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "url": "https://pypi.org/pypi/scipy/1.18.1/json",
+      "earliest_upload": "2026-08-21T23:23:44.522812Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "1743d32678ef81e3c983157faf957d31d05d62f49a5c32b9b89ce9fd0c2f81f2"
+  }
+}

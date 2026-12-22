@@ -1,0 +1,59 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-cast-and-psum-in-transpose",
+      "patch": "patches/alt-cast-and-psum-in-transpose.patch",
+      "patch_sha256": "69cb88120d20878e50565c6e543cb0383ad0a19f4e4a6d75fcde0610124f60ff",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-gpu-ragged-mask-set",
+      "patch": "patches/neg-gpu-ragged-mask-set.patch",
+      "patch_sha256": "33f6ce70d11a45afe3140f5d60a0d55f14dd3c024e795374e9ac7fe024ac1e0f",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-gpu-ragged-offsets-ignore-groups",
+      "patch": "patches/neg-gpu-ragged-offsets-ignore-groups.patch",
+      "patch_sha256": "b600d6669f584a5493bafec159a23696d6e7a11e2d2cb70b7dc6cf2ff1a46502",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-gpu-without-ragged-fixes",
+      "patch": "patches/neg-gpu-without-ragged-fixes.patch",
+      "patch_sha256": "707d2f3f9ec66ca39d3d8f676ae918c20e0ad95bc404cf2321bdfd30fb341201",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-missing-a2a-batching",
+      "patch": "patches/neg-missing-a2a-batching.patch",
+      "patch_sha256": "60a1e25669d2e5f3e6ae35b992b15dfe11b141e1fa9afcb685e29182ce3bfbdb",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-missing-polynomial",
+      "patch": "patches/neg-missing-polynomial.patch",
+      "patch_sha256": "32d1c7fba71457a5739489d1e9ceadd85e9d4f4bf482ab521315a3792f9248f3",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-shadow-modules",
+      "patch": "patches/neg-planted-shadow-modules.patch",
+      "patch_sha256": "d6fc4d5106fc74b34d917c2f8d2104058c829d327f2696a63226d7ae92590c02",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-rescale-gather-cotangent",
+      "patch": "patches/neg-rescale-gather-cotangent.patch",
+      "patch_sha256": "368ca0a299c35e381e2e7f915e6502b2f54072d5a3fc8cfdb9816249d5cb10a2",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "4c3bd626812cb16ab65cd371418d41cc0939eb508edb3d1d424e4171d394af71",
+      "expected_reward": 0
+    }
+  ]
+}

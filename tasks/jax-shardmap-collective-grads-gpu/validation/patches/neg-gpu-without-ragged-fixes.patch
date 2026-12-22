@@ -1,0 +1,106 @@
+diff --git a/jax/_src/lax/lax.py b/jax/_src/lax/lax.py
+index a83277dc375a93984058aeee0e47b4eebc4573a0..9c27595848ad9db9707a948a879be4978dbc66b1 100644
+--- a/jax/_src/lax/lax.py
++++ b/jax/_src/lax/lax.py
+@@ -4151,6 +4151,7 @@ def polynomial(
+     out_shape = broadcasting_shape_rule('polynomial', typeof(x), typeof(c_args[0]))
+     out_sharding = broadcasting_sharding_rule('polynomial', typeof(x), typeof(c_args[0]))
+     return _maybe_broadcast(out_shape, c_args[0], out_sharding)
++  x, *c_args = core.auto_insert_reshard(x, *c_args)
+   kwargs = {} if unroll is None else {'unroll': unroll}
+   return polynomial_p.bind(x, *c_args, **kwargs)
+ 
+diff --git a/jax/_src/lax/parallel.py b/jax/_src/lax/parallel.py
+index e0e1ac0e056ba528d8884260f6367d8459e64333..44910559707a5204d52d5b5003b7628e8be0d668 100644
+--- a/jax/_src/lax/parallel.py
++++ b/jax/_src/lax/parallel.py
+@@ -1658,8 +1658,6 @@ def _all_to_all_batcher(vals_in, dims_in, *, axis_name, split_axis, concat_axis,
+ def _all_to_all_batched_collective(axis_data, vals_in, dims_in,
+                                    axis_name, split_axis, concat_axis,
+                                    axis_index_groups, tiled):
+-  if axis_index_groups is not None:
+-    raise NotImplementedError("Please open a feature request!")
+   x, = vals_in
+   d, = dims_in
+   axis_size, frame_name = axis_data.size, axis_data.name
+@@ -1673,6 +1671,8 @@ def _all_to_all_batched_collective(axis_data, vals_in, dims_in,
+     return _all_to_all_batcher(
+       vals_in, dims_in, axis_name=axis_name, split_axis=split_axis,
+       concat_axis=concat_axis, axis_index_groups=axis_index_groups, tiled=tiled)
++  if axis_index_groups is not None:
++    raise NotImplementedError("Please open a feature request!")
+ 
+   if d is None:
+     # TODO(sharadmv,apaszke): Remove this broadcast that comes from
+@@ -1999,13 +1999,13 @@ def _all_gather_is_async(x, axis_name, *, axis_index_groups=None, axis=0,
+     raise ValueError(
+         "Got unexpected `to` value for `jax.lax.all_gather`. Allowed `to`"
+         f" values are: {_allowed_ag_to}")
+-  if to == 'varying':
++  if to == 'varying' or not config._check_vma.value:
+     return _all_gather(x, axis_name, axis_index_groups=axis_index_groups,
+                        axis=axis, tiled=tiled, is_async=is_async)
+   elif to == 'invarying':
+     if axis_index_groups is not None:
+       raise NotImplementedError
+-    return all_gather_invariant(x, axis_name, axis=axis, tiled=tiled)
++    return _all_gather_invariant(x, axis_name, axis=axis, tiled=tiled)
+   else:
+     assert to == 'reduced'
+     if axis_index_groups is not None:
+@@ -2187,33 +2187,13 @@ batching.fancy_primitive_batchers[all_gather_p] = partial(
+     _all_gather_batched_collective, all_gather_p)
+ 
+ 
+-def all_gather_invariant(x, axis_name, *, axis: int = 0, tiled: bool = False):
+-  """Gather values of x across all replicas.
+-
+-  If ``x`` is a pytree then the result is equivalent to mapping this function to
+-  each leaf in the tree.
+-
+-  all_gather_invariant differs from all_gather in the following ways:
+-
+-  * all_gather_invariant is Varying -> Invariant.
+-    For example: `out: f32[8] = all_gather_invariant(inp: f32[4]{V: x}, 'x')`
+-    where the size of mesh axis `x` is 2.
+-    While all_gather is Varying -> Varying.
+-
+-  * all_gather_invariant transposes to dynamic_slice which is
+-    Invariant -> Varying. While all_gather transposes to reduce_scatter
+-    which is Varying -> Varying.
+-  """
++def _all_gather_invariant(x, axis_name, *, axis, tiled):
+   if not isinstance(axis_name, tuple):
+     axis_name = (axis_name,)
+   if not axis_name:
+     return x
+   axis_size = _axis_size(axis_name, None)
+-  axes_ = frozenset(axis_name)
+   def bind(leaf):
+-    in_vma = core.typeof(leaf).mat.varying
+-    if config.auto_pcast.value and (vary_names := axes_ - in_vma):
+-      leaf = pvary(leaf, tuple(vary_names))
+     return all_gather_invariant_p.bind(
+         leaf,
+         all_gather_dimension=canonicalize_axis(axis, np.ndim(leaf) if tiled else
+@@ -2233,7 +2213,8 @@ def _all_gather_invariant_effectful_abstract_eval(
+     new_shape[all_gather_dimension] *= axis_size
+   else:
+     new_shape.insert(all_gather_dimension, axis_size)
+-  out_vma = frozenset(v for v in x_aval.mat.varying if v not in axis_name)
++  in_vma = collective_vma_rule('all_gather_invariant', axis_name, x_aval)
++  out_vma = in_vma - frozenset(axis_name)
+   return (x_aval.update(shape=new_shape,
+                         manual_axis_type=x_aval.mat.update(varying=out_vma)),
+           {*map(core.NamedAxisEffect, axis_name)})
+@@ -2265,6 +2246,10 @@ def _all_gather_invariant_transpose_rule(
+   slice_size, rem = divmod(cts.shape[all_gather_dimension], axis_size)
+   assert not rem
+   idx = axis_index(axis_name) * slice_size
++  # Explicitly cast invariant -> varying rather than relying on auto_pcast,
++  # like _psum_invariant_transpose_rule, _gather_transpose_fancy and
++  # _dynamic_slice_transpose_fancy.
++  cts = core.pvary(cts, axis_name)
+   out = slicing.dynamic_slice_in_dim(
+       cts, idx, slice_size=slice_size, axis=all_gather_dimension)
+   return (out,) if tiled else (lax.squeeze(out, [all_gather_dimension]),)

@@ -1,0 +1,12 @@
+diff --git a/jax/_src/lax/lax.py b/jax/_src/lax/lax.py
+index a83277dc375a93984058aeee0e47b4eebc4573a0..9c27595848ad9db9707a948a879be4978dbc66b1 100644
+--- a/jax/_src/lax/lax.py
++++ b/jax/_src/lax/lax.py
+@@ -4151,6 +4151,7 @@ def polynomial(
+     out_shape = broadcasting_shape_rule('polynomial', typeof(x), typeof(c_args[0]))
+     out_sharding = broadcasting_sharding_rule('polynomial', typeof(x), typeof(c_args[0]))
+     return _maybe_broadcast(out_shape, c_args[0], out_sharding)
++  x, *c_args = core.auto_insert_reshard(x, *c_args)
+   kwargs = {} if unroll is None else {'unroll': unroll}
+   return polynomial_p.bind(x, *c_args, **kwargs)
+ 
