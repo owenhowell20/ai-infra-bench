@@ -16,6 +16,8 @@ errors). The trusted verifier computes every verdict.
 import base64
 import json
 import os
+import random
+import re
 import signal
 import socket
 import subprocess
@@ -644,6 +646,10 @@ def child_main(spec_path, rank, port, out_path):
     )
     from jax._src import distributed
 
+    # Marks that this rank joined the job; a relaunch is only allowed when no
+    # rank got this far, so no role work (training, saving) has happened yet.
+    with open(out_path + ".joined", "w") as f:
+        f.write("1")
     result = {"rank": rank}
     code = 0
     try:
@@ -692,14 +698,63 @@ def single_main(spec):
         }
 
 
+# Coordinator ports come from below Linux's default ephemeral range
+# (32768-60999), so an outgoing connection cannot take the port between the
+# probe here and the coordinator's bind in rank 0.
+PORT_RANGE = (20000, 32000)
+MAX_LAUNCH_ATTEMPTS = 3
+BIND_ERROR_RE = re.compile(
+    r"Address already in use|EADDRINUSE|Failed to (?:bind|add port|start)"
+    r"|Could not start (?:the )?(?:gRPC )?server",
+    re.IGNORECASE,
+)
+
+
+def _pick_port(rng):
+    for _ in range(200):
+        port = rng.randrange(*PORT_RANGE)
+        s = socket.socket()
+        try:
+            s.bind(("127.0.0.1", port))
+        except OSError:
+            continue
+        finally:
+            s.close()
+        return port
+    raise RuntimeError("no free coordinator port")
+
+
 def launch(spec, work_dir, orbax_dir):
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
+    """Runs the process group, relaunching only after a coordinator bind failure.
+
+    A relaunch happens only when a rank's log shows a bind error and no rank
+    joined the distributed job, i.e. before any role work. Every attempt runs
+    in its own directory, and the result is always that of the last attempt,
+    so a retry can never hide a real failure.
+    """
+    rng = random.Random()
     spec_path = os.path.join(work_dir, "spec.json")
     with open(spec_path, "w") as f:
         json.dump(spec, f)
+    attempts = []
+    for attempt in range(MAX_LAUNCH_ATTEMPTS):
+        attempt_dir = os.path.join(work_dir, f"attempt{attempt}")
+        os.makedirs(attempt_dir)
+        port = _pick_port(rng)
+        obs = _launch_once(spec, spec_path, attempt_dir, orbax_dir, port)
+        joined = any(
+            os.path.exists(os.path.join(attempt_dir, f"rank{r}.json.joined"))
+            for r in range(spec["num_processes"])
+        )
+        bind_error = any(r.get("bind_error") for r in obs["ranks"])
+        attempts.append({"port": port, "joined": joined, "bind_error": bind_error})
+        if not (bind_error and not joined):
+            break
+    obs["launch_attempts"] = attempts
+    return obs
+
+
+def _launch_once(spec, spec_path, work_dir, orbax_dir, port):
     n = spec["num_processes"]
     outs = [os.path.join(work_dir, f"rank{r}.json") for r in range(n)]
     logs = [open(os.path.join(work_dir, f"rank{r}.log"), "w") for r in range(n)]
@@ -745,7 +800,9 @@ def launch(spec, work_dir, orbax_dir):
         else:
             entry.setdefault("error", "no result (process crashed, hung or was killed)")
         with open(os.path.join(work_dir, f"rank{r}.log"), errors="replace") as f:
-            entry["log_tail"] = f.read()[-3000:]
+            full_log = f.read()
+        entry["log_tail"] = full_log[-3000:]
+        entry["bind_error"] = bool(BIND_ERROR_RE.search(full_log))
         ranks.append(entry)
     return {"ranks": ranks, "timed_out": timed_out}
 
