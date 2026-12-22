@@ -1,0 +1,1153 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "vllm-project/vllm",
+  "base_commit": "53fa09d0857fb07da061137ea03c932da5e05f5d",
+  "dependency_cutoff": "2026-06-02T15:15:06Z",
+  "dependency_cutoff_overrides": [],
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "torch_backend": "cu129",
+  "index_strategy": "first-index",
+  "inputs": [
+    "vllm @ https://wheels.vllm.ai/53fa09d0857fb07da061137ea03c932da5e05f5d/vllm-0.22.1rc1.dev83%2Bg53fa09d08.cu129-cp38-abi3-manylinux_2_28_x86_64.whl",
+    "torch==2.11.0",
+    "pytest"
+  ],
+  "source_dependencies": {
+    "vllm": {
+      "url": "https://wheels.vllm.ai/53fa09d0857fb07da061137ea03c932da5e05f5d/vllm-0.22.1rc1.dev83%2Bg53fa09d08.cu129-cp38-abi3-manylinux_2_28_x86_64.whl",
+      "sha256": "454bf7fe1703b7a245d8c72ed51ab606fe2f574b6bd5e8d8e762ca0bad7fb689",
+      "note": "vLLM's own nightly wheel for the base commit (CUDA 12.9 build, published 2026-06-02T16:01Z by vLLM CI from that commit). Every git-tracked file of its vllm/ package is byte-identical to the base checkout; the image keeps only its git-ignored build outputs (extension modules, _version.py, bundled flash-attention and third-party files) and imports vllm from /workspace/repo."
+    }
+  },
+  "command": "uv pip compile in.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-06-02T15:15:06Z --torch-backend cu129 --index-strategy first-index --generate-hashes --output-file requirements.txt",
+  "packages": [
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.6.2",
+      "url": "https://pypi.org/pypi/aiohappyeyeballs/2.6.2/json",
+      "earliest_upload": "2026-05-20T15:12:23.328892Z"
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.0",
+      "url": "https://pypi.org/pypi/aiohttp/3.14.0/json",
+      "earliest_upload": "2026-06-01T19:36:39.054605Z"
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "url": "https://pypi.org/pypi/aiosignal/1.4.0/json",
+      "earliest_upload": "2025-07-03T22:54:42.156277Z"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.4",
+      "url": "https://pypi.org/pypi/annotated-doc/0.0.4/json",
+      "earliest_upload": "2025-11-10T22:07:40.673400Z"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.7.0",
+      "url": "https://pypi.org/pypi/annotated-types/0.7.0/json",
+      "earliest_upload": "2024-05-20T21:33:24.100469Z"
+    },
+    {
+      "name": "anthropic",
+      "version": "0.105.2",
+      "url": "https://pypi.org/pypi/anthropic/0.105.2/json",
+      "earliest_upload": "2026-05-29T00:21:14.104683Z"
+    },
+    {
+      "name": "anyio",
+      "version": "4.13.0",
+      "url": "https://pypi.org/pypi/anyio/4.13.0/json",
+      "earliest_upload": "2026-03-24T12:59:08.246651Z"
+    },
+    {
+      "name": "apache-tvm-ffi",
+      "version": "0.1.9",
+      "url": "https://pypi.org/pypi/apache-tvm-ffi/0.1.9/json",
+      "earliest_upload": "2026-02-27T19:27:03.001454Z"
+    },
+    {
+      "name": "astor",
+      "version": "0.8.1",
+      "url": "https://pypi.org/pypi/astor/0.8.1/json",
+      "earliest_upload": "2019-12-10T01:50:33.628982Z"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "url": "https://pypi.org/pypi/attrs/26.1.0/json",
+      "earliest_upload": "2026-03-19T14:22:23.645947Z"
+    },
+    {
+      "name": "blake3",
+      "version": "1.0.8",
+      "url": "https://pypi.org/pypi/blake3/1.0.8/json",
+      "earliest_upload": "2025-10-14T06:45:09.621234Z"
+    },
+    {
+      "name": "cachetools",
+      "version": "7.1.4",
+      "url": "https://pypi.org/pypi/cachetools/7.1.4/json",
+      "earliest_upload": "2026-05-21T22:40:41.845574Z"
+    },
+    {
+      "name": "cbor2",
+      "version": "6.1.1",
+      "url": "https://pypi.org/pypi/cbor2/6.1.1/json",
+      "earliest_upload": "2026-05-14T10:56:28.748548Z"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.5.20",
+      "url": "https://pypi.org/pypi/certifi/2026.5.20/json",
+      "earliest_upload": "2026-05-20T11:46:48.578125Z"
+    },
+    {
+      "name": "cffi",
+      "version": "2.0.0",
+      "url": "https://pypi.org/pypi/cffi/2.0.0/json",
+      "earliest_upload": "2025-09-08T23:22:08.010640Z"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.4.7",
+      "url": "https://pypi.org/pypi/charset-normalizer/3.4.7/json",
+      "earliest_upload": "2026-04-02T09:25:40.673194Z"
+    },
+    {
+      "name": "click",
+      "version": "8.4.1",
+      "url": "https://pypi.org/pypi/click/8.4.1/json",
+      "earliest_upload": "2026-05-22T04:08:35.260922Z"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "url": "https://pypi.org/pypi/cloudpickle/3.1.2/json",
+      "earliest_upload": "2025-11-03T09:25:25.534602Z"
+    },
+    {
+      "name": "compressed-tensors",
+      "version": "0.15.0.1",
+      "url": "https://pypi.org/pypi/compressed-tensors/0.15.0.1/json",
+      "earliest_upload": "2026-04-10T14:23:53.098002Z"
+    },
+    {
+      "name": "cryptography",
+      "version": "48.0.0",
+      "url": "https://pypi.org/pypi/cryptography/48.0.0/json",
+      "earliest_upload": "2026-05-04T22:57:36.803255Z"
+    },
+    {
+      "name": "cuda-bindings",
+      "version": "12.9.7",
+      "url": "https://pypi.org/pypi/cuda-bindings/12.9.7/json",
+      "earliest_upload": "2026-05-27T18:44:02.409207Z"
+    },
+    {
+      "name": "cuda-pathfinder",
+      "version": "1.5.5",
+      "url": "https://pypi.org/pypi/cuda-pathfinder/1.5.5/json",
+      "earliest_upload": "2026-05-27T01:21:25.413752Z"
+    },
+    {
+      "name": "cuda-python",
+      "version": "12.9.7",
+      "url": "https://pypi.org/pypi/cuda-python/12.9.7/json",
+      "earliest_upload": "2026-05-27T19:50:32.605100Z"
+    },
+    {
+      "name": "cuda-tile",
+      "version": "1.4.0",
+      "url": "https://pypi.org/pypi/cuda-tile/1.4.0/json",
+      "earliest_upload": "2026-05-27T17:44:57.197719Z"
+    },
+    {
+      "name": "cuda-toolkit",
+      "version": "12.9.1",
+      "url": "https://pypi.org/pypi/cuda-toolkit/12.9.1/json",
+      "earliest_upload": "2025-08-13T02:03:10.699318Z"
+    },
+    {
+      "name": "depyf",
+      "version": "0.20.0",
+      "url": "https://pypi.org/pypi/depyf/0.20.0/json",
+      "earliest_upload": "2025-10-13T12:33:33.647570Z"
+    },
+    {
+      "name": "detect-installer",
+      "version": "0.1.0",
+      "url": "https://pypi.org/pypi/detect-installer/0.1.0/json",
+      "earliest_upload": "2026-02-23T10:40:22.567074Z"
+    },
+    {
+      "name": "dill",
+      "version": "0.4.1",
+      "url": "https://pypi.org/pypi/dill/0.4.1/json",
+      "earliest_upload": "2026-01-19T02:36:55.663313Z"
+    },
+    {
+      "name": "diskcache",
+      "version": "5.6.3",
+      "url": "https://pypi.org/pypi/diskcache/5.6.3/json",
+      "earliest_upload": "2023-08-31T06:11:58.822453Z"
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "url": "https://pypi.org/pypi/distro/1.9.0/json",
+      "earliest_upload": "2023-12-24T09:54:30.421191Z"
+    },
+    {
+      "name": "dnspython",
+      "version": "2.8.0",
+      "url": "https://pypi.org/pypi/dnspython/2.8.0/json",
+      "earliest_upload": "2025-09-07T18:57:58.071496Z"
+    },
+    {
+      "name": "docstring-parser",
+      "version": "0.18.0",
+      "url": "https://pypi.org/pypi/docstring-parser/0.18.0/json",
+      "earliest_upload": "2026-04-14T04:09:18.638975Z"
+    },
+    {
+      "name": "einops",
+      "version": "0.8.2",
+      "url": "https://pypi.org/pypi/einops/0.8.2/json",
+      "earliest_upload": "2026-01-26T04:13:17.638853Z"
+    },
+    {
+      "name": "email-validator",
+      "version": "2.3.0",
+      "url": "https://pypi.org/pypi/email-validator/2.3.0/json",
+      "earliest_upload": "2025-08-26T13:09:05.858779Z"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.136.3",
+      "url": "https://pypi.org/pypi/fastapi/0.136.3/json",
+      "earliest_upload": "2026-05-23T18:53:15.192460Z"
+    },
+    {
+      "name": "fastapi-cli",
+      "version": "0.0.24",
+      "url": "https://pypi.org/pypi/fastapi-cli/0.0.24/json",
+      "earliest_upload": "2026-02-24T10:45:09.552502Z"
+    },
+    {
+      "name": "fastapi-cloud-cli",
+      "version": "0.19.0",
+      "url": "https://pypi.org/pypi/fastapi-cloud-cli/0.19.0/json",
+      "earliest_upload": "2026-06-01T08:24:02.437666Z"
+    },
+    {
+      "name": "fastar",
+      "version": "0.11.0",
+      "url": "https://pypi.org/pypi/fastar/0.11.0/json",
+      "earliest_upload": "2026-04-13T17:07:52.788957Z"
+    },
+    {
+      "name": "fastsafetensors",
+      "version": "0.3.2",
+      "url": "https://pypi.org/pypi/fastsafetensors/0.3.2/json",
+      "earliest_upload": "2026-05-22T05:39:26.768824Z"
+    },
+    {
+      "name": "filelock",
+      "version": "3.29.0",
+      "url": "https://pypi.org/pypi/filelock/3.29.0/json",
+      "earliest_upload": "2026-04-19T15:39:08.752445Z"
+    },
+    {
+      "name": "flashinfer-cubin",
+      "version": "0.6.11.post2",
+      "url": "https://pypi.org/pypi/flashinfer-cubin/0.6.11.post2/json",
+      "earliest_upload": "2026-05-14T04:57:41.355244Z"
+    },
+    {
+      "name": "flashinfer-python",
+      "version": "0.6.11.post2",
+      "url": "https://pypi.org/pypi/flashinfer-python/0.6.11.post2/json",
+      "earliest_upload": "2026-05-14T04:57:30.250802Z"
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "url": "https://pypi.org/pypi/frozenlist/1.8.0/json",
+      "earliest_upload": "2025-10-06T05:35:23.699793Z"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.4.0",
+      "url": "https://pypi.org/pypi/fsspec/2026.4.0/json",
+      "earliest_upload": "2026-04-29T20:42:36.842437Z"
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "url": "https://pypi.org/pypi/gguf/0.19.0/json",
+      "earliest_upload": "2026-05-06T13:04:02.588361Z"
+    },
+    {
+      "name": "googleapis-common-protos",
+      "version": "1.75.0",
+      "url": "https://pypi.org/pypi/googleapis-common-protos/1.75.0/json",
+      "earliest_upload": "2026-05-07T08:03:30.345006Z"
+    },
+    {
+      "name": "grpcio",
+      "version": "1.81.0",
+      "url": "https://pypi.org/pypi/grpcio/1.81.0/json",
+      "earliest_upload": "2026-06-01T05:54:04.541060Z"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "url": "https://pypi.org/pypi/h11/0.16.0/json",
+      "earliest_upload": "2025-04-24T03:35:24.344199Z"
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.5.0",
+      "url": "https://pypi.org/pypi/hf-xet/1.5.0/json",
+      "earliest_upload": "2026-05-06T06:17:38.412407Z"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "url": "https://pypi.org/pypi/httpcore/1.0.9/json",
+      "earliest_upload": "2025-04-24T22:06:20.566605Z"
+    },
+    {
+      "name": "httptools",
+      "version": "0.8.0",
+      "url": "https://pypi.org/pypi/httptools/0.8.0/json",
+      "earliest_upload": "2026-05-25T22:16:50.434730Z"
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "url": "https://pypi.org/pypi/httpx/0.28.1/json",
+      "earliest_upload": "2024-12-06T15:37:21.509172Z"
+    },
+    {
+      "name": "httpx-sse",
+      "version": "0.4.3",
+      "url": "https://pypi.org/pypi/httpx-sse/0.4.3/json",
+      "earliest_upload": "2025-10-10T21:48:21.158886Z"
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "1.17.0",
+      "url": "https://pypi.org/pypi/huggingface-hub/1.17.0/json",
+      "earliest_upload": "2026-05-28T15:12:11.441987Z"
+    },
+    {
+      "name": "humming-kernels",
+      "version": "0.1.2",
+      "url": "https://pypi.org/pypi/humming-kernels/0.1.2/json",
+      "earliest_upload": "2026-05-23T16:18:06.405347Z"
+    },
+    {
+      "name": "idna",
+      "version": "3.18",
+      "url": "https://pypi.org/pypi/idna/3.18/json",
+      "earliest_upload": "2026-06-02T14:34:06.319954Z"
+    },
+    {
+      "name": "ijson",
+      "version": "3.5.0",
+      "url": "https://pypi.org/pypi/ijson/3.5.0/json",
+      "earliest_upload": "2026-02-24T03:56:40.591647Z"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "url": "https://pypi.org/pypi/iniconfig/2.3.0/json",
+      "earliest_upload": "2025-10-18T21:55:41.639305Z"
+    },
+    {
+      "name": "interegular",
+      "version": "0.3.3",
+      "url": "https://pypi.org/pypi/interegular/0.3.3/json",
+      "earliest_upload": "2024-01-06T23:01:20.829985Z"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "url": "https://pypi.org/pypi/jinja2/3.1.6/json",
+      "earliest_upload": "2025-03-05T20:05:00.369721Z"
+    },
+    {
+      "name": "jiter",
+      "version": "0.15.0",
+      "url": "https://pypi.org/pypi/jiter/0.15.0/json",
+      "earliest_upload": "2026-05-19T10:06:51.944679Z"
+    },
+    {
+      "name": "jmespath",
+      "version": "1.1.0",
+      "url": "https://pypi.org/pypi/jmespath/1.1.0/json",
+      "earliest_upload": "2026-01-22T16:35:24.919874Z"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "url": "https://pypi.org/pypi/jsonschema/4.26.0/json",
+      "earliest_upload": "2026-01-07T13:41:05.306692Z"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "url": "https://pypi.org/pypi/jsonschema-specifications/2025.9.1/json",
+      "earliest_upload": "2025-09-08T01:34:57.871954Z"
+    },
+    {
+      "name": "lark",
+      "version": "1.2.2",
+      "url": "https://pypi.org/pypi/lark/1.2.2/json",
+      "earliest_upload": "2024-08-13T19:48:58.603221Z"
+    },
+    {
+      "name": "llguidance",
+      "version": "1.7.5",
+      "url": "https://pypi.org/pypi/llguidance/1.7.5/json",
+      "earliest_upload": "2026-04-29T19:10:44.519601Z"
+    },
+    {
+      "name": "llvmlite",
+      "version": "0.47.0",
+      "url": "https://pypi.org/pypi/llvmlite/0.47.0/json",
+      "earliest_upload": "2026-03-31T18:28:12.198715Z"
+    },
+    {
+      "name": "lm-format-enforcer",
+      "version": "0.11.3",
+      "url": "https://pypi.org/pypi/lm-format-enforcer/0.11.3/json",
+      "earliest_upload": "2025-08-24T19:37:46.325940Z"
+    },
+    {
+      "name": "loguru",
+      "version": "0.7.3",
+      "url": "https://pypi.org/pypi/loguru/0.7.3/json",
+      "earliest_upload": "2024-12-06T11:20:54.538869Z"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.2.0",
+      "url": "https://pypi.org/pypi/markdown-it-py/4.2.0/json",
+      "earliest_upload": "2026-05-07T12:08:27.182789Z"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.3",
+      "url": "https://pypi.org/pypi/markupsafe/3.0.3/json",
+      "earliest_upload": "2025-09-27T18:36:05.558229Z"
+    },
+    {
+      "name": "mcp",
+      "version": "1.27.2",
+      "url": "https://pypi.org/pypi/mcp/1.27.2/json",
+      "earliest_upload": "2026-05-29T17:16:02.442669Z"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "url": "https://pypi.org/pypi/mdurl/0.1.2/json",
+      "earliest_upload": "2022-08-14T12:40:09.779676Z"
+    },
+    {
+      "name": "mistral-common",
+      "version": "1.11.2",
+      "url": "https://pypi.org/pypi/mistral-common/1.11.2/json",
+      "earliest_upload": "2026-05-04T19:47:37.718663Z"
+    },
+    {
+      "name": "ml-dtypes",
+      "version": "0.5.4",
+      "url": "https://pypi.org/pypi/ml-dtypes/0.5.4/json",
+      "earliest_upload": "2025-11-17T22:31:31.367673Z"
+    },
+    {
+      "name": "model-hosting-container-standards",
+      "version": "0.1.15",
+      "url": "https://pypi.org/pypi/model-hosting-container-standards/0.1.15/json",
+      "earliest_upload": "2026-05-05T18:22:27.819372Z"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "url": "https://pypi.org/pypi/mpmath/1.3.0/json",
+      "earliest_upload": "2023-03-07T16:47:09.197171Z"
+    },
+    {
+      "name": "msgspec",
+      "version": "0.21.1",
+      "url": "https://pypi.org/pypi/msgspec/0.21.1/json",
+      "earliest_upload": "2026-04-12T21:43:45.062918Z"
+    },
+    {
+      "name": "multidict",
+      "version": "6.7.1",
+      "url": "https://pypi.org/pypi/multidict/6.7.1/json",
+      "earliest_upload": "2026-01-26T02:42:59.784906Z"
+    },
+    {
+      "name": "networkx",
+      "version": "3.6.1",
+      "url": "https://pypi.org/pypi/networkx/3.6.1/json",
+      "earliest_upload": "2025-12-08T17:02:38.159362Z"
+    },
+    {
+      "name": "ninja",
+      "version": "1.13.0",
+      "url": "https://pypi.org/pypi/ninja/1.13.0/json",
+      "earliest_upload": "2025-08-11T15:09:50.971151Z"
+    },
+    {
+      "name": "numba",
+      "version": "0.65.0",
+      "url": "https://pypi.org/pypi/numba/0.65.0/json",
+      "earliest_upload": "2026-04-01T03:51:17.325813Z"
+    },
+    {
+      "name": "numpy",
+      "version": "2.3.5",
+      "url": "https://pypi.org/pypi/numpy/2.3.5/json",
+      "earliest_upload": "2025-11-16T22:49:19.336288Z"
+    },
+    {
+      "name": "nvidia-cublas-cu12",
+      "version": "12.9.1.4",
+      "url": "https://pypi.org/pypi/nvidia-cublas-cu12/12.9.1.4/json",
+      "earliest_upload": "2025-06-05T20:04:16.902669Z"
+    },
+    {
+      "name": "nvidia-cuda-cccl-cu12",
+      "version": "12.9.27",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cccl-cu12/12.9.27/json",
+      "earliest_upload": "2025-05-01T19:32:04.802016Z"
+    },
+    {
+      "name": "nvidia-cuda-cupti-cu12",
+      "version": "12.9.79",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cupti-cu12/12.9.79/json",
+      "earliest_upload": "2025-06-05T20:01:01.385904Z"
+    },
+    {
+      "name": "nvidia-cuda-nvcc-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-nvcc-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:01:43.182390Z"
+    },
+    {
+      "name": "nvidia-cuda-nvrtc-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-nvrtc-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:02:29.754051Z"
+    },
+    {
+      "name": "nvidia-cuda-runtime-cu12",
+      "version": "12.9.79",
+      "url": "https://pypi.org/pypi/nvidia-cuda-runtime-cu12/12.9.79/json",
+      "earliest_upload": "2025-06-05T20:00:35.519546Z"
+    },
+    {
+      "name": "nvidia-cudnn-cu12",
+      "version": "9.17.1.4",
+      "url": "https://pypi.org/pypi/nvidia-cudnn-cu12/9.17.1.4/json",
+      "earliest_upload": "2025-12-22T16:42:08.800445Z"
+    },
+    {
+      "name": "nvidia-cudnn-frontend",
+      "version": "1.18.0",
+      "url": "https://pypi.org/pypi/nvidia-cudnn-frontend/1.18.0/json",
+      "earliest_upload": "2026-01-27T23:06:34.188712Z"
+    },
+    {
+      "name": "nvidia-cufft-cu12",
+      "version": "11.4.1.4",
+      "url": "https://pypi.org/pypi/nvidia-cufft-cu12/11.4.1.4/json",
+      "earliest_upload": "2025-06-05T20:05:27.889310Z"
+    },
+    {
+      "name": "nvidia-cufile-cu12",
+      "version": "1.14.1.1",
+      "url": "https://pypi.org/pypi/nvidia-cufile-cu12/1.14.1.1/json",
+      "earliest_upload": "2025-06-05T20:06:03.952545Z"
+    },
+    {
+      "name": "nvidia-curand-cu12",
+      "version": "10.3.10.19",
+      "url": "https://pypi.org/pypi/nvidia-curand-cu12/10.3.10.19/json",
+      "earliest_upload": "2025-05-01T19:39:13.595162Z"
+    },
+    {
+      "name": "nvidia-cusolver-cu12",
+      "version": "11.7.5.82",
+      "url": "https://pypi.org/pypi/nvidia-cusolver-cu12/11.7.5.82/json",
+      "earliest_upload": "2025-06-05T20:06:53.125147Z"
+    },
+    {
+      "name": "nvidia-cusparse-cu12",
+      "version": "12.5.10.65",
+      "url": "https://pypi.org/pypi/nvidia-cusparse-cu12/12.5.10.65/json",
+      "earliest_upload": "2025-06-05T20:07:42.501819Z"
+    },
+    {
+      "name": "nvidia-cusparselt-cu12",
+      "version": "0.7.1",
+      "url": "https://pypi.org/pypi/nvidia-cusparselt-cu12/0.7.1/json",
+      "earliest_upload": "2025-02-26T00:14:47.204539Z"
+    },
+    {
+      "name": "nvidia-cutlass-dsl",
+      "version": "4.5.2",
+      "url": "https://pypi.org/pypi/nvidia-cutlass-dsl/4.5.2/json",
+      "earliest_upload": "2026-05-25T03:38:56.364140Z"
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-base",
+      "version": "4.5.2",
+      "url": "https://pypi.org/pypi/nvidia-cutlass-dsl-libs-base/4.5.2/json",
+      "earliest_upload": "2026-05-25T03:46:33.526814Z"
+    },
+    {
+      "name": "nvidia-ml-py",
+      "version": "13.610.43",
+      "url": "https://pypi.org/pypi/nvidia-ml-py/13.610.43/json",
+      "earliest_upload": "2026-06-01T18:54:07.704099Z"
+    },
+    {
+      "name": "nvidia-nccl-cu12",
+      "version": "2.28.9",
+      "url": "https://pypi.org/pypi/nvidia-nccl-cu12/2.28.9/json",
+      "earliest_upload": "2025-11-18T05:49:16.094091Z"
+    },
+    {
+      "name": "nvidia-nvjitlink-cu12",
+      "version": "12.9.86",
+      "url": "https://pypi.org/pypi/nvidia-nvjitlink-cu12/12.9.86/json",
+      "earliest_upload": "2025-06-05T20:10:04.890374Z"
+    },
+    {
+      "name": "nvidia-nvshmem-cu12",
+      "version": "3.4.5",
+      "url": "https://pypi.org/pypi/nvidia-nvshmem-cu12/3.4.5/json",
+      "earliest_upload": "2025-09-06T00:32:05.589455Z"
+    },
+    {
+      "name": "nvidia-nvtx-cu12",
+      "version": "12.9.79",
+      "url": "https://pypi.org/pypi/nvidia-nvtx-cu12/12.9.79/json",
+      "earliest_upload": "2025-06-05T20:02:51.838692Z"
+    },
+    {
+      "name": "openai",
+      "version": "2.40.0",
+      "url": "https://pypi.org/pypi/openai/2.40.0/json",
+      "earliest_upload": "2026-06-01T21:48:21.462579Z"
+    },
+    {
+      "name": "openai-harmony",
+      "version": "0.0.8",
+      "url": "https://pypi.org/pypi/openai-harmony/0.0.8/json",
+      "earliest_upload": "2025-11-05T19:06:48.170152Z"
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "4.13.0.92",
+      "url": "https://pypi.org/pypi/opencv-python-headless/4.13.0.92/json",
+      "earliest_upload": "2026-02-05T07:01:35.187941Z"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-api/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:28.822320Z"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-exporter-otlp/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:31.261664Z"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-common",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-exporter-otlp-proto-common/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:33.387712Z"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-grpc",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-exporter-otlp-proto-grpc/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:34.278203Z"
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-http",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-exporter-otlp-proto-http/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:35.277426Z"
+    },
+    {
+      "name": "opentelemetry-proto",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-proto/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:44.867552Z"
+    },
+    {
+      "name": "opentelemetry-sdk",
+      "version": "1.42.1",
+      "url": "https://pypi.org/pypi/opentelemetry-sdk/1.42.1/json",
+      "earliest_upload": "2026-05-21T16:32:45.894914Z"
+    },
+    {
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.63b1",
+      "url": "https://pypi.org/pypi/opentelemetry-semantic-conventions/0.63b1/json",
+      "earliest_upload": "2026-05-21T16:32:47.016301Z"
+    },
+    {
+      "name": "opentelemetry-semantic-conventions-ai",
+      "version": "0.5.1",
+      "url": "https://pypi.org/pypi/opentelemetry-semantic-conventions-ai/0.5.1/json",
+      "earliest_upload": "2026-03-26T14:20:37.108620Z"
+    },
+    {
+      "name": "outlines-core",
+      "version": "0.2.14",
+      "url": "https://pypi.org/pypi/outlines-core/0.2.14/json",
+      "earliest_upload": "2026-01-09T15:58:07.323443Z"
+    },
+    {
+      "name": "packaging",
+      "version": "26.2",
+      "url": "https://pypi.org/pypi/packaging/26.2/json",
+      "earliest_upload": "2026-04-24T20:15:22.081511Z"
+    },
+    {
+      "name": "partial-json-parser",
+      "version": "0.2.1.1.post7",
+      "url": "https://pypi.org/pypi/partial-json-parser/0.2.1.1.post7/json",
+      "earliest_upload": "2025-11-17T07:27:40.457273Z"
+    },
+    {
+      "name": "pillow",
+      "version": "12.2.0",
+      "url": "https://pypi.org/pypi/pillow/12.2.0/json",
+      "earliest_upload": "2026-04-01T14:42:15.402392Z"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "url": "https://pypi.org/pypi/pluggy/1.6.0/json",
+      "earliest_upload": "2025-05-15T12:30:06.134003Z"
+    },
+    {
+      "name": "prometheus-client",
+      "version": "0.25.0",
+      "url": "https://pypi.org/pypi/prometheus-client/0.25.0/json",
+      "earliest_upload": "2026-04-09T19:53:41.324097Z"
+    },
+    {
+      "name": "prometheus-fastapi-instrumentator",
+      "version": "8.0.0",
+      "url": "https://pypi.org/pypi/prometheus-fastapi-instrumentator/8.0.0/json",
+      "earliest_upload": "2026-05-29T13:04:43.327629Z"
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.2",
+      "url": "https://pypi.org/pypi/propcache/0.5.2/json",
+      "earliest_upload": "2026-05-08T20:59:15.597140Z"
+    },
+    {
+      "name": "protobuf",
+      "version": "6.33.6",
+      "url": "https://pypi.org/pypi/protobuf/6.33.6/json",
+      "earliest_upload": "2026-03-18T19:04:48.373493Z"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "url": "https://pypi.org/pypi/psutil/7.2.2/json",
+      "earliest_upload": "2026-01-28T18:14:54.428400Z"
+    },
+    {
+      "name": "py-cpuinfo",
+      "version": "9.0.0",
+      "url": "https://pypi.org/pypi/py-cpuinfo/9.0.0/json",
+      "earliest_upload": "2022-10-25T20:38:06.303382Z"
+    },
+    {
+      "name": "pybase64",
+      "version": "1.4.3",
+      "url": "https://pypi.org/pypi/pybase64/1.4.3/json",
+      "earliest_upload": "2025-12-06T13:22:27.396884Z"
+    },
+    {
+      "name": "pycountry",
+      "version": "26.2.16",
+      "url": "https://pypi.org/pypi/pycountry/26.2.16/json",
+      "earliest_upload": "2026-02-17T03:42:49.777019Z"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.0",
+      "url": "https://pypi.org/pypi/pycparser/3.0/json",
+      "earliest_upload": "2026-01-21T14:26:50.693739Z"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.13.4",
+      "url": "https://pypi.org/pypi/pydantic/2.13.4/json",
+      "earliest_upload": "2026-05-06T13:43:02.641507Z"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.46.4",
+      "url": "https://pypi.org/pypi/pydantic-core/2.46.4/json",
+      "earliest_upload": "2026-05-06T13:36:51.018903Z"
+    },
+    {
+      "name": "pydantic-extra-types",
+      "version": "2.11.1",
+      "url": "https://pypi.org/pypi/pydantic-extra-types/2.11.1/json",
+      "earliest_upload": "2026-03-16T08:08:02.533826Z"
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.14.1",
+      "url": "https://pypi.org/pypi/pydantic-settings/2.14.1/json",
+      "earliest_upload": "2026-05-08T13:40:04.958540Z"
+    },
+    {
+      "name": "pyelftools",
+      "version": "0.33",
+      "url": "https://pypi.org/pypi/pyelftools/0.33/json",
+      "earliest_upload": "2026-05-29T12:56:20.587302Z"
+    },
+    {
+      "name": "pygments",
+      "version": "2.20.0",
+      "url": "https://pypi.org/pypi/pygments/2.20.0/json",
+      "earliest_upload": "2026-03-29T13:29:30.038266Z"
+    },
+    {
+      "name": "pyjwt",
+      "version": "2.13.0",
+      "url": "https://pypi.org/pypi/pyjwt/2.13.0/json",
+      "earliest_upload": "2026-05-21T19:54:35.362086Z"
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.3",
+      "url": "https://pypi.org/pypi/pytest/9.0.3/json",
+      "earliest_upload": "2026-04-07T17:16:16.130051Z"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.2",
+      "url": "https://pypi.org/pypi/python-dotenv/1.2.2/json",
+      "earliest_upload": "2026-03-01T16:00:25.090725Z"
+    },
+    {
+      "name": "python-json-logger",
+      "version": "4.1.0",
+      "url": "https://pypi.org/pypi/python-json-logger/4.1.0/json",
+      "earliest_upload": "2026-03-29T04:39:55.266869Z"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.30",
+      "url": "https://pypi.org/pypi/python-multipart/0.0.30/json",
+      "earliest_upload": "2026-05-31T19:24:53.814166Z"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "url": "https://pypi.org/pypi/pyyaml/6.0.3/json",
+      "earliest_upload": "2025-09-25T21:31:46.040932Z"
+    },
+    {
+      "name": "pyzmq",
+      "version": "27.1.0",
+      "url": "https://pypi.org/pypi/pyzmq/27.1.0/json",
+      "earliest_upload": "2025-09-08T23:07:26.274469Z"
+    },
+    {
+      "name": "quack-kernels",
+      "version": "0.5.0",
+      "url": "https://pypi.org/pypi/quack-kernels/0.5.0/json",
+      "earliest_upload": "2026-05-29T05:00:24.679039Z"
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "url": "https://pypi.org/pypi/referencing/0.37.0/json",
+      "earliest_upload": "2025-10-13T15:30:47.625937Z"
+    },
+    {
+      "name": "regex",
+      "version": "2026.5.9",
+      "url": "https://pypi.org/pypi/regex/2026.5.9/json",
+      "earliest_upload": "2026-05-09T23:11:29.374775Z"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "url": "https://pypi.org/pypi/requests/2.34.2/json",
+      "earliest_upload": "2026-05-14T19:25:26.443000Z"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "url": "https://pypi.org/pypi/rich/15.0.0/json",
+      "earliest_upload": "2026-04-12T08:24:00.750018Z"
+    },
+    {
+      "name": "rich-toolkit",
+      "version": "0.19.10",
+      "url": "https://pypi.org/pypi/rich-toolkit/0.19.10/json",
+      "earliest_upload": "2026-05-21T10:11:42.397486Z"
+    },
+    {
+      "name": "rignore",
+      "version": "0.7.6",
+      "url": "https://pypi.org/pypi/rignore/0.7.6/json",
+      "earliest_upload": "2025-11-05T20:40:48.940469Z"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.5.1",
+      "url": "https://pypi.org/pypi/rpds-py/2026.5.1/json",
+      "earliest_upload": "2026-05-28T11:58:50.780023Z"
+    },
+    {
+      "name": "safetensors",
+      "version": "0.7.0",
+      "url": "https://pypi.org/pypi/safetensors/0.7.0/json",
+      "earliest_upload": "2025-11-19T15:18:09.790508Z"
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.1",
+      "url": "https://pypi.org/pypi/sentencepiece/0.2.1/json",
+      "earliest_upload": "2025-08-12T06:58:59.807765Z"
+    },
+    {
+      "name": "sentry-sdk",
+      "version": "2.61.1",
+      "url": "https://pypi.org/pypi/sentry-sdk/2.61.1/json",
+      "earliest_upload": "2026-06-01T07:24:17.027962Z"
+    },
+    {
+      "name": "setproctitle",
+      "version": "1.3.7",
+      "url": "https://pypi.org/pypi/setproctitle/1.3.7/json",
+      "earliest_upload": "2025-09-05T12:49:07.732772Z"
+    },
+    {
+      "name": "setuptools",
+      "version": "80.10.2",
+      "url": "https://pypi.org/pypi/setuptools/80.10.2/json",
+      "earliest_upload": "2026-01-25T22:38:15.216865Z"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "url": "https://pypi.org/pypi/shellingham/1.5.4/json",
+      "earliest_upload": "2023-10-24T04:13:38.866125Z"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "url": "https://pypi.org/pypi/six/1.17.0/json",
+      "earliest_upload": "2024-12-04T17:35:26.475808Z"
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "url": "https://pypi.org/pypi/sniffio/1.3.1/json",
+      "earliest_upload": "2024-02-25T23:20:01.196159Z"
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.4.4",
+      "url": "https://pypi.org/pypi/sse-starlette/3.4.4/json",
+      "earliest_upload": "2026-05-12T17:37:15.601225Z"
+    },
+    {
+      "name": "starlette",
+      "version": "1.2.1",
+      "url": "https://pypi.org/pypi/starlette/1.2.1/json",
+      "earliest_upload": "2026-05-31T01:07:50.090167Z"
+    },
+    {
+      "name": "supervisor",
+      "version": "4.3.0",
+      "url": "https://pypi.org/pypi/supervisor/4.3.0/json",
+      "earliest_upload": "2025-08-23T18:25:00.767179Z"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "url": "https://pypi.org/pypi/sympy/1.14.0/json",
+      "earliest_upload": "2025-04-27T18:04:59.103806Z"
+    },
+    {
+      "name": "tabulate",
+      "version": "0.10.0",
+      "url": "https://pypi.org/pypi/tabulate/0.10.0/json",
+      "earliest_upload": "2026-03-04T18:55:31.284751Z"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.13.0",
+      "url": "https://pypi.org/pypi/tiktoken/0.13.0/json",
+      "earliest_upload": "2026-05-15T04:50:11.229746Z"
+    },
+    {
+      "name": "tilelang",
+      "version": "0.1.9",
+      "url": "https://pypi.org/pypi/tilelang/0.1.9/json",
+      "earliest_upload": "2026-04-22T09:14:39.366735Z"
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "url": "https://pypi.org/pypi/tokenizers/0.22.2/json",
+      "earliest_upload": "2026-01-05T10:40:32.165378Z"
+    },
+    {
+      "name": "tokenspeed-mla",
+      "version": "0.1.2",
+      "url": "https://pypi.org/pypi/tokenspeed-mla/0.1.2/json",
+      "earliest_upload": "2026-05-13T03:30:54.486286Z"
+    },
+    {
+      "name": "tokenspeed-triton",
+      "version": "3.7.10.post20260531",
+      "url": "https://pypi.org/pypi/tokenspeed-triton/3.7.10.post20260531/json",
+      "earliest_upload": "2026-05-31T01:28:48.605196Z"
+    },
+    {
+      "name": "torch",
+      "version": "2.11.0",
+      "url": "https://pypi.org/pypi/torch/2.11.0/json",
+      "earliest_upload": "2026-03-23T18:07:18.974569Z"
+    },
+    {
+      "name": "torch-c-dlpack-ext",
+      "version": "0.1.5",
+      "url": "https://pypi.org/pypi/torch-c-dlpack-ext/0.1.5/json",
+      "earliest_upload": "2026-01-12T11:24:31.817862Z"
+    },
+    {
+      "name": "torchaudio",
+      "version": "2.11.0",
+      "url": "https://pypi.org/pypi/torchaudio/2.11.0/json",
+      "earliest_upload": "2026-03-23T18:13:15.703348Z"
+    },
+    {
+      "name": "torchvision",
+      "version": "0.26.0",
+      "url": "https://pypi.org/pypi/torchvision/0.26.0/json",
+      "earliest_upload": "2026-03-23T18:12:20.301604Z"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.67.3",
+      "url": "https://pypi.org/pypi/tqdm/4.67.3/json",
+      "earliest_upload": "2026-02-03T17:35:50.982136Z"
+    },
+    {
+      "name": "transformers",
+      "version": "5.9.0",
+      "url": "https://pypi.org/pypi/transformers/5.9.0/json",
+      "earliest_upload": "2026-05-20T14:50:45.337519Z"
+    },
+    {
+      "name": "triton",
+      "version": "3.6.0",
+      "url": "https://pypi.org/pypi/triton/3.6.0/json",
+      "earliest_upload": "2026-01-20T16:00:29.272045Z"
+    },
+    {
+      "name": "typer",
+      "version": "0.25.1",
+      "url": "https://pypi.org/pypi/typer/0.25.1/json",
+      "earliest_upload": "2026-04-30T19:32:16.964060Z"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.15.0",
+      "url": "https://pypi.org/pypi/typing-extensions/4.15.0/json",
+      "earliest_upload": "2025-08-25T13:49:24.860024Z"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.2",
+      "url": "https://pypi.org/pypi/typing-inspection/0.4.2/json",
+      "earliest_upload": "2025-10-01T02:14:40.154613Z"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.7.0",
+      "url": "https://pypi.org/pypi/urllib3/2.7.0/json",
+      "earliest_upload": "2026-05-07T16:13:17.151740Z"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.48.0",
+      "url": "https://pypi.org/pypi/uvicorn/0.48.0/json",
+      "earliest_upload": "2026-05-24T12:08:40.258553Z"
+    },
+    {
+      "name": "uvloop",
+      "version": "0.22.1",
+      "url": "https://pypi.org/pypi/uvloop/0.22.1/json",
+      "earliest_upload": "2025-10-16T22:16:11.430849Z"
+    },
+    {
+      "name": "watchfiles",
+      "version": "1.2.0",
+      "url": "https://pypi.org/pypi/watchfiles/1.2.0/json",
+      "earliest_upload": "2026-05-18T04:30:05.440008Z"
+    },
+    {
+      "name": "websockets",
+      "version": "16.0",
+      "url": "https://pypi.org/pypi/websockets/16.0/json",
+      "earliest_upload": "2026-01-10T09:22:21.280709Z"
+    },
+    {
+      "name": "xgrammar",
+      "version": "0.2.1",
+      "url": "https://pypi.org/pypi/xgrammar/0.2.1/json",
+      "earliest_upload": "2026-05-17T21:37:04.210655Z"
+    },
+    {
+      "name": "yarl",
+      "version": "1.24.2",
+      "url": "https://pypi.org/pypi/yarl/1.24.2/json",
+      "earliest_upload": "2026-05-19T21:27:47.564150Z"
+    },
+    {
+      "name": "z3-solver",
+      "version": "4.15.4.0",
+      "url": "https://pypi.org/pypi/z3-solver/4.15.4.0/json",
+      "earliest_upload": "2025-10-29T18:11:46.233386Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "a15ed872faded686321fe673490f185ff039cf52d5b11c364db203a64993c138"
+  }
+}

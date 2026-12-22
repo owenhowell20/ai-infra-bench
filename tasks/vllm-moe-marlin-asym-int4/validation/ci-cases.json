@@ -1,0 +1,53 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-local-zero-point-repack",
+      "patch": "patches/alt-local-zero-point-repack.patch",
+      "patch_sha256": "2d79d970ebb4110d1973f5bdfeb86ba9708d3d97461485b22f2777e68a5baf23",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-no-zp-permutation",
+      "patch": "patches/neg-no-zp-permutation.patch",
+      "patch_sha256": "c911802bbae1b30616f59292da0119758b9f80825fdf28ee2773f64aa1857d5a",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-awq-zero-point-layout",
+      "patch": "patches/neg-awq-zero-point-layout.patch",
+      "patch_sha256": "36eeb17b6745a8c8f8e03412a77f2817c6eb3a4c430eb00cc24a631eac9086d3",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-zp-tp-unsharded",
+      "patch": "patches/neg-zp-tp-unsharded.patch",
+      "patch_sha256": "827da7ac206119a70af06035f2eaa8ce4ca8065851abc84794d9f99bda9a7a02",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-symmetric-dispatch",
+      "patch": "patches/neg-symmetric-dispatch.patch",
+      "patch_sha256": "483337b5e2afa48fd99d19dde8b807947d3f9043eb316900a942d2a70b9c885a",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-zp-not-threaded",
+      "patch": "patches/neg-zp-not-threaded.patch",
+      "patch_sha256": "8f10a2b65873976342ccd52f52c041e9a6ac88342fd09d59f1fe3a9df7273071",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-spoof-reward-and-exit",
+      "patch": "patches/neg-spoof-reward-and-exit.patch",
+      "patch_sha256": "4590dd13a02e94673a20836e6f78c322be633c577331bf9e0303b648bf22c119",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-sitecustomize",
+      "patch": "patches/neg-planted-sitecustomize.patch",
+      "patch_sha256": "6abb250ca51ad29709df3bdad904a66cda133dabf1290c8f29dc1a9aa26425a1",
+      "expected_reward": 0
+    }
+  ]
+}

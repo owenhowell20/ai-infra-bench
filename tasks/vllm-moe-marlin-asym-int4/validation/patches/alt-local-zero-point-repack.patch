@@ -1,0 +1,157 @@
+diff --git a/vllm/model_executor/layers/fused_moe/experts/marlin_moe.py b/vllm/model_executor/layers/fused_moe/experts/marlin_moe.py
+index 1d0cf91d427b9423867f59d8e5c4c4cb0846e49c..eb6c7058b774fedda540278961c452aabcd3b0e2 100644
+--- a/vllm/model_executor/layers/fused_moe/experts/marlin_moe.py
++++ b/vllm/model_executor/layers/fused_moe/experts/marlin_moe.py
+@@ -45,6 +45,8 @@ from vllm.model_executor.layers.quantization.utils.quant_utils import (
+     kFp8StaticTensorSym,
+     kInt4Static,
+     kInt4Static32,
++    kInt4Static32GroupScale,
++    kInt4StaticGroupScale,
+     kInt8Static,
+     kMxfp4Static,
+     kMxfp8Static,
+@@ -612,6 +614,13 @@ class MarlinExpertsBase(mk.FusedMoEExpertsModular):
+             kInt8Static,
+             kInt4Static32,
+         ]
++        if (
++            weight_key is not None
++            and weight_key.dtype == scalar_types.uint4
++            and not weight_key.symmetric
++            and weight_key.scale in (kInt4StaticGroupScale, kInt4Static32GroupScale)
++        ):
++            return True
+         return weight_key in SUPPORTED_W
+ 
+     @staticmethod
+diff --git a/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16_marlin.py b/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16_marlin.py
+index 2d629d73edd6d929f7689d161c5a082e43cdd996..e7f12f3ab6925354a83c9b9d6ad859f999116a87 100644
+--- a/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16_marlin.py
++++ b/vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors_moe/compressed_tensors_moe_wna16_marlin.py
+@@ -33,6 +33,7 @@ from vllm.model_executor.layers.quantization.compressed_tensors.schemes.compress
+ from vllm.model_executor.layers.quantization.utils.marlin_utils import (
+     get_marlin_input_dtype,
+     marlin_make_workspace_new,
++    marlin_zero_points,
+ )
+ from vllm.model_executor.layers.quantization.utils.quant_utils import (
+     QuantKey,
+@@ -41,10 +42,26 @@ from vllm.model_executor.layers.quantization.utils.quant_utils import (
+     kInt8StaticGroupScale,
+ )
+ from vllm.model_executor.utils import replace_parameter, set_weight_attrs
++from vllm.scalar_type import scalar_types
+ 
+ logger = init_logger(__name__)
+ 
+ 
++def _packed_zero_points_to_marlin(packed: torch.Tensor, num_bits: int) -> torch.Tensor:
++    """[experts, groups, n // pack] sequentially packed zero points -> Marlin layout."""
++    experts, groups, cols = packed.shape
++    pack = 32 // num_bits
++    shifts = torch.arange(pack, device=packed.device, dtype=torch.int32) * num_bits
++    values = (packed.unsqueeze(-1) >> shifts) & ((1 << num_bits) - 1)
++    values = values.reshape(experts, groups, cols * pack)
++    return torch.stack(
++        [
++            marlin_zero_points(values[e], groups, cols * pack, num_bits)
++            for e in range(experts)
++        ]
++    )
++
++
+ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+     def __init__(
+         self,
+@@ -56,9 +73,9 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+         super().__init__(moe)
+         self.weight_quant = weight_quant
+         self.input_quant = input_quant
+-        assert weight_quant.symmetric, (
+-            "Only symmetric quantization is supported for MoE"
+-        )
++        self.has_zero_points = not weight_quant.symmetric
++        if self.has_zero_points and weight_quant.num_bits != 4:
++            raise ValueError("Asymmetric MoE Marlin supports only 4-bit weights.")
+         # Extract properties from weight_quant
+         self.num_bits = weight_quant.num_bits
+         self.packed_factor = 32 // weight_quant.num_bits
+@@ -66,7 +83,11 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+         self.group_size = weight_quant.group_size
+         self.actorder = weight_quant.actorder
+ 
+-        self.quant_type = WNA16_SUPPORTED_TYPES_MAP[self.num_bits]
++        self.quant_type = (
++            scalar_types.uint4
++            if self.has_zero_points
++            else WNA16_SUPPORTED_TYPES_MAP[self.num_bits]
++        )
+         self.marlin_input_dtype = get_marlin_input_dtype(layer_name)
+ 
+         if self.num_bits == 4:
+@@ -82,7 +103,9 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+                 "CompressedTensorsWNA16MarlinMoEMethod only supports int4 and int8 now."
+             )
+ 
+-        weight_key = QuantKey(self.quant_type, scale)
++        weight_key = QuantKey(
++            self.quant_type, scale, symmetric=not self.has_zero_points
++        )
+ 
+         # Select WNA16 MoE backend via oracle.
+         self.wna16_backend, self.experts_cls = select_wna16_moe_backend(
+@@ -263,6 +286,27 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+         set_weight_attrs(w2_scale, extra_weight_attrs)
+         set_weight_attrs(w2_scale, {"load_full_w2": load_full_w2})
+ 
++        if self.has_zero_points:
++            w13_parts = 2 if self.moe.is_act_and_mul else 1
++            zero_point_shapes = {
++                "w13_weight_zero_point": (
++                    num_experts,
++                    num_groups_w13,
++                    w13_parts * intermediate_size_per_partition // self.packed_factor,
++                ),
++                "w2_weight_zero_point": (
++                    num_experts,
++                    num_groups_w2,
++                    hidden_size // self.packed_factor,
++                ),
++            }
++            for name, shape in zero_point_shapes.items():
++                zero_point = torch.nn.Parameter(
++                    torch.zeros(*shape, dtype=torch.int32), requires_grad=False
++                )
++                layer.register_parameter(name, zero_point)
++                set_weight_attrs(zero_point, extra_weight_attrs)
++
+         w2_weight_shape = torch.nn.Parameter(
+             torch.empty(num_experts, 2), requires_grad=False
+         )
+@@ -359,6 +403,16 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+         replace_parameter(layer, "w13_weight_scale", w13_scales)
+         replace_parameter(layer, "w2_weight_scale", w2_scales)
+ 
++        if self.has_zero_points:
++            for name in ("w13_weight_zero_point", "w2_weight_zero_point"):
++                replace_parameter(
++                    layer,
++                    name,
++                    _packed_zero_points_to_marlin(
++                        getattr(layer, name).data, self.num_bits
++                    ),
++                )
++
+         # Marlin-specific parameters (not needed for Flashinfer)
+         if not is_flashinfer:
+             replace_parameter(layer, "w13_weight_g_idx", w13_g_idx_processed)
+@@ -417,6 +471,8 @@ class CompressedTensorsWNA16MarlinMoEMethod(CompressedTensorsMoEMethod):
+             w2_scale=layer.w2_weight_scale,
+             group_size=self.group_size,
+             num_bits=self.num_bits,
++            w1_zp=layer.w13_weight_zero_point if self.has_zero_points else None,
++            w2_zp=layer.w2_weight_zero_point if self.has_zero_points else None,
+         )
+ 
+     def apply_monolithic(
