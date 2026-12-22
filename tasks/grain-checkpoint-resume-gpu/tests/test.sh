@@ -154,7 +154,7 @@ stop_agent || cleanup_rc=$?
 if [ "$cleanup_rc" -eq 0 ]; then
   # Trusted Python runs isolated (-I) and never imports Grain: candidate code runs only in the harness,
   # as the unprivileged nobody user, against a read-only snapshot of /workspace/grain.
-  # GPU run: real devices instead of simulated CPU devices (see README-gpu-validation.md).
+  # GPU run: real devices instead of simulated CPU devices.
   GRAIN_VERIFIER_EXPECT_BACKEND=gpu GRAIN_VERIFIER_CPU_DEVICES=0 GRAIN_VERIFIER_TRAIN_DEVICES=4 \
   GRAIN_VERIFIER_GPUS_PER_PROCESS=2 \
   GRAIN_VERIFIER_EXTRA_ENV='{"XLA_PYTHON_CLIENT_PREALLOCATE": "false", "NCCL_SOCKET_IFNAME": "lo", "NCCL_IB_DISABLE": "1"}' \
