@@ -19,7 +19,7 @@ single-file patch, the same profile as PR #156, which was closed as "too easy".
 | `transformers-fsdp-train-parity` (+`-gpu`) | huggingface/transformers | `3117d533fd` | 12 | OK / missing image-manifest | yes | first attempt **errored** (Base: no reward file; Oracle: cancelled) |
 | `accelerate-fsdp-reshard-resume` (+`-gpu`) | huggingface/accelerate (PR #3904 referenced) | `a89f2018e9` | 10 | OK / missing `validation/ci-cases.json` | yes | not run |
 | `verl-fsdp-merged-lora-sync` (+`-gpu`) | verl-project/verl | `d45a68d588` | 11 | OK / OK (placeholder image_id) | yes | not run* |
-| `pytorch-pipeline-zero-bubble-grads` (+`-gpu`) | pytorch/pytorch (pipelining) | `58a8f5918a` | 9 | missing image-manifest / missing image-manifest | yes | not run |
+| `pytorch-pipeline-zero-bubble-grads` (+`-gpu`) | pytorch/pytorch PR #181365 (fix `691662d340`) | `58a8f5918a` | 11 | OK / needs built image | yes | **CPU: all 11 cases pass real Harbor** (oracle 3×); GPU not yet run. Final branch: `feature/pipeline-schedule` (9647d3f) |
 | `pytorch-cp-ring-attention-lengths` (+`-gpu`) | pytorch/pytorch (context parallel) | `46d55d7916` | 10 | missing image-manifest / stale image hash | yes | not run |
 | `tokamax-masked-attention-rows` (CPU only; GPU twin not written yet) | openxla/tokamax commit `11de8718b1` (no PR number; copybara) | `b248938b64` | 11 | OK / — | — | not run; direct local run of the verifier: base 20/24 fail, oracle + alternative 0 fail, each negative fails 10–22 |
 

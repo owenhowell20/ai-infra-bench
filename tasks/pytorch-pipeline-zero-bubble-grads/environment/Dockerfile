@@ -27,7 +27,8 @@ RUN set -eux; \
     sp="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"; \
     rm -rf "$sp/torch/distributed/pipelining"; \
     ln -s /workspace/pytorch/torch/distributed/pipelining "$sp/torch/distributed/pipelining"; \
-    PYTHONDONTWRITEBYTECODE=1 python -B -c 'import os, torch, torch.distributed.pipelining as p; assert os.path.realpath(p.__file__) == "/workspace/pytorch/torch/distributed/pipelining/__init__.py", p.__file__'; \
+    cd / && python -I -B -c 'import os, torch, torch.distributed.pipelining as p; assert os.path.realpath(p.__file__) == "/workspace/pytorch/torch/distributed/pipelining/__init__.py", p.__file__'; \
+    cd /workspace/pytorch; \
     test -z "$(git status --porcelain --ignored -- torch/distributed/pipelining)"; \
     chown -R root:root "$sp"; \
     chmod -R go-w "$sp"; \

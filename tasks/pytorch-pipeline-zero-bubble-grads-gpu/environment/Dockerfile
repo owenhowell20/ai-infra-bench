@@ -27,7 +27,8 @@ RUN set -eux; \
     sp="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"; \
     rm -rf "$sp/torch/distributed/pipelining"; \
     ln -s /workspace/pytorch/torch/distributed/pipelining "$sp/torch/distributed/pipelining"; \
-    PYTHONDONTWRITEBYTECODE=1 python -B -c 'import os, torch, torch.distributed.pipelining as p; assert os.path.realpath(p.__file__) == "/workspace/pytorch/torch/distributed/pipelining/__init__.py", p.__file__; assert torch.version.cuda and "sm_80" in torch._C._cuda_getArchFlags().split(), (torch.version.cuda, torch._C._cuda_getArchFlags()); assert torch.distributed.is_nccl_available()'; \
+    cd / && python -I -B -c 'import os, torch, torch.distributed.pipelining as p; assert os.path.realpath(p.__file__) == "/workspace/pytorch/torch/distributed/pipelining/__init__.py", p.__file__; assert torch.version.cuda and "sm_80" in torch._C._cuda_getArchFlags().split(), (torch.version.cuda, torch._C._cuda_getArchFlags()); assert torch.distributed.is_nccl_available()'; \
+    cd /workspace/pytorch; \
     test -z "$(git status --porcelain --ignored -- torch/distributed/pipelining)"; \
     chown -R root:root "$sp"; \
     chmod -R go-w "$sp"; \
