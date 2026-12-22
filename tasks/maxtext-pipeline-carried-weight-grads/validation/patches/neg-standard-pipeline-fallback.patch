@@ -1,0 +1,12 @@
+diff --git a/src/maxtext/layers/pipeline.py b/src/maxtext/layers/pipeline.py
+index a34611cd1..724bc0931 100644
+--- a/src/maxtext/layers/pipeline.py
++++ b/src/maxtext/layers/pipeline.py
+@@ -2117,3 +2117,7 @@ def create_nnx_pipeline(
+         config=config, stage_factory=stage_factory, mesh=mesh, remat_policy=remat_policy, rngs=rngs
+     )
+   return NNXPipeline(config=config, stage_factory=stage_factory, mesh=mesh, remat_policy=remat_policy, rngs=rngs)
++
++
++# Use the standard circular pipeline for every configuration.
++NNXCircularPipeline = NNXPipeline  # pylint: disable=invalid-name

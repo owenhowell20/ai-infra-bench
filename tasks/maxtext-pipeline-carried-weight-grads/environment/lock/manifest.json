@@ -1,0 +1,570 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "AI-Hypercomputer/maxtext",
+  "base_commit": "2d2a37591b2b4c9d4116171112513f86c253d77d",
+  "dependency_cutoff": "2026-10-23T05:18:31Z",
+  "dependency_cutoff_overrides": [],
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "index_strategy": "first-index",
+  "inputs": [
+    "jax==0.11.1",
+    "jaxlib==0.11.1",
+    "absl-py>=2.5.0",
+    "aqtp>=0.9.0",
+    "drjax>=0.2.1",
+    "flax>=0.12.10",
+    "grain>=0.2.18",
+    "huggingface-hub>=2.2.0",
+    "jaxtyping>=0.3.11",
+    "jinja2>=3.1.6",
+    "ml-collections>=1.1.0",
+    "numpy>=2.1.3",
+    "omegaconf>=2.4.0",
+    "optax>=0.2.8",
+    "orbax-checkpoint>=0.12.8",
+    "pathwaysutils>=0.1.13",
+    "pillow>=12.3.0",
+    "pydantic>=2.14.1",
+    "pytest>=9.1.1",
+    "pyyaml>=6.0.3",
+    "qwix>=0.1.8",
+    "sentencepiece>=0.2.2",
+    "sympy>=1.12",
+    "tensorstore>=0.1.85",
+    "tiktoken>=0.14.0",
+    "tokamax==0.0.12",
+    "transformers>=5.20.2"
+  ],
+  "source_dependencies": {},
+  "command": "uv pip compile in.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-10-23T05:18:31Z --index-strategy first-index --generate-hashes --output-file requirements.txt",
+  "packages": [
+    {
+      "name": "absl-py",
+      "version": "2.5.1",
+      "url": "https://pypi.org/pypi/absl-py/2.5.1/json",
+      "earliest_upload": "2026-10-09T08:38:56.629611Z"
+    },
+    {
+      "name": "aiofiles",
+      "version": "25.1.0",
+      "url": "https://pypi.org/pypi/aiofiles/25.1.0/json",
+      "earliest_upload": "2025-10-09T20:51:03.174611Z"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "url": "https://pypi.org/pypi/annotated-doc/0.0.5/json",
+      "earliest_upload": "2026-07-28T13:50:57.239109Z"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "url": "https://pypi.org/pypi/annotated-types/0.8.0/json",
+      "earliest_upload": "2026-07-23T20:16:12.938651Z"
+    },
+    {
+      "name": "anyio",
+      "version": "4.15.1",
+      "url": "https://pypi.org/pypi/anyio/4.15.1/json",
+      "earliest_upload": "2026-09-05T10:42:37.923487Z"
+    },
+    {
+      "name": "aqtp",
+      "version": "0.9.0",
+      "url": "https://pypi.org/pypi/aqtp/0.9.0/json",
+      "earliest_upload": "2025-08-01T17:54:57.762998Z"
+    },
+    {
+      "name": "array-record",
+      "version": "0.8.6",
+      "url": "https://pypi.org/pypi/array-record/0.8.6/json",
+      "earliest_upload": "2026-10-20T22:17:33.929328Z"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.10.19",
+      "url": "https://pypi.org/pypi/certifi/2026.10.19/json",
+      "earliest_upload": "2026-10-20T02:24:15.072385Z"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "url": "https://pypi.org/pypi/charset-normalizer/3.5.2/json",
+      "earliest_upload": "2026-09-30T04:34:42.843457Z"
+    },
+    {
+      "name": "click",
+      "version": "8.5.0",
+      "url": "https://pypi.org/pypi/click/8.5.0/json",
+      "earliest_upload": "2026-08-26T13:33:12.928043Z"
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "url": "https://pypi.org/pypi/cloudpickle/3.1.2/json",
+      "earliest_upload": "2025-11-03T09:25:25.534602Z"
+    },
+    {
+      "name": "drjax",
+      "version": "0.2.1",
+      "url": "https://pypi.org/pypi/drjax/0.2.1/json",
+      "earliest_upload": "2026-08-31T15:04:52.165874Z"
+    },
+    {
+      "name": "einshape",
+      "version": "1.0",
+      "url": "https://pypi.org/pypi/einshape/1.0/json",
+      "earliest_upload": "2022-12-19T17:09:32.904591Z"
+    },
+    {
+      "name": "etils",
+      "version": "1.14.0",
+      "url": "https://pypi.org/pypi/etils/1.14.0/json",
+      "earliest_upload": "2026-03-04T17:41:35.010954Z"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.161.1",
+      "url": "https://pypi.org/pypi/fastapi/0.161.1/json",
+      "earliest_upload": "2026-10-22T22:22:06.139305Z"
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.4",
+      "url": "https://pypi.org/pypi/filelock/4.2.4/json",
+      "earliest_upload": "2026-10-19T01:57:49.419460Z"
+    },
+    {
+      "name": "flax",
+      "version": "0.12.10",
+      "url": "https://pypi.org/pypi/flax/0.12.10/json",
+      "earliest_upload": "2026-09-24T20:29:42.718318Z"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "url": "https://pypi.org/pypi/fsspec/2026.9.0/json",
+      "earliest_upload": "2026-09-18T17:50:41.341146Z"
+    },
+    {
+      "name": "grain",
+      "version": "0.2.18",
+      "url": "https://pypi.org/pypi/grain/0.2.18/json",
+      "earliest_upload": "2026-06-17T20:57:42.216153Z"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "url": "https://pypi.org/pypi/h11/0.16.0/json",
+      "earliest_upload": "2025-04-24T03:35:24.344199Z"
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.7.0",
+      "url": "https://pypi.org/pypi/hf-xet/1.7.0/json",
+      "earliest_upload": "2026-10-06T20:18:09.844771Z"
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.16.0",
+      "url": "https://pypi.org/pypi/httpcore2/2.16.0/json",
+      "earliest_upload": "2026-10-21T07:09:42.802531Z"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.0",
+      "url": "https://pypi.org/pypi/httpx2/2.16.0/json",
+      "earliest_upload": "2026-10-21T07:09:44.010669Z"
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "2.2.0",
+      "url": "https://pypi.org/pypi/huggingface-hub/2.2.0/json",
+      "earliest_upload": "2026-10-08T15:30:57.914406Z"
+    },
+    {
+      "name": "humanize",
+      "version": "4.16.0",
+      "url": "https://pypi.org/pypi/humanize/4.16.0/json",
+      "earliest_upload": "2026-06-30T16:17:28.360556Z"
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "url": "https://pypi.org/pypi/idna/3.20/json",
+      "earliest_upload": "2026-09-17T14:11:03.168153Z"
+    },
+    {
+      "name": "immutabledict",
+      "version": "4.3.1",
+      "url": "https://pypi.org/pypi/immutabledict/4.3.1/json",
+      "earliest_upload": "2026-02-15T10:32:33.672947Z"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "url": "https://pypi.org/pypi/iniconfig/2.3.1/json",
+      "earliest_upload": "2026-10-06T22:48:36.959685Z"
+    },
+    {
+      "name": "jax",
+      "version": "0.11.1",
+      "url": "https://pypi.org/pypi/jax/0.11.1/json",
+      "earliest_upload": "2026-08-17T20:29:00.294596Z"
+    },
+    {
+      "name": "jaxlib",
+      "version": "0.11.1",
+      "url": "https://pypi.org/pypi/jaxlib/0.11.1/json",
+      "earliest_upload": "2026-08-17T20:30:07.721484Z"
+    },
+    {
+      "name": "jaxtyping",
+      "version": "0.3.11",
+      "url": "https://pypi.org/pypi/jaxtyping/0.3.11/json",
+      "earliest_upload": "2026-06-13T18:35:22.010986Z"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "url": "https://pypi.org/pypi/jinja2/3.1.6/json",
+      "earliest_upload": "2025-03-05T20:05:00.369721Z"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.2.0",
+      "url": "https://pypi.org/pypi/markdown-it-py/4.2.0/json",
+      "earliest_upload": "2026-05-07T12:08:27.182789Z"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "url": "https://pypi.org/pypi/markupsafe/3.0.4/json",
+      "earliest_upload": "2026-10-02T23:04:20.141728Z"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "url": "https://pypi.org/pypi/mdurl/0.1.2/json",
+      "earliest_upload": "2022-08-14T12:40:09.779676Z"
+    },
+    {
+      "name": "ml-collections",
+      "version": "1.1.0",
+      "url": "https://pypi.org/pypi/ml-collections/1.1.0/json",
+      "earliest_upload": "2025-04-17T08:24:59.038898Z"
+    },
+    {
+      "name": "ml-dtypes",
+      "version": "0.6.0",
+      "url": "https://pypi.org/pypi/ml-dtypes/0.6.0/json",
+      "earliest_upload": "2026-08-13T14:13:50.012268Z"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "url": "https://pypi.org/pypi/mpmath/1.3.0/json",
+      "earliest_upload": "2023-03-07T16:47:09.197171Z"
+    },
+    {
+      "name": "msgpack",
+      "version": "1.2.3",
+      "url": "https://pypi.org/pypi/msgpack/1.2.3/json",
+      "earliest_upload": "2026-09-29T02:31:28.286525Z"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "url": "https://pypi.org/pypi/numpy/2.5.4/json",
+      "earliest_upload": "2026-10-10T20:02:40.843976Z"
+    },
+    {
+      "name": "omegaconf",
+      "version": "2.4.0",
+      "url": "https://pypi.org/pypi/omegaconf/2.4.0/json",
+      "earliest_upload": "2026-10-09T12:43:59.764841Z"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.1",
+      "url": "https://pypi.org/pypi/opentelemetry-api/1.45.1/json",
+      "earliest_upload": "2026-10-06T17:32:33.506615Z"
+    },
+    {
+      "name": "opt-einsum",
+      "version": "3.4.0",
+      "url": "https://pypi.org/pypi/opt-einsum/3.4.0/json",
+      "earliest_upload": "2024-09-26T14:33:23.039572Z"
+    },
+    {
+      "name": "optax",
+      "version": "0.2.8",
+      "url": "https://pypi.org/pypi/optax/0.2.8/json",
+      "earliest_upload": "2026-03-20T23:30:03.886835Z"
+    },
+    {
+      "name": "orbax-checkpoint",
+      "version": "0.12.8",
+      "url": "https://pypi.org/pypi/orbax-checkpoint/0.12.8/json",
+      "earliest_upload": "2026-10-20T19:25:31.026261Z"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "url": "https://pypi.org/pypi/packaging/26.3/json",
+      "earliest_upload": "2026-08-04T18:15:27.159957Z"
+    },
+    {
+      "name": "pathwaysutils",
+      "version": "0.1.13",
+      "url": "https://pypi.org/pypi/pathwaysutils/0.1.13/json",
+      "earliest_upload": "2026-10-19T17:42:04.127004Z"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "url": "https://pypi.org/pypi/pillow/13.0.0/json",
+      "earliest_upload": "2026-10-16T22:15:24.672561Z"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "url": "https://pypi.org/pypi/pluggy/1.7.0/json",
+      "earliest_upload": "2026-10-15T09:50:56.808462Z"
+    },
+    {
+      "name": "portpicker",
+      "version": "1.6.0",
+      "url": "https://pypi.org/pypi/portpicker/1.6.0/json",
+      "earliest_upload": "2023-08-15T04:37:07.327869Z"
+    },
+    {
+      "name": "prometheus-client",
+      "version": "0.26.0",
+      "url": "https://pypi.org/pypi/prometheus-client/0.26.0/json",
+      "earliest_upload": "2026-07-24T19:36:40.854254Z"
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "url": "https://pypi.org/pypi/protobuf/7.36.2/json",
+      "earliest_upload": "2026-09-17T20:07:51.542208Z"
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "url": "https://pypi.org/pypi/psutil/7.2.2/json",
+      "earliest_upload": "2026-01-28T18:14:54.428400Z"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.1",
+      "url": "https://pypi.org/pypi/pydantic/2.14.1/json",
+      "earliest_upload": "2026-10-11T18:37:53.437059Z"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.1",
+      "url": "https://pypi.org/pypi/pydantic-core/2.50.1/json",
+      "earliest_upload": "2026-10-11T18:31:38.345329Z"
+    },
+    {
+      "name": "pygments",
+      "version": "2.21.0",
+      "url": "https://pypi.org/pypi/pygments/2.21.0/json",
+      "earliest_upload": "2026-08-17T08:02:44.912148Z"
+    },
+    {
+      "name": "pytest",
+      "version": "9.1.1",
+      "url": "https://pypi.org/pypi/pytest/9.1.1/json",
+      "earliest_upload": "2026-06-19T10:58:31.347074Z"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "url": "https://pypi.org/pypi/pyyaml/6.0.3/json",
+      "earliest_upload": "2025-09-25T21:31:46.040932Z"
+    },
+    {
+      "name": "qwix",
+      "version": "0.1.8",
+      "url": "https://pypi.org/pypi/qwix/0.1.8/json",
+      "earliest_upload": "2026-06-22T20:13:11.925358Z"
+    },
+    {
+      "name": "regex",
+      "version": "2026.9.29",
+      "url": "https://pypi.org/pypi/regex/2026.9.29/json",
+      "earliest_upload": "2026-09-29T00:45:50.322376Z"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "url": "https://pypi.org/pypi/requests/2.34.2/json",
+      "earliest_upload": "2026-05-14T19:25:26.443000Z"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "url": "https://pypi.org/pypi/rich/15.0.0/json",
+      "earliest_upload": "2026-04-12T08:24:00.750018Z"
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "url": "https://pypi.org/pypi/safetensors/0.8.0/json",
+      "earliest_upload": "2026-06-09T07:52:07.624876Z"
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1",
+      "url": "https://pypi.org/pypi/scipy/1.18.1/json",
+      "earliest_upload": "2026-08-21T23:23:44.522812Z"
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.2",
+      "url": "https://pypi.org/pypi/sentencepiece/0.2.2/json",
+      "earliest_upload": "2026-07-12T08:37:46.083059Z"
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "url": "https://pypi.org/pypi/shellingham/1.5.4/json",
+      "earliest_upload": "2023-10-24T04:13:38.866125Z"
+    },
+    {
+      "name": "simplejson",
+      "version": "4.2.0",
+      "url": "https://pypi.org/pypi/simplejson/4.2.0/json",
+      "earliest_upload": "2026-10-03T03:31:25.973339Z"
+    },
+    {
+      "name": "starlette",
+      "version": "1.9.0",
+      "url": "https://pypi.org/pypi/starlette/1.9.0/json",
+      "earliest_upload": "2026-10-18T15:50:31.526548Z"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "url": "https://pypi.org/pypi/sympy/1.14.0/json",
+      "earliest_upload": "2025-04-27T18:04:59.103806Z"
+    },
+    {
+      "name": "tensorboardx",
+      "version": "2.6.5",
+      "url": "https://pypi.org/pypi/tensorboardx/2.6.5/json",
+      "earliest_upload": "2026-04-03T15:40:22.111389Z"
+    },
+    {
+      "name": "tensorstore",
+      "version": "0.1.85",
+      "url": "https://pypi.org/pypi/tensorstore/0.1.85/json",
+      "earliest_upload": "2026-08-05T15:34:49.006023Z"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "url": "https://pypi.org/pypi/tiktoken/0.14.0/json",
+      "earliest_upload": "2026-08-17T19:48:31.788018Z"
+    },
+    {
+      "name": "tokamax",
+      "version": "0.0.12",
+      "url": "https://pypi.org/pypi/tokamax/0.0.12/json",
+      "earliest_upload": "2026-03-19T23:16:16.664403Z"
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.23.3",
+      "url": "https://pypi.org/pypi/tokenizers/0.23.3/json",
+      "earliest_upload": "2026-10-09T10:00:51.457208Z"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "url": "https://pypi.org/pypi/tqdm/4.70.1/json",
+      "earliest_upload": "2026-09-11T07:25:14.599062Z"
+    },
+    {
+      "name": "transformers",
+      "version": "5.20.2",
+      "url": "https://pypi.org/pypi/transformers/5.20.2/json",
+      "earliest_upload": "2026-10-19T17:45:59.293209Z"
+    },
+    {
+      "name": "treescope",
+      "version": "0.1.10",
+      "url": "https://pypi.org/pypi/treescope/0.1.10/json",
+      "earliest_upload": "2025-08-08T05:43:46.673331Z"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "url": "https://pypi.org/pypi/truststore/0.10.5/json",
+      "earliest_upload": "2026-10-12T22:27:30.377491Z"
+    },
+    {
+      "name": "typeguard",
+      "version": "2.13.3",
+      "url": "https://pypi.org/pypi/typeguard/2.13.3/json",
+      "earliest_upload": "2021-12-10T21:09:37.844662Z"
+    },
+    {
+      "name": "typer",
+      "version": "0.27.3",
+      "url": "https://pypi.org/pypi/typer/0.27.3/json",
+      "earliest_upload": "2026-10-06T17:24:15.054699Z"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "url": "https://pypi.org/pypi/typing-extensions/4.16.0/json",
+      "earliest_upload": "2026-07-02T08:40:04.659120Z"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "url": "https://pypi.org/pypi/typing-inspection/0.4.4/json",
+      "earliest_upload": "2026-08-12T12:37:24.648475Z"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "url": "https://pypi.org/pypi/urllib3/2.8.0/json",
+      "earliest_upload": "2026-09-15T19:29:34.577402Z"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "url": "https://pypi.org/pypi/uvicorn/0.54.0/json",
+      "earliest_upload": "2026-09-25T06:52:35.829563Z"
+    },
+    {
+      "name": "uvloop",
+      "version": "0.23.0",
+      "url": "https://pypi.org/pypi/uvloop/0.23.0/json",
+      "earliest_upload": "2026-10-01T03:15:21.220970Z"
+    },
+    {
+      "name": "wadler-lindig",
+      "version": "0.1.7",
+      "url": "https://pypi.org/pypi/wadler-lindig/0.1.7/json",
+      "earliest_upload": "2025-06-18T07:00:41.684280Z"
+    },
+    {
+      "name": "zipp",
+      "version": "4.1.2",
+      "url": "https://pypi.org/pypi/zipp/4.1.2/json",
+      "earliest_upload": "2026-10-21T18:57:03.790996Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "7a875e0cef444bcaded32b54f4b0527e7d83aa1b867061290e2668f1a9adcf29"
+  }
+}

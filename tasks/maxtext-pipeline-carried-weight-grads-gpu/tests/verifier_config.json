@@ -1,0 +1,9 @@
+{
+  "devices": 4,
+  "device_kind": "cuda",
+  "group_timeout_sec": 2400,
+  "harness_env": {
+    "JAX_PLATFORMS": "cuda",
+    "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "devices": 4,
+  "device_kind": "cpu",
+  "group_timeout_sec": 2400,
+  "harness_env": {
+    "JAX_PLATFORMS": "cpu",
+    "XLA_FLAGS": "--xla_force_host_platform_device_count=4"
+  }
+}

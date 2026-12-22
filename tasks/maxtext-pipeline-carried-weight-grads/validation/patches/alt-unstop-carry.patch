@@ -1,0 +1,23 @@
+diff --git a/src/maxtext/layers/pipeline.py b/src/maxtext/layers/pipeline.py
+index a34611cd1..40588d65d 100644
+--- a/src/maxtext/layers/pipeline.py
++++ b/src/maxtext/layers/pipeline.py
+@@ -1827,7 +1827,8 @@ class NNXCircularPipeline(PipelineBase):
+               positions_arg,
+               segment_ids_arg,
+           )
+-          next_w_curr = None if bsw_no_carry else jax.lax.stop_gradient(w_next)
++          # Carried weights keep their gradient path: the drain reads the final carry and must reach the params.
++          next_w_curr = None if bsw_no_carry else w_next
+           return (final_loop_state, next_w_curr, final_mutables), metrics
+ 
+         (result, metrics), stage_vjp_fn = jax.vjp(_full_stage, loop_state_arg, w_curr_arg, params_arg)
+@@ -1876,7 +1877,7 @@ class NNXCircularPipeline(PipelineBase):
+     if self.config.set_remat_policy_on_pipeline_iterations:
+ 
+       def _stage_remat_policy(prim, *args, **params):
+-        if prim is jax.ad_checkpoint.name_p and params.get("name") == "__ residual":
++        if getattr(prim, "name", None) == "name" and params.get("name") == "__ residual":
+           return True
+         if remat_policy is not None:
+           return remat_policy(prim, *args, **params)

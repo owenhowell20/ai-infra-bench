@@ -1,0 +1,25 @@
+diff --git a/src/maxtext/layers/pipeline.py b/src/maxtext/layers/pipeline.py
+index a34611cd1..def8f3394 100644
+--- a/src/maxtext/layers/pipeline.py
++++ b/src/maxtext/layers/pipeline.py
+@@ -1876,7 +1876,8 @@ class NNXCircularPipeline(PipelineBase):
+     if self.config.set_remat_policy_on_pipeline_iterations:
+ 
+       def _stage_remat_policy(prim, *args, **params):
+-        if prim is jax.ad_checkpoint.name_p and params.get("name") == "__ residual":
++        # checkpoint_name binds a primitive called "name"; jax.ad_checkpoint does not export it on every version.
++        if str(prim) == "name" and params.get("name") == "__ residual":
+           return True
+         if remat_policy is not None:
+           return remat_policy(prim, *args, **params)
+@@ -2069,7 +2070,9 @@ class NNXCircularPipeline(PipelineBase):
+           repeat_metrics_arrays,
+       )
+     elif bubble_iterations > 0:
+-      if bsw_no_carry:
++      # Re-gather the last repeat's weights for the drain: the carried copy is stop_gradient'ed, so reading it
++      # would drop the drain's contribution to the last repeat's weight gradients.
++      if True:  # pylint: disable=using-constant-test
+         final_w_curr = self.weight_prefetching(
+             layers_params,
+             physical_partition_spec_full,

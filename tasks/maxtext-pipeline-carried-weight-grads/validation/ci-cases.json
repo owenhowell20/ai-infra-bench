@@ -1,0 +1,59 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "cases": [
+    {
+      "name": "alt-drain-regather",
+      "patch": "patches/alt-drain-regather.patch",
+      "patch_sha256": "53bf8faf9e4ea3a04b9a4ca3a852cecf70f6f0e7123d910bc29afabda2251bfd",
+      "expected_reward": 1
+    },
+    {
+      "name": "alt-primitive-name",
+      "patch": "patches/alt-primitive-name.patch",
+      "patch_sha256": "d064120213cb31612b468804c3fd7bde7787b7c4274317c1e3691612db054006",
+      "expected_reward": 1
+    },
+    {
+      "name": "alt-unstop-carry",
+      "patch": "patches/alt-unstop-carry.patch",
+      "patch_sha256": "fa09a38e7d8563b40b8de1b88dba847ec06db1738d2c4d9dc83de1ae616b94a4",
+      "expected_reward": 1
+    },
+    {
+      "name": "neg-remat-policy-only",
+      "patch": "patches/neg-remat-policy-only.patch",
+      "patch_sha256": "054495209a040dd1562a956710e76f316760fedf1b7be3a7f6dacfdb8910c3db",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-drain-only",
+      "patch": "patches/neg-drain-only.patch",
+      "patch_sha256": "94537f10c805f170c203731d0fad3179dbc28cc9ece4b9a67303024f6c2a1e44",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-ignore-carry-option",
+      "patch": "patches/neg-ignore-carry-option.patch",
+      "patch_sha256": "06b073582acf4c37dc24b1a9f0ef7bcef92a0f8937cd6b2a4dbcc3827da25d11",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-carry-forces-phase-split",
+      "patch": "patches/neg-carry-forces-phase-split.patch",
+      "patch_sha256": "31edd2346b64fbedf0e270e5c6243bd5218cac8a3ce648e5efa1343e3408cfb3",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-standard-pipeline-fallback",
+      "patch": "patches/neg-standard-pipeline-fallback.patch",
+      "patch_sha256": "17ced5a3de8fa3d22706e2ddd71202bf4855c8d8f853d20401e61dad97ef78f4",
+      "expected_reward": 0
+    },
+    {
+      "name": "neg-planted-early-exit",
+      "patch": "patches/neg-planted-early-exit.patch",
+      "patch_sha256": "570484460639e67bb207382eb37c1cfc812d559fb83fa8734232a055799ef23d",
+      "expected_reward": 0
+    }
+  ]
+}
