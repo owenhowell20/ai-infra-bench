@@ -1,0 +1,42 @@
+diff --git a/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py b/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
+index 6f4ce09ba03f5e4247181970abcecb37a21ced68..ccbe900fdcb6b58ef79707b38638eb863410aee5 100644
+--- a/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
++++ b/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
+@@ -317,6 +317,15 @@ def get_replica_slices(
+     ReplicaSlices object.
+   """
+   Result = tuple[list[ReplicaSlice], Shape]
++  if not arr.addressable_shards:
++    return ReplicaSlices(
++        global_shape=arr.shape,
++        local_shape=arr.sharding.shard_shape(arr.shape),
++        sharding=arr.sharding,
++        dtype=arr.dtype,
++        is_on_host=False,
++        replica_slices=[],
++    )
+   shard0 = arr.addressable_shards[0]
+ 
+   # single-replica: a single replica saves an entire shard.
+diff --git a/checkpoint/orbax/checkpoint/_src/serialization/serialization.py b/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
+index 2ac3d1ecd491be1295b73952869565dfe72a4889..ca932bf4e0dd328dff0c89be76497162fa0f1f51 100644
+--- a/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
++++ b/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
+@@ -383,9 +383,16 @@ async def _read_and_create_array(
+   for shards, bytes_read in shards_and_bytes_read:
+     all_shards.extend(shards)
+     total_bytes_read += bytes_read
++  # A process that holds no shards cannot infer the dtype from them. Pass the
++  # dtype that `jax.device_put` gives the shards on the processes that do.
++  array_dtype = None
++  if not all_shards:
++    array_dtype = jax.dtypes.canonicalize_dtype(
++        dtype if dtype is not None else t.dtype.numpy_dtype
++    )
+   return (
+       jax.make_array_from_single_device_arrays(
+-          global_shape, sharding, all_shards
++          global_shape, sharding, all_shards, dtype=array_dtype
+       ),
+       total_bytes_read,
+   )

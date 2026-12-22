@@ -1,0 +1,49 @@
+diff --git a/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py b/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
+index 6f4ce09ba03f5e4247181970abcecb37a21ced68..ee852c12cdfc1da8cdbcb976a69bda7507e29741 100644
+--- a/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
++++ b/checkpoint/orbax/checkpoint/_src/serialization/replica_slices.py
+@@ -317,6 +317,26 @@ def get_replica_slices(
+     ReplicaSlices object.
+   """
+   Result = tuple[list[ReplicaSlice], Shape]
++  if not arr.addressable_shards:
++    # This process holds nothing to write, but every process must agree on the
++    # chunk layout that the writers use.
++    local_shape = None
++    if use_replica_parallel and _is_safe_to_slice(arr):
++      _, local_shape, _ = _get_replica_parallel_axis_and_local_shape(
++          arr,
++          min_slice_bytes_for_replica_parallel,
++          max_replicas_for_replica_parallel,
++      )
++    if local_shape is None:
++      local_shape = arr.sharding.shard_shape(arr.shape)
++    return ReplicaSlices(
++        global_shape=arr.shape,
++        local_shape=local_shape,
++        sharding=arr.sharding,
++        dtype=arr.dtype,
++        is_on_host=False,
++        replica_slices=[],
++    )
+   shard0 = arr.addressable_shards[0]
+ 
+   # single-replica: a single replica saves an entire shard.
+diff --git a/checkpoint/orbax/checkpoint/_src/serialization/serialization.py b/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
+index 2ac3d1ecd491be1295b73952869565dfe72a4889..ab5b21d91bba9f8e1d49cc937d19e965e257e629 100644
+--- a/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
++++ b/checkpoint/orbax/checkpoint/_src/serialization/serialization.py
+@@ -383,9 +383,12 @@ async def _read_and_create_array(
+   for shards, bytes_read in shards_and_bytes_read:
+     all_shards.extend(shards)
+     total_bytes_read += bytes_read
++  target_dtype = jnp.dtype(dtype) if dtype is not None else t.dtype.numpy_dtype
++  # Must match what `jax.device_put` produces for the shards on other processes.
++  target_dtype = jax.dtypes.canonicalize_dtype(target_dtype)
+   return (
+       jax.make_array_from_single_device_arrays(
+-          global_shape, sharding, all_shards
++          global_shape, sharding, all_shards, dtype=target_dtype
+       ),
+       total_bytes_read,
+   )
