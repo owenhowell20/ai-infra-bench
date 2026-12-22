@@ -47,7 +47,7 @@ HARNESS = os.path.join(RUN_DIR, "stream_harness.py")
 TRAINER = os.path.join(RUN_DIR, "train_resume.py")
 LOG_DIR = os.environ.get("RESUME_VERIFIER_LOG_DIR", "/logs/verifier/work")
 DEV_PYTHONPATH = os.environ.get("RESUME_VERIFIER_DEV_PYTHONPATH")  # local development only
-PARALLEL_RUNS = int(os.environ.get("RESUME_VERIFIER_PARALLEL", "3"))
+PARALLEL_RUNS = int(os.environ.get("RESUME_VERIFIER_PARALLEL", "2"))  # each run starts up to 4 processes
 CASE_TIMEOUT_SEC = 900
 MAX_RESULT_BYTES = 64 << 20
 
