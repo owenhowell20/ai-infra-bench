@@ -142,7 +142,8 @@ def build_model(fuse_qkv=None):
         dump_folder=OUT_DIR,
     )
     if DEVICE == "cpu":
-        # gloo has no PREMUL_SUM reduction; FSDP then reduces with SUM and divides separately.
+        # gloo has no PREMUL_SUM; reduce with a plain SUM (TorchTitan already sets the divide
+        # factor to 1.0, so this does not change the result).
         from torch.distributed.fsdp import FSDPModule
 
         for module in model.modules():
@@ -279,14 +280,12 @@ def main():
                 logits = logits.full_tensor()
             labels = torch.tensor(SPEC["labels"], dtype=torch.long, device=logits.device)
             loss = torch.nn.functional.cross_entropy(logits.float().flatten(0, 1), labels.flatten())
-            loss.backward()
-            if DEVICE == "cpu":
-                # With forced SUM reduction (see build_model), FSDP adds the identical gradients of
-                # the data-parallel ranks instead of averaging them.
-                with torch.no_grad():
-                    for param in model.parameters():
-                        if param.grad is not None:
-                            param.grad.div_(SPEC["layout"].get("dp_replicate", 1) * SPEC["layout"]["dp_shard"])
+            # TorchTitan turns off FSDP's gradient division (gradient_divide_factor=1.0), so the
+            # data-parallel ranks' gradients are summed; its trainer divides each rank's loss by the
+            # global token count instead. Every rank here sees the same full batch, so the
+            # equivalent scaling is 1 / (data-parallel degree), on every device.
+            dp_degree = SPEC["layout"].get("dp_replicate", 1) * SPEC["layout"]["dp_shard"]
+            (loss / dp_degree).backward()
             optimizer.step()
             optimizer.zero_grad(set_to_none=True)
             return {"loss": float(loss.detach().cpu())}

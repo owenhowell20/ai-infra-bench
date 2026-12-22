@@ -25,4 +25,6 @@ This machine has four A100 GPUs. We run with the `nccl` backend and `torch.distr
 
 For reproducible numerics, our test sequences are single causal documents. We replace `FlexAttention._compiled_flex_attn` in `torchtitan.models.common.attention` with plain causal `scaled_dot_product_attention`. We also point `_compiled_create_block_mask` at the uncompiled `create_block_mask`.
 
+TorchTitan turns off FSDP's gradient averaging and expects each rank's loss to be normalized by the global token count. In the SGD check every rank sees the same batch, so we divide the loss by the total data-parallel degree (replicate × shard) before calling `backward()`.
+
 Small random configurations are enough to reproduce the failure. There is no network access, and no pretrained weights are available.

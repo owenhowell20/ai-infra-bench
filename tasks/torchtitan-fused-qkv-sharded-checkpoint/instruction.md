@@ -25,6 +25,6 @@ This machine has no GPU. We reproduce on CPU with the `gloo` backend and `torch.
 
 The image has no C++ compiler for `torch.compile`, and eager flex attention has no CPU backward. Our test sequences are single causal documents, so we replace `FlexAttention._compiled_flex_attn` in `torchtitan.models.common.attention` with plain causal `scaled_dot_product_attention`. We also point `_compiled_create_block_mask` at the uncompiled `create_block_mask`.
 
-Gloo has no `PREMUL_SUM`, so we call `set_force_sum_reduction_for_comms(True)` on the FSDP modules and divide the gradients by the total data-parallel degree (replicate × shard) before the optimizer step.
+Gloo has no `PREMUL_SUM`, so we call `set_force_sum_reduction_for_comms(True)` on the FSDP modules. TorchTitan turns off FSDP's gradient averaging and expects each rank's loss to be normalized by the global token count. In the SGD check every rank sees the same batch, so we divide the loss by the total data-parallel degree (replicate × shard) before calling `backward()`.
 
 Small random configurations are enough to reproduce the failure. There is no network access, and no pretrained weights are available.

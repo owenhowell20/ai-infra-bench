@@ -270,7 +270,8 @@ def assert_close(name, actual, expected, rtol, atol):
     err = (actual - expected).abs()
     bound = atol + rtol * expected.abs()
     worst = float((err - bound).max())
-    assert worst <= 0, f"{name}: max abs error {float(err.max()):.3e} exceeds tolerance (rtol={rtol}, atol={atol})"
+    assert worst <= 0, (f"{name}: max abs error {float(err.max()):.3e} exceeds tolerance (rtol={rtol}, atol={atol}; "
+                       f"max |expected| {float(expected.abs().max()):.3e})")
 
 
 def check_fused(name, build):

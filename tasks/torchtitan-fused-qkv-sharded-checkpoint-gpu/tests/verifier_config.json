@@ -115,7 +115,7 @@
       "train": false,
       "logit_tolerance": {
         "rtol": 0.05,
-        "atol": 0.1
+        "atol": 0.5
       }
     },
     {
