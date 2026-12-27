@@ -1,8 +1,0 @@
-{
-  "image_id": "sha256:a6df96dcd28fd24654b81afc9f1e9f7c65a6f0d5a9db7dd1aab8835698de323f",
-  "files": {
-    "Dockerfile": "4448287ffc52e4ece3a968f70976d7fbe638557ec1108695a06559dce658961b",
-    "lock/requirements.txt": "92003f897bd61f2d24f966983f41e2b365e7ec3766b5acc3c538fe77733277eb",
-    "lock/manifest.json": "b7aee8a61d53241520b09848d01e601913c3de0947cb2bd4f19092b12372eab6"
-  }
-}
