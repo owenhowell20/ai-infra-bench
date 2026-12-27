@@ -155,6 +155,9 @@ def _run(spec, candidate):
       "XLA_PYTHON_CLIENT_PREALLOCATE": "false",
       "TF_CPP_MIN_LOG_LEVEL": "2",
   }
+  # The harness env is built from scratch; keep the GPU assignment the runner gave this container.
+  if EXPECTED_BACKEND == "gpu" and "CUDA_VISIBLE_DEVICES" in os.environ:
+    env["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]
   if candidate:
     pw = pwd.getpwnam(CANDIDATE_USER)
     os.chown(out_dir, pw.pw_uid, pw.pw_gid)
