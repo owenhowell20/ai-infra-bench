@@ -472,7 +472,7 @@ def run_elastic(grain, spec, mode, workdir):
 
   def each_host(its, fn):
     for i, it in enumerate(its):
-      with mock.patch.object(
+      with mock.patch.object(  # verifier-allow: patch-no-create (simulated hosts must hit Grain's real sharding hook; a silently created attribute would hide a broken simulation)
           core_sharding, "get_process_index_and_count",
           return_value=(i, len(its)),
       ):

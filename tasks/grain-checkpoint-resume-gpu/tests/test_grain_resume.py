@@ -88,6 +88,9 @@ def _run(mode, scenarios, *, cpu_devices=None, name="case"):
   if work.exists():
     shutil.rmtree(work)
   env = {"JAX_ENABLE_X64": "0", **EXTRA_ENV}
+  # Workers run under `env -i`; keep the GPU assignment the runner gave this container.
+  if EXPECT_BACKEND == "gpu" and "CUDA_VISIBLE_DEVICES" in os.environ:
+    env["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]
   payload = {
       "mode": mode,
       "scenarios": scenarios,
