@@ -110,6 +110,9 @@ def _launch(argv, case_dir, extra_env=None):
         "TMPDIR": case_dir,
         "OMP_NUM_THREADS": "1",
     }
+    # The env is built from scratch; keep the GPU assignment the runner gave this container.
+    if "CUDA_VISIBLE_DEVICES" in os.environ:
+        env["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]
     if not DEV_PYTHONPATH:
         pw = pwd.getpwnam(CANDIDATE_USER)
         env.update({"HOME": pw.pw_dir, "USER": CANDIDATE_USER})
