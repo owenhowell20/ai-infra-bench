@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+chmod 700 /tests
 # The editable install's .pth hook puts the agent-owned source tree on the sys.path of every interpreter,
 # including the trusted ones below. Remove it before any other Python runs; the harnesses get the tree through
 # PYTHONPATH instead.
