@@ -58,6 +58,9 @@ def _worker_env():
     env = {"JAX_ENABLE_X64": "0"}
     if SUITE == "gpu":
         env.update(JAX_PLATFORMS="cuda", XLA_PYTHON_CLIENT_PREALLOCATE="false")
+        # Workers run under `env -i`; keep the GPU assignment the runner gave this container.
+        if "CUDA_VISIBLE_DEVICES" in os.environ:
+            env["CUDA_VISIBLE_DEVICES"] = os.environ["CUDA_VISIBLE_DEVICES"]
     else:
         env.update(JAX_PLATFORMS="cpu",
                    XLA_FLAGS="--xla_force_host_platform_device_count=4")
