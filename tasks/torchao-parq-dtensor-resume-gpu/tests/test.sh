@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+chmod 700 /tests
 # Before any Python runs as root, drop the editable-install hook of the agent's torchao checkout: it
 # puts the agent-writable /workspace/ao on sys.path, where a planted sitecustomize.py or .pth target
 # would run inside every root interpreter. site-packages itself is root-owned and read-only to the agent.
