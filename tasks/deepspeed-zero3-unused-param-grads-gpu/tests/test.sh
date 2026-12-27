@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+chmod 700 /tests
 # Drop any .pth startup hook that the image did not ship before any trusted Python runs.
 for pth in /usr/local/lib/python3.12/site-packages/*.pth; do
   [ -e "$pth" ] || [ -L "$pth" ] || continue
