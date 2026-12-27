@@ -1,8 +1,6 @@
 FROM public.ecr.aws/docker/library/python:3.12.13-slim-bookworm@sha256:6e13e65c55e33adf203d77ee371cf8bf5d81bd4902ef07565721f46bf44917af
 ARG TORCHAO_BASE=6d99941b3a433e27ad086f402cb4e8d2963ee52c
-RUN rm -f /etc/apt/sources.list.d/debian.sources \
- && printf 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261022T000000Z bookworm main\n' > /etc/apt/sources.list \
- && apt-get update \
+RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates git ripgrep procps util-linux \
  && rm -rf /var/lib/apt/lists/*
 COPY lock/requirements.txt /opt/parq-requirements.txt
