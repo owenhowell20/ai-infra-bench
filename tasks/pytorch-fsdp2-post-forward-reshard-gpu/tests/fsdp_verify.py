@@ -425,7 +425,16 @@ def grade_switch(results, world, inputs, plan):
         entries = ck.ok_entries(results, world, name)
         if entries is None:
             continue
+        # Each FSDP group's unsharded size; a gather over the wrong group (e.g. the
+        # post-forward shards over the full mesh) produces a different output size.
+        group_numels = {sum(w.numel() for k, w in weights.items() if k.startswith(f"blocks.{i}."))
+                        for i in range(spec["n"])} | {weights["head.weight"].numel()}
         for rank, e in entries.items():
+            bad = [g for g in gathers(e.get("train_collectives")) if g[2] not in group_numels]
+            seen = gathers(e.get("train_collectives"))
+            if not seen or bad:
+                ck.fail(f"{name}: rank {rank} training after the switch all-gathered parameters "
+                        f"over the wrong group (group size, in, out nelems: {bad or seen})")
             want = ref(inputs["switch_net.eval"][rank].double()).detach()
             err = rel_err(e.get("eval_out"), want)
             if not err <= TOL_FP32:

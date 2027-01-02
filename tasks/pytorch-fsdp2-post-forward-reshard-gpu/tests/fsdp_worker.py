@@ -320,7 +320,8 @@ def switch_eval(entry, flag):
         entry["eval_out"] = model(x_eval).float().cpu()
     model.set_reshard_after_forward(flag)
     losses = []
-    train(model, opt, "switch_net", PLAN["steps"], losses=losses)
+    _, entry["train_collectives"] = profiled(
+        lambda: train(model, opt, "switch_net", PLAN["steps"], losses=losses))
     entry["losses"] = losses
     entry["params"] = full_params(model)
     for m in fsdp_modules(model):
