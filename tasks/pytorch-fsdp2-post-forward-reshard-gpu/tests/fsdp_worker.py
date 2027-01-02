@@ -414,6 +414,8 @@ def main():
     for name, fn in GROUPS[GROUP]:
         record(name, fn)
     OBS["finished"] = True
+    OBS["peak_allocated_mib"] = torch.cuda.max_memory_allocated() / MIB
+    OBS["peak_reserved_mib"] = torch.cuda.max_memory_reserved() / MIB
     save()
     dist.destroy_process_group()
 

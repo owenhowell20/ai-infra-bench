@@ -286,7 +286,8 @@ class Checker:
             return None
         for rank, e in entries.items():
             if e.get("ok") is not True:
-                self.fail(f"{name}: rank {rank} raised {e.get('error', '?').splitlines()[0][:300]}")
+                why = e.get("error") or "no result (did not finish the scenario)"
+                self.fail(f"{name}: rank {rank} raised {why.splitlines()[0][:300]}")
                 return None
         return entries
 
@@ -512,6 +513,10 @@ def main() -> int:
         if rc != 0 and not failures:
             failures = [f"torchrun exited with {rc}"]
         verdict[group] = not failures
+        peaks = [(results.get(r) or {}).get("peak_reserved_mib") for r in range(args.world)]
+        if all(isinstance(v, float) for v in peaks):
+            print(f"[verifier] group {group}: peak reserved GPU memory per rank "
+                  f"{max(peaks):.0f} MiB")
         print(f"[verifier] group {group}: {'PASS' if not failures else 'FAIL'}")
         for line in failures[:10]:
             print(f"    - {line}")
