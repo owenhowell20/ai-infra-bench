@@ -1,0 +1,14 @@
+diff --git a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+index 15126211f..3ab85643f 100644
+--- a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
++++ b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+@@ -87,6 +87,9 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+                     # Skip if the param is offloaded to CPU, it should be handled
+                     # in the following part.
+                     continue
++                if inner_param is param:
++                    # Native FP32 parameters are updated in place by the GPU optimizer.
++                    continue
+                 grad = getattr(param, "decoupled_grad", param.grad)
+                 inner_param.grad = grad.to(inner_param.dtype) if grad is not None else None
+                 if inner_param is not param:

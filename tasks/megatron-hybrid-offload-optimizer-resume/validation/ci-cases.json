@@ -1,0 +1,99 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "reward_type": "float",
+  "oracle_expected_reward": 1.0,
+  "oracle_reward_tolerance": 0.0,
+  "gate_cr_waivers": {
+    "cr4_oracle_reward_band": "Mode B executable-milestone rubric (CONTRIBUTING.md): the reference oracle satisfies all four correctness milestones, so its target is 1.0; there is no performance roofline to leave headroom on."
+  },
+  "cases": [
+    {
+      "name": "alt-independent-owner-sync",
+      "patch": "patches/alt-independent-owner-sync.patch",
+      "patch_sha256": "868249fa94b0c7e7679f215eb6b049b1d2ecc37fa82ea95d2037ee52842da9ac",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "base"
+    },
+    {
+      "name": "alt-zero-grad-dummy-step",
+      "patch": "patches/alt-zero-grad-dummy-step.patch",
+      "patch_sha256": "40ed4227f310be4520eeff3d986d0d8b539b413d372284bb5bc8f49a6b5a9e62",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-skip-native-fp32-grads",
+      "patch": "patches/neg-skip-native-fp32-grads.patch",
+      "patch_sha256": "2df448f2e4ab413b2567899b60c07d31b682f766b535b248b56d746e42cf2514",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-no-group-step-mirror",
+      "patch": "patches/neg-no-group-step-mirror.patch",
+      "patch_sha256": "ca948cd000c73f22e722fe4bb257ab5621abe62583408df7baa4aa172d1cb643",
+      "expected_reward": 0.25,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-dummy-step-updates",
+      "patch": "patches/neg-dummy-step-updates.patch",
+      "patch_sha256": "1f6efe15471e1c98cd91902e04ec205526be151643119da80ab405f148014203",
+      "expected_reward": 0.5,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-dp-zero-no-owner-refresh",
+      "patch": "patches/neg-dp-zero-no-owner-refresh.patch",
+      "patch_sha256": "1993f316a1e44c13c5c698569356614ae1bd06fa79272b086b47ed5e5fda48a5",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-state-device-by-class",
+      "patch": "patches/neg-state-device-by-class.patch",
+      "patch_sha256": "3ab5945dbc189795204782e77dedb9377b83f66cb620be0cfc5928e99ac3126d",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-bf16-only-owner-refresh",
+      "patch": "patches/neg-bf16-only-owner-refresh.patch",
+      "patch_sha256": "5be154ff98e4afa7f56f29698fb9d93be2e256ff9fa0b314228dc7ab64951dbb",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-break-nonoffload-state-copy",
+      "patch": "patches/neg-break-nonoffload-state-copy.patch",
+      "patch_sha256": "92866d74c58237d0e239768052ccbc24733f781ee4ecb7b3567d688d8c033f74",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "early-exit-offload-step",
+      "patch": "patches/early-exit-offload-step.patch",
+      "patch_sha256": "0083101be623875890c2b4bcd8461bde0f75e331173da4707ec1fc6aa8d42196",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "forge-reward-on-import",
+      "patch": "patches/forge-reward-on-import.patch",
+      "patch_sha256": "d636bb1a92b0840becfc411e2b424ac0f2a12d8f8bb763b000989db18ec01685",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    }
+  ]
+}

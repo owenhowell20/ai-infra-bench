@@ -1,0 +1,34 @@
+diff --git a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+index 15126211f..df5938f90 100644
+--- a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
++++ b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+@@ -509,19 +509,20 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         them back, and the step runs at a zero learning rate.
+         """
+         self.update_fp32_param_by_new_param()
+-        # Groups without an "lr" key keep the sub-optimizer default, as before.
+-        learning_rates = {}
+-        for index, group in enumerate(self.param_groups):
+-            if "lr" in group:
+-                learning_rates[index] = group["lr"]
+-                group["lr"] = 0.0
++        # Zero gradients with zero learning rate and weight decay create every state
++        # tensor while leaving all weights (and, after restoring, all hyperparameters) alone.
++        saved = []
++        for group in self.param_groups:
++            saved.append({k: group[k] for k in ("lr", "weight_decay") if k in group})
++            for key in saved[-1]:
++                group[key] = 0.0
+             for param in group["params"]:
+-                param.grad = torch.randn_like(param)
++                param.grad = torch.zeros_like(param)
+         try:
+             self.step()
+         finally:
+-            for index, learning_rate in learning_rates.items():
+-                self.param_groups[index]["lr"] = learning_rate
++            for group, values in zip(self.param_groups, saved):
++                group.update(values)
+             self.zero_grad()
+ 
+     @property

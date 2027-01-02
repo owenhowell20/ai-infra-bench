@@ -1,0 +1,13 @@
+diff --git a/megatron/core/optimizer/distrib_optimizer.py b/megatron/core/optimizer/distrib_optimizer.py
+index ea6e07db7..1a5b26d64 100644
+--- a/megatron/core/optimizer/distrib_optimizer.py
++++ b/megatron/core/optimizer/distrib_optimizer.py
+@@ -1536,7 +1536,7 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+                 if isinstance(v, torch.Tensor):
+                     dst_tensors[k] = v
+             for key in dst_tensors:
+-                if key == "step":
++                if key in ("step", "exp_avg_sq"):
+                     # Scalar counters are restored separately from param_groups.
+                     continue
+                 source_key = key

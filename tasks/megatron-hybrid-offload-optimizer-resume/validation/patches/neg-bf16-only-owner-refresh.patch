@@ -1,0 +1,24 @@
+diff --git a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+index 15126211f..362a7db63 100644
+--- a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
++++ b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+@@ -405,14 +405,11 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         if not self.param_update_in_fp32:
+             return
+         for param, v in self.state.items():
+-            # Refresh every owner from the restored master, including CPU copies
+-            # of native FP32 parameters and GPU-owned native FP32 parameters,
+-            # whose inner copy is the parameter itself. The result must not
+-            # depend on whether the model weights were loaded first.
+-            inner_param = self.param_to_inner_param[param]
+-            master_param = v.get("master_param")
+-            if master_param is not None and master_param is not inner_param:
+-                inner_param.data.copy_(master_param)
++            # Native FP32 params do not need a separate master parameter and are
++            # intentionally absent from param_to_fp32_param.
++            fp32_param = self.param_to_fp32_param.get(param)
++            if fp32_param is not None:
++                fp32_param.data.copy_(v["master_param"])
+ 
+     @torch.no_grad()
+     def update_fp32_param_by_new_param(self):

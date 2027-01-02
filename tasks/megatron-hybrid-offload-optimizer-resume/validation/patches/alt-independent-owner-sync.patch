@@ -1,0 +1,240 @@
+diff --git a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+index 307883f93..aef81e659 100644
+--- a/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
++++ b/megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py
+@@ -80,27 +80,39 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         self._init_sub_optimizers()
+         self._register_load_state_dict_hooks()
+ 
+-    def _set_sub_optimizer_grads(self):
+-        if self.param_update_in_fp32:
+-            for param in self.param_to_fp32_param:
+-                if param in self.gpu_params_map_cpu_copy:
+-                    # Skip if the param is offloaded to CPU, it should be handled
+-                    # in the following part.
+-                    continue
+-                fp32_param = self.param_to_fp32_param[param]
+-                grad = getattr(param, "decoupled_grad", param.grad)
+-                if grad is not None:
+-                    fp32_param.grad = grad.to(fp32_param.dtype)
+-                    fp32_param.requires_grad = True
+-                else:
+-                    fp32_param.grad = None
+-                    fp32_param.requires_grad = False
++    @staticmethod
++    def _model_grad(param):
++        """The gradient a model parameter carries for this step (decoupled first)."""
++        decoupled = getattr(param, "decoupled_grad", None)
++        return decoupled if decoupled is not None else param.grad
++
++    def _prepare_gpu_grads(self):
++        """Hand every GPU-owned optimizer parameter the gradient of its model parameter."""
++        if self.gpu_optimizer is None:
++            return
++        for inner in _param_generator(self.gpu_optimizer):
++            model_param = self.inner_param_to_orig_param[inner]
++            grad = self._model_grad(model_param)
++            if inner is model_param:
++                # Native parameter of the optimizer's own dtype: only a decoupled gradient
++                # has to be published on .grad; an absent one must not leave a stale value.
++                if grad is None:
++                    inner.grad = None
++                elif grad is not inner.grad:
++                    inner.grad = grad.to(inner.dtype)
++                continue
++            if grad is None:
++                inner.grad = None
++            else:
++                inner.grad = grad.to(inner.dtype)
++                inner.requires_grad_(True)
+ 
++    def _set_sub_optimizer_grads(self):
+         # Sync the grads from GPU to CPU.
+         for optimizer in self.cpu_optimizers:
+             for param in _param_generator(optimizer):
+                 gpu_param = self.cpu_copys_map_gpu_param[param]
+-                grad = getattr(gpu_param, "decoupled_grad", gpu_param.grad)
++                grad = self._model_grad(gpu_param)
+                 if grad is None:
+                     param.grad = None
+                     param.requires_grad = False
+@@ -161,6 +173,7 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         # the lr, wd, etc. are up-to-date.
+         self._sync_hdo_param_groups_to_sub_optimizers()
+ 
++        self._prepare_gpu_grads()
+         self._d2h_stream.wait_stream(torch.cuda.current_stream())
+         with torch.cuda.stream(self._d2h_stream):
+             self._set_sub_optimizer_grads()
+@@ -179,6 +192,31 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         # NOTE: It is possible for the optimizer to change the properties
+         #   in param_groups.
+         self._sync_sub_optimizers_state_to_hdo()
++        self._publish_group_steps()
++
++    def _publish_group_steps(self):
++        """Expose one step counter per outer group.
++
++        Torch optimizers count per parameter (state["step"]), FusedAdam per group; read
++        whichever the owner of each member keeps and publish the largest on the outer group.
++        """
++        owner_group = {}
++        for optimizer in self.sub_optimizers:
++            for group in optimizer.param_groups:
++                for inner in group["params"]:
++                    owner_group[inner] = (optimizer, group)
++        for group in self.param_groups:
++            counts = []
++            for param in group["params"]:
++                inner = self.param_to_inner_param[param]
++                optimizer, inner_group = owner_group[inner]
++                state = optimizer.state.get(inner, {})
++                if "step" in state:
++                    counts.append(int(state["step"]))
++                elif inner_group.get("step") is not None:
++                    counts.append(int(inner_group["step"]))
++            if counts:
++                group["step"] = max(counts)
+ 
+     def _init_sub_optimizers(self):
+         (
+@@ -365,20 +403,17 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+                     if not isinstance(v, torch.Tensor):
+                         continue
+                     orig_param = self.inner_param_to_orig_param.get(param, param)
+-                    if isinstance(optimizer, self.defaults["cpu_optimizer_cls"]):
+-                        self.state[orig_param][k] = state[k] = v.to("cpu")
+-                    else:
+-                        self.state[orig_param][k] = state[k] = v.to("cuda")
++                    self.state[orig_param][k] = state[k] = v.to(param.device)
+ 
+     def _update_fp32_params_by_new_state(self):
+         if not self.param_update_in_fp32:
+             return
+-        for param, v in self.state.items():
+-            # Native FP32 params do not need a separate master parameter and are
+-            # intentionally absent from param_to_fp32_param.
+-            fp32_param = self.param_to_fp32_param.get(param)
+-            if fp32_param is not None:
+-                fp32_param.data.copy_(v["master_param"])
++        with torch.no_grad():
++            for param, inner in self.param_to_inner_param.items():
++                master = self.state.get(param, {}).get("master_param")
++                if master is None or master is inner:
++                    continue
++                inner.copy_(master)
+ 
+     @torch.no_grad()
+     def update_fp32_param_by_new_param(self):
+@@ -447,6 +482,7 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+             self._init_sub_optimizers()
+             self._sync_hdo_param_groups_to_sub_optimizers()
+             self._sync_hdo_state_to_sub_optimizers()
++            self._publish_group_steps()
+ 
+         self.register_load_state_dict_post_hook(post_load_state_dict_hook)
+ 
+@@ -469,10 +505,16 @@ class HybridDeviceOptimizer(torch.optim.Optimizer):
+         which can solve the problem of checkpoint loading for an inplace operation
+         such as loading a torch distributed checkpoint, for example.
+         """
+-        for group in self.param_groups:
+-            for param in group["params"]:
+-                param.grad = torch.randn_like(param)
++        with torch.no_grad():
++            kept = [(p, p.detach().clone()) for g in self.param_groups for p in g["params"]]
++        for param, _ in kept:
++            param.grad = torch.randn_like(param)
+         self.step()
++        torch.cuda.current_stream().synchronize()
++        with torch.no_grad():
++            for param, value in kept:
++                param.copy_(value)
++        self.update_fp32_param_by_new_param()
+         self.zero_grad()
+ 
+     @property
+diff --git a/megatron/core/optimizer/distrib_optimizer.py b/megatron/core/optimizer/distrib_optimizer.py
+index b99961099..d9029eae7 100644
+--- a/megatron/core/optimizer/distrib_optimizer.py
++++ b/megatron/core/optimizer/distrib_optimizer.py
+@@ -1154,15 +1154,12 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+             assert len(steps) == 1
+             step = steps[0]
+         elif isinstance(self.optimizer, HybridDeviceOptimizer):
+-            step = None
+-            for optimizer in self.optimizer.sub_optimizers:
+-                if isinstance(optimizer, (torch.optim.Adam, torch.optim.AdamW)):
+-                    if len(optimizer.state) == 0:
+-                        continue
+-                    steps = list(set([s["step"].item() for s in optimizer.state.values()]))
+-                    assert len(steps) == 1, f"steps: {optimizer.state}"
+-                    step = steps[0]
+-                    break
++            # The hybrid optimizer publishes one counter per outer group; groups that are
++            # empty on this rank still need it, because other DP ranks own their params.
++            counts = [
++                int(g["step"]) for g in self.optimizer.param_groups if g["params"] and "step" in g
++            ]
++            step = max(counts) if counts else None
+         elif USING_TE_OPTIMIZER or USING_APEX_OPTIMIZER:
+             # Extract 'step', for TE FusedAdam support.
+             steps = list(
+@@ -1348,7 +1345,9 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+                 assert len(steps) == 1, f"steps: {steps}"
+                 step = torch.tensor(steps[0], dtype=torch.float32, device="cpu")
+                 for v in self.optimizer.state.values():
+-                    v["step"] = step.detach().clone()
++                    # Only per-parameter counters (Torch optimizers) live in state.
++                    if "step" in v:
++                        v["step"] = step.detach().clone()
+ 
+         # Optimizer.
+         self.optimizer.load_state_dict(
+@@ -1398,6 +1397,12 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+                 self.load_parameter_state_from_fs_model_space(param_state)
+             else:
+                 raise NotImplementedError(f'Unknown sharding_type: {sharding_type}')
++            self._refresh_hybrid_owners()
++
++    def _refresh_hybrid_owners(self):
++        """After parameter state was written into the hybrid optimizer, push it to its owners."""
++        if isinstance(self.optimizer, HybridDeviceOptimizer):
++            self.optimizer._sync_hdo_state_to_sub_optimizers()
+ 
+     def _get_main_param_and_optimizer_states(self, model_param):
+         """Return a dict containing the main param and optimizer states corresponding to the input
+@@ -1515,6 +1520,8 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+                 if not isinstance(v, torch.Tensor):
+                     continue
+                 if isinstance(self.optimizer, HybridDeviceOptimizer):
++                    if k == "step":
++                        continue
+                     if k == "param":
+                         k = "master_param"
+                     self.optimizer.state[sharded_model_param][k] = v
+@@ -1532,9 +1539,13 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+                 if isinstance(v, torch.Tensor):
+                     dst_tensors[k] = v
+             for key in dst_tensors:
+-                if not isinstance(tensors[key], torch.Tensor):
++                source = tensors.get(key)
++                if source is None and key == "master_param":
++                    # Reshardable checkpoints store the FP32 main weight under "param".
++                    source = tensors.get("param")
++                if key == "step" or not isinstance(source, torch.Tensor):
+                     continue
+-                dst_tensors[key].copy_(tensors[key])
++                dst_tensors[key].copy_(source)
+ 
+     def get_parameter_state_dp_reshardable(self):
+         """Get internal representation of parameter state without any copies and modifications.
+@@ -2725,6 +2736,8 @@ class DistributedOptimizer(MixedPrecisionOptimizer):
+ 
+                 for model_param, tensors in recv_tensors.items():
+                     self._set_main_param_and_optimizer_states(model_param, tensors)
++        # The legacy file path reaches here without going through load_state_dict.
++        self._refresh_hybrid_owners()
+ 
+     @torch.no_grad()
+     def load_parameter_state_from_fully_reshardable(self, state_dict: dict):
