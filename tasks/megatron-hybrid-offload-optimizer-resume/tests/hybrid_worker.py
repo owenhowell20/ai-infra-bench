@@ -372,11 +372,18 @@ def _hdo_roundtrip_case(dtype, overlap, model_first, gpu_name):
     checkpoint = deepcopy(optimizer.state_dict())
     saved_weights = [_cpu(p) for p in params]
     restored_params, restored = construct()
-    if model_first:
+
+    def restore_model_weights():
         for old, new in zip(params, restored_params):
             new.data.copy_(old.data)
+
+    # The model weights are restored either before or after the optimizer state.
+    if model_first:
+        restore_model_weights()
     restored.load_state_dict(checkpoint)
     loaded_weights = [_cpu(p) for p in restored_params]
+    if not model_first:
+        restore_model_weights()
     original, resumed, original_steps, resumed_steps = [], [], [], []
     for index in range(first, len(SPEC["hdo_rt_grads"])):
         step(params, optimizer, index)

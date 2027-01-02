@@ -24,6 +24,14 @@
       "apply_after": "oracle"
     },
     {
+      "name": "alt-model-owned-native-fp32",
+      "patch": "patches/alt-model-owned-native-fp32.patch",
+      "patch_sha256": "8b11e277e1d1ccc5f68d77c8f1a41038c6380fb377729989bccf46c71ce5ddbf",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "base"
+    },
+    {
       "name": "neg-skip-native-fp32-grads",
       "patch": "patches/neg-skip-native-fp32-grads.patch",
       "patch_sha256": "2df448f2e4ab413b2567899b60c07d31b682f766b535b248b56d746e42cf2514",
