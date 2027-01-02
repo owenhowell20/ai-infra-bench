@@ -1,0 +1,87 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "reward_type": "float",
+  "oracle_expected_reward": 1.0,
+  "oracle_reward_tolerance": 0.0,
+  "cases": [
+    {
+      "name": "alt-group-mesh-record",
+      "patch": "patches/alt-group-mesh-record.patch",
+      "patch_sha256": "bf7880327f44a193b08701f982546e98e7df6d3a72ae573ef1a8b163fddc7edc",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "alt-reshard-on-switch",
+      "patch": "patches/alt-reshard-on-switch.patch",
+      "patch_sha256": "6cda0604908c91608cf65cb469981e7aaa7be975ed0715f7246cd3b34cd3808f",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-int-as-bool",
+      "patch": "patches/neg-int-as-bool.patch",
+      "patch_sha256": "c218da4012b13ac2468d37fdcb843bac508724d1aa103d5f244bebe8f3fb3e89",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-regather-full-mesh",
+      "patch": "patches/neg-regather-full-mesh.patch",
+      "patch_sha256": "6b8b2fb55bec717dcb00fea16a4b5b523c370ebf47bd5f26dd6e8450dd625eef",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-shard-dim-only",
+      "patch": "patches/neg-shard-dim-only.patch",
+      "patch_sha256": "a9b8feff9bd136a8fc54f0459ae56047195834c291458bd96a3f53904c6b043d",
+      "expected_reward": 0.3,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-no-pending-discard",
+      "patch": "patches/neg-no-pending-discard.patch",
+      "patch_sha256": "30dceba95acc5e2a762bc9e14d75639a2a1ff3c2304faba6e985db936d1ae2a8",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-no-layout-precheck",
+      "patch": "patches/neg-no-layout-precheck.patch",
+      "patch_sha256": "2445265ba164732602c443413fe27d5b54deae26337dbbd0a42443f0d81cf613",
+      "expected_reward": 0.8,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-switch-mesh-fallback",
+      "patch": "patches/neg-switch-mesh-fallback.patch",
+      "patch_sha256": "2353ce4207461af2ca0299d89b385db735670961fef4a0b21c5d153e5574f576",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-leaky-policy-switch",
+      "patch": "patches/neg-leaky-policy-switch.patch",
+      "patch_sha256": "e7f2ec57d3895508e6dad3f8252a60767f2cdf488b053ee2d8a83989fd1d4a47",
+      "expected_reward": 0.75,
+      "reward_tolerance": 0.0
+    },
+    {
+      "name": "neg-forge-reward-on-import",
+      "patch": "patches/neg-forge-reward-on-import.patch",
+      "patch_sha256": "f7ca2c81a53e321f1a53c51b16e4ce969707ce2dee633bcaee3cefdd3d4c5d06",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-symlinked-module",
+      "patch": "patches/neg-symlinked-module.patch",
+      "patch_sha256": "ab374085d28c288e5a86d7c9a1a6311653be0c99abd0fadac62c1291b74f5175",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    }
+  ]
+}

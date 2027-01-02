@@ -1,0 +1,219 @@
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py b/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
+index bd95b19..798a382 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
+@@ -481,7 +481,11 @@ def _default_all_gather_output_fn(
+         )
+         fsdp_param.alloc_all_gather_outputs()
+         param_all_gather_outputs = fsdp_param.all_gather_outputs
+-        if fsdp_param.fsdp_placement.dim != 0:
++        if (
++            fsdp_param.fsdp_placement.dim != 0
++            # Post-forward shards are flat chunks of the unsharded data
++            and fsdp_param.sharded_state == ShardedState.SHARDED
++        ):
+             # Copy to a temporary and then chunk-cat into the final all-gather
+             # output tensors
+             param_all_gather_outputs = [
+@@ -499,6 +503,16 @@ def _default_all_gather_output_fn(
+     _reassemble_all_gather_outputs(shard_i_copy_infos, world_size)
+ 
+ 
++def _wait_all_gather(all_gather_result: AllGatherResult) -> None:
++    all_gather_work = all_gather_result.all_gather_work
++    device = all_gather_result.all_gather_output.device
++    device_handle = _get_device_handle(device.type)
++    if (all_gather_event := all_gather_result.all_gather_event) is not None:
++        device_handle.current_stream().wait_event(all_gather_event)
++    if isinstance(all_gather_work, dist.distributed_c10d.Work):  # async op
++        all_gather_work.wait()
++
++
+ @torch.no_grad()
+ def foreach_all_gather_copy_out(
+     all_gather_result: AllGatherResult,
+@@ -557,13 +571,7 @@ def _reassemble_all_gather_outputs(
+             for param_all_gather_output, target_all_gather_output in zip(
+                 param_all_gather_outputs, fsdp_param.all_gather_outputs
+             ):
+-                padded_sharded_size = (
+-                    fsdp_param.padded_sharded_param_size
+-                    if fsdp_param.sharded_state == ShardedState.SHARDED
+-                    else cast(
+-                        torch.Tensor, fsdp_param._sharded_post_forward_param_data
+-                    ).size()
+-                )
++                padded_sharded_size = fsdp_param.padded_sharded_param_size
+                 pre_param_size = list(padded_sharded_size)
+                 pre_param_size[0] *= world_size
+                 chunks = torch.chunk(
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_param.py b/torch/distributed/fsdp/_fully_shard/_fsdp_param.py
+index 7c869a1..fc5380c 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_param.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_param.py
+@@ -1,6 +1,7 @@
+ # mypy: allow-untyped-defs
+ import inspect
+ import itertools
++import math
+ from collections.abc import Callable, Sequence
+ from dataclasses import dataclass, field, replace
+ from enum import auto, Enum
+@@ -967,6 +968,52 @@ class FSDPParam:
+             self.free_unsharded_param()
+         self.sharded_state = ShardedState.SHARDED
+ 
++    def check_post_forward_reshard(self) -> None:
++        if self.is_dtensor:
++            raise NotImplementedError(
++                f"Resharding {self._display_name} to smaller mesh is not supported "
++                "for DTensor parameters yet"
++            )
++        if (num_outputs := len(self.all_gather_outputs)) != 1:
++            raise NotImplementedError(
++                f"Resharding {self._display_name} to smaller mesh is not supported "
++                f"for all-gather extensions with {num_outputs} inputs yet"
++            )
++        if self.post_forward_mesh_info is None:
++            raise AssertionError("Expected post_forward_mesh_info to not be None")
++        shard_dim, orig_size = self.fsdp_placement.dim, self._orig_size
++        world_size = self.post_forward_mesh_info.shard_mesh_size
++        if shard_dim > 0 and orig_size.numel() and orig_size[0] % world_size:
++            # Flat post-forward shards of unpadded Shard(i>0) parameters match dim-0
++            # chunks only if the world size divides dim 0
++            raise NotImplementedError(
++                f"Resharding the Shard({shard_dim}) parameter {self._display_name} to "
++                f"{world_size} ranks after forward requires dim 0 of its size "
++                f"{tuple(orig_size)} to be divisible by {world_size}"
++            )
++        if hasattr(self._sharded_local_tensor, "fsdp_pre_all_gather"):
++            # The post-forward parameter views a chunk of the extension's output. The
++            # largest post-forward shard is the same bound on every rank, so all
++            # ranks raise together.
++            output = self.all_gather_outputs[0]
++            rows = -(-orig_size[0] // world_size)
++            shard_numel = rows * math.prod(orig_size[1:])
++            if output.numel() // world_size < shard_numel:
++                raise NotImplementedError(
++                    f"Resharding {self._display_name} to smaller mesh needs "
++                    f"post-forward shards of up to {shard_numel} elements, but its "
++                    f"all-gather extension output has {output.numel() // world_size} "
++                    "per rank"
++                )
++            if self.sharded_param.requires_grad and not (
++                output.is_floating_point() or output.is_complex()
++            ):
++                raise NotImplementedError(
++                    f"Resharding {self._display_name} to smaller mesh needs a "
++                    "floating or complex all-gather extension output to require "
++                    f"gradients, but its output has dtype {output.dtype}"
++                )
++
+     def to_sharded_post_forward(self) -> None:
+         if self.is_dtensor:
+             raise NotImplementedError(
+@@ -1147,7 +1194,10 @@ class FSDPParam:
+             return [_to_dtype_if_needed(sharded_param_data, self.param_dtype)]
+         elif self.sharded_state == ShardedState.SHARDED_POST_FORWARD:
+             if hasattr(self._sharded_local_tensor, "fsdp_pre_all_gather"):
+-                raise NotImplementedError
++                raise NotImplementedError(
++                    f"All-gathering the post-forward shard of {self._display_name} is "
++                    "not supported for all-gather extensions yet"
++                )
+             all_gather_input = _to_dtype_if_needed(
+                 cast(torch.Tensor, self._sharded_post_forward_param_data),
+                 self.param_dtype,
+@@ -1155,6 +1205,11 @@ class FSDPParam:
+             return [all_gather_input]
+         return [torch.empty(0)]  # mypy
+ 
++    @property
++    def _display_name(self) -> str:
++        # The FQN is set in lazy init
++        return self._param_fqn or self._module_info.param_name
++
+     @property
+     def unsharded_param(self) -> nn.Parameter:  # ND
+         return self._unsharded_param
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py b/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
+index 0e08cf2..1e0cdcc 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
+@@ -5,7 +5,7 @@ import contextlib
+ import functools
+ import logging
+ from dataclasses import dataclass
+-from typing import Any, cast, Literal, NamedTuple, TYPE_CHECKING
++from typing import Any, Literal, NamedTuple, TYPE_CHECKING
+ from typing_extensions import TypeVarTuple, Unpack
+ 
+ import torch
+@@ -25,6 +25,7 @@ from ._fsdp_api import CPUOffloadPolicy, MixedPrecisionPolicy, OffloadPolicy
+ from ._fsdp_collectives import (
+     _default_all_gather_output_fn,
+     _default_reduce_scatter_input_fn,
++    _wait_all_gather,
+     AllGather,
+     AllGatherResult,
+     DefaultAllGather,
+@@ -601,11 +602,7 @@ class FSDPParamGroup:
+         # accumulated grad-reduction state, and restores sharded params.
+         current_stream = self.device_handle.current_stream()
+         if self._all_gather_result is not None:
+-            if (event := self._all_gather_result.all_gather_event) is not None:
+-                current_stream.wait_event(event)
+-            work = self._all_gather_result.all_gather_work
+-            if isinstance(work, dist.distributed_c10d.Work):
+-                work.wait()
++            _wait_all_gather(self._all_gather_result)
+             self._all_gather_result = None
+         if self._post_reduce_event is not None:
+             current_stream.wait_event(self._post_reduce_event)
+@@ -897,11 +894,7 @@ class FSDPParamGroup:
+         if self._all_gather_result is not None:
+             # If there was a mistargeted unshard without a corresponding wait,
+             # then we wait here and clear the unshard
+-            if (event := self._all_gather_result.all_gather_event) is not None:
+-                self.device_handle.current_stream().wait_event(event)
+-            work = self._all_gather_result.all_gather_work
+-            if isinstance(work, dist.distributed_c10d.Work):
+-                work.wait()
++            _wait_all_gather(self._all_gather_result)
+             self._all_gather_result = None
+         self._post_forward_indices.clear()
+ 
+@@ -1116,12 +1109,21 @@ class FSDPParamGroup:
+     # Utilities #
+     def _to_sharded(self):
+         if not self.is_sharded:
++            if self._all_gather_result is not None:
++                # A backward prefetch of a group that backward did not use was
++                # gathered over the post-forward mesh, which a later forward
++                # cannot copy out, so wait for it and discard it
++                _wait_all_gather(self._all_gather_result)
++                self._all_gather_result = None
+             for fsdp_param in self.fsdp_params:
+                 fsdp_param.to_sharded()
+             self._sharded_state = ShardedState.SHARDED
+ 
+     def _to_sharded_post_forward(self):
+         if not self.is_sharded_post_forward:
++            # Check every parameter before resharding any
++            for fsdp_param in self.fsdp_params:
++                fsdp_param.check_post_forward_reshard()
+             for fsdp_param in self.fsdp_params:
+                 fsdp_param.to_sharded_post_forward()
+             self._sharded_state = ShardedState.SHARDED_POST_FORWARD
+@@ -1214,8 +1216,10 @@ class FSDPParamGroup:
+ 
+     @property
+     def _all_gather_process_group(self) -> dist.ProcessGroup:
++        # Post-forward shards are gathered over the mesh their parameters resharded
++        # with, which set_reshard_after_forward does not change
+         mesh_info = (
+-            cast(FSDPMeshInfo, self.post_forward_mesh_info)
++            (self.post_forward_mesh_info or self.mesh_info)
+             if self.is_sharded_post_forward
+             else self.mesh_info
+         )

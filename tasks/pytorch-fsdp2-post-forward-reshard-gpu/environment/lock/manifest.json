@@ -1,0 +1,205 @@
+{
+  "schema_version": "ai_infra_bench_dependency_lock.v1",
+  "repository": "pytorch/pytorch",
+  "base_commit": "31a77fc9c0a7c6fff15a1ff58c743f53b1a9d457",
+  "dependency_cutoff": "2026-11-04T00:00:00Z",
+  "dependency_cutoff_overrides": [],
+  "resolver": "uv 0.13.13",
+  "python_version": "3.12",
+  "python_platform": "x86_64-manylinux_2_28",
+  "torch_backend": "pypi-default (cu13)",
+  "index_strategy": "first-index",
+  "inputs": [
+    "torch==2.15.0",
+    "numpy"
+  ],
+  "source_dependencies": {},
+  "notes": "The PyTorch checkout (tag v2.15.0) is not installed; the pinned torch 2.15.0 binary loads torch.distributed.fsdp._fully_shard from the checkout. Hashes cover all published wheels.",
+  "command": "uv pip compile in.txt --python-version 3.12 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-11-04T00:00:00Z --index-strategy first-index --generate-hashes --output-file requirements.txt",
+  "packages": [
+    {
+      "name": "cuda-bindings",
+      "version": "13.4.4",
+      "url": "https://pypi.org/pypi/cuda-bindings/13.4.4/json",
+      "earliest_upload": "2026-10-14T12:35:04.070663Z"
+    },
+    {
+      "name": "cuda-pathfinder",
+      "version": "1.8.5",
+      "url": "https://pypi.org/pypi/cuda-pathfinder/1.8.5/json",
+      "earliest_upload": "2026-10-29T19:15:06.747373Z"
+    },
+    {
+      "name": "cuda-toolkit",
+      "version": "13.2.2",
+      "url": "https://pypi.org/pypi/cuda-toolkit/13.2.2/json",
+      "earliest_upload": "2026-07-16T10:13:01.070727Z"
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.7",
+      "url": "https://pypi.org/pypi/filelock/4.2.7/json",
+      "earliest_upload": "2026-11-02T16:09:13.588706Z"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "url": "https://pypi.org/pypi/fsspec/2026.9.0/json",
+      "earliest_upload": "2026-09-18T17:50:41.341146Z"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "url": "https://pypi.org/pypi/jinja2/3.1.6/json",
+      "earliest_upload": "2025-03-05T20:05:00.369721Z"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "url": "https://pypi.org/pypi/markupsafe/3.0.4/json",
+      "earliest_upload": "2026-10-02T23:04:20.141728Z"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "url": "https://pypi.org/pypi/mpmath/1.3.0/json",
+      "earliest_upload": "2023-03-07T16:47:09.197171Z"
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "url": "https://pypi.org/pypi/networkx/3.7/json",
+      "earliest_upload": "2026-09-21T16:45:14.609636Z"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "url": "https://pypi.org/pypi/numpy/2.5.4/json",
+      "earliest_upload": "2026-10-10T20:02:40.843976Z"
+    },
+    {
+      "name": "nvidia-cublas",
+      "version": "13.4.1.3",
+      "url": "https://pypi.org/pypi/nvidia-cublas/13.4.1.3/json",
+      "earliest_upload": "2026-07-16T09:45:07.751855Z"
+    },
+    {
+      "name": "nvidia-cuda-cccl",
+      "version": "13.3.4.3.1",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cccl/13.3.4.3.1/json",
+      "earliest_upload": "2026-09-16T20:36:52.003402Z"
+    },
+    {
+      "name": "nvidia-cuda-cupti",
+      "version": "13.2.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-cupti/13.2.86/json",
+      "earliest_upload": "2026-07-16T09:35:34.643256Z"
+    },
+    {
+      "name": "nvidia-cuda-nvrtc",
+      "version": "13.2.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-nvrtc/13.2.86/json",
+      "earliest_upload": "2026-07-16T09:39:59.909415Z"
+    },
+    {
+      "name": "nvidia-cuda-runtime",
+      "version": "13.2.86",
+      "url": "https://pypi.org/pypi/nvidia-cuda-runtime/13.2.86/json",
+      "earliest_upload": "2026-07-16T09:33:00.116596Z"
+    },
+    {
+      "name": "nvidia-cudnn-cu13",
+      "version": "9.26.0.51",
+      "url": "https://pypi.org/pypi/nvidia-cudnn-cu13/9.26.0.51/json",
+      "earliest_upload": "2026-09-10T16:45:39.945201Z"
+    },
+    {
+      "name": "nvidia-cufft",
+      "version": "12.2.0.57",
+      "url": "https://pypi.org/pypi/nvidia-cufft/12.2.0.57/json",
+      "earliest_upload": "2026-07-16T09:47:08.760945Z"
+    },
+    {
+      "name": "nvidia-cufile",
+      "version": "1.17.1.22",
+      "url": "https://pypi.org/pypi/nvidia-cufile/1.17.1.22/json",
+      "earliest_upload": "2026-04-13T09:52:40.142609Z"
+    },
+    {
+      "name": "nvidia-cusolver",
+      "version": "12.2.0.11",
+      "url": "https://pypi.org/pypi/nvidia-cusolver/12.2.0.11/json",
+      "earliest_upload": "2026-07-16T09:50:16.355020Z"
+    },
+    {
+      "name": "nvidia-cusparse",
+      "version": "12.7.10.12",
+      "url": "https://pypi.org/pypi/nvidia-cusparse/12.7.10.12/json",
+      "earliest_upload": "2026-07-16T09:51:37.058638Z"
+    },
+    {
+      "name": "nvidia-cusparselt-cu13",
+      "version": "0.8.1",
+      "url": "https://pypi.org/pypi/nvidia-cusparselt-cu13/0.8.1/json",
+      "earliest_upload": "2025-09-05T18:49:51.289924Z"
+    },
+    {
+      "name": "nvidia-nccl-cu13",
+      "version": "2.30.7",
+      "url": "https://pypi.org/pypi/nvidia-nccl-cu13/2.30.7/json",
+      "earliest_upload": "2026-06-09T03:23:15.633676Z"
+    },
+    {
+      "name": "nvidia-nvjitlink",
+      "version": "13.4.92",
+      "url": "https://pypi.org/pypi/nvidia-nvjitlink/13.4.92/json",
+      "earliest_upload": "2026-09-16T20:45:19.163666Z"
+    },
+    {
+      "name": "nvidia-nvshmem-cu13",
+      "version": "3.7.2",
+      "url": "https://pypi.org/pypi/nvidia-nvshmem-cu13/3.7.2/json",
+      "earliest_upload": "2026-07-17T19:24:15.404755Z"
+    },
+    {
+      "name": "nvidia-nvtx",
+      "version": "13.2.86",
+      "url": "https://pypi.org/pypi/nvidia-nvtx/13.2.86/json",
+      "earliest_upload": "2026-07-16T09:40:53.791661Z"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1",
+      "url": "https://pypi.org/pypi/setuptools/84.2.1/json",
+      "earliest_upload": "2026-10-20T19:01:35.678013Z"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "url": "https://pypi.org/pypi/sympy/1.14.0/json",
+      "earliest_upload": "2025-04-27T18:04:59.103806Z"
+    },
+    {
+      "name": "torch",
+      "version": "2.15.0",
+      "url": "https://pypi.org/pypi/torch/2.15.0/json",
+      "earliest_upload": "2026-10-28T15:16:25.498612Z"
+    },
+    {
+      "name": "triton",
+      "version": "3.9.0",
+      "url": "https://pypi.org/pypi/triton/3.9.0/json",
+      "earliest_upload": "2026-10-27T18:28:00.919896Z"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "url": "https://pypi.org/pypi/typing-extensions/4.16.0/json",
+      "earliest_upload": "2026-07-02T08:40:04.659120Z"
+    }
+  ],
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "b57d121defc3c91f6962355baba398ad6f563f21caeb8918504474c1754fb826"
+  }
+}

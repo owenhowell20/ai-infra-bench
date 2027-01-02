@@ -1,0 +1,14 @@
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_init.py b/torch/distributed/fsdp/_fully_shard/_fsdp_init.py
+index 87efcb3..9680773 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_init.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_init.py
+@@ -178,7 +178,8 @@ def _get_post_forward_mesh_info(
+             )
+             warning_once(logger, msg, stacklevel=2)
+             reshard_after_forward = False
+-        elif reshard_after_forward == shard_mesh_size:
++        else:
++            # Treat every int as a full reshard after forward
+             reshard_after_forward = True
+     post_forward_mesh_info = None
+     if reshard_after_forward is True:

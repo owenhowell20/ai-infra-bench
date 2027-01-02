@@ -1,0 +1,14 @@
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py b/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
+index 0e08cf2..eb336c2 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_param_group.py
+@@ -460,6 +460,9 @@ class FSDPParamGroup:
+             return
+         if self.is_unsharded:
+             return  # no-op
++        if self.is_sharded_post_forward:
++            # Gather from the full shards over the full mesh instead
++            self._to_sharded()
+         if (
+             not self.unshard_in_backward
+             and self._training_state == TrainingState.PRE_BACKWARD

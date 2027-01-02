@@ -1,0 +1,31 @@
+diff --git a/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py b/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
+index bd95b19..67400d6 100644
+--- a/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
++++ b/torch/distributed/fsdp/_fully_shard/_fsdp_collectives.py
+@@ -481,7 +481,10 @@ def _default_all_gather_output_fn(
+         )
+         fsdp_param.alloc_all_gather_outputs()
+         param_all_gather_outputs = fsdp_param.all_gather_outputs
+-        if fsdp_param.fsdp_placement.dim != 0:
++        if (
++            fsdp_param.fsdp_placement.dim != 0
++            and fsdp_param.sharded_state == ShardedState.SHARDED
++        ):
+             # Copy to a temporary and then chunk-cat into the final all-gather
+             # output tensors
+             param_all_gather_outputs = [
+@@ -557,13 +560,7 @@ def _reassemble_all_gather_outputs(
+             for param_all_gather_output, target_all_gather_output in zip(
+                 param_all_gather_outputs, fsdp_param.all_gather_outputs
+             ):
+-                padded_sharded_size = (
+-                    fsdp_param.padded_sharded_param_size
+-                    if fsdp_param.sharded_state == ShardedState.SHARDED
+-                    else cast(
+-                        torch.Tensor, fsdp_param._sharded_post_forward_param_data
+-                    ).size()
+-                )
++                padded_sharded_size = fsdp_param.padded_sharded_param_size
+                 pre_param_size = list(padded_sharded_size)
+                 pre_param_size[0] *= world_size
+                 chunks = torch.chunk(
