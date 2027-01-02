@@ -353,9 +353,12 @@ def unsupported_dim0(entry):
     except Exception as exc:
         entry["raised"] = type(exc).__name__
         entry["message"] = str(exc)[:2000]
-    # Every rank reaches this point; afterwards the model falls back to full resharding.
+    # Every rank reaches this point; afterwards the model falls back to full resharding
+    # and every module returns to its sharded parameters.
     dist.barrier()
     model.set_reshard_after_forward(True)
+    for m in fsdp_modules(model):
+        m.reshard()
     losses = []
     train(model, opt, "odd_net", PLAN["steps"], losses=losses)
     entry["losses"] = losses
