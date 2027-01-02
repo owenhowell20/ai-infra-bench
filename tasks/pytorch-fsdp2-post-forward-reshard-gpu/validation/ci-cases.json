@@ -3,6 +3,9 @@
   "reward_type": "float",
   "oracle_expected_reward": 1.0,
   "oracle_reward_tolerance": 0.0,
+  "gate_cr_waivers": {
+    "cr4_oracle_reward_band": "Mode B weighted-milestone rubric (CONTRIBUTING.md scoring table): the reference oracle satisfies the hard gate and all four behavioural milestones, so its target is 1.0; headroom is measured by full-solve rate, not a roofline."
+  },
   "cases": [
     {
       "name": "alt-group-mesh-record",
@@ -23,13 +26,22 @@
       "patch": "patches/neg-int-as-bool.patch",
       "patch_sha256": "c218da4012b13ac2468d37fdcb843bac508724d1aa103d5f244bebe8f3fb3e89",
       "expected_reward": 0.0,
-      "reward_tolerance": 0.0
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
     },
     {
       "name": "neg-regather-full-mesh",
       "patch": "patches/neg-regather-full-mesh.patch",
-      "patch_sha256": "6b8b2fb55bec717dcb00fea16a4b5b523c370ebf47bd5f26dd6e8450dd625eef",
+      "patch_sha256": "5c768142fa225abe329ec44d41db2c172ac4fddfce7c17475d3aa25c9b21d48b",
       "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-precheck-only",
+      "patch": "patches/neg-precheck-only.patch",
+      "patch_sha256": "3f4214d0d3692ddb12d3469063cdda57e3de9bffb2fae76af39ff37caa0168f0",
+      "expected_reward": 0.2,
       "reward_tolerance": 0.0
     },
     {
