@@ -1,0 +1,15 @@
+# Dependency lock for ai-infra-bench/vllm-kv-skip-layer-ownership
+#
+# Lock model: this task pins its full runtime through an immutable base
+# image digest plus a SHA-256-locked vLLM source archive, not a uv/pip
+# resolution. Runtime Python/CUDA dependencies (torch 2.11.0+cu130,
+# triton 3.6.0, safetensors, transformers) are inherited unchanged from the
+# digest-pinned official image; nothing is installed on top of it.
+#
+# base_image: vllm/vllm-openai:v0.25.0@sha256:fc56161ee42a011aeee78b65d0a81b6683c7d04402fd40503d14d4d6c98f07cb
+# vllm_source: https://codeload.github.com/vllm-project/vllm/tar.gz/ab3b6d97aa02af45b96607042d75eedefd1e122e
+#   --hash=sha256:51356d9ac1d0971d42b8aad7602af37e1420ee1fefd0bd9452dbdc5adeedc263  (checkout on PYTHONPATH)
+#   git_commit=ab3b6d97aa02af45b96607042d75eedefd1e122e git_tree=f8641820e72c1d603bbfce0f12f67de8a2b36e02
+# dependency_cutoff: 2026-07-04T01:26:24Z
+# native extensions: copied from the same base image (see native-v0.25.0.sha256).
+#   Base differs from v0.25.0 only in CPU-only native sources.

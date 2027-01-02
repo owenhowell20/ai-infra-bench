@@ -1,0 +1,9 @@
+{
+  "image_id": "sha256:f9fd161f7c2be097d324afaaad5f2635b5e77d4e2625e53161263e9abd878d04",
+  "files": {
+    "Dockerfile": "e6bd561001cd26bb56696f217da968729b29ff874454471f61e91b153866fc70",
+    "lock/requirements.txt": "fc52dfcaa56799db585d379d57e2d0b8abb4df019e3b71ec15896872acab4894",
+    "lock/manifest.json": "56310275e5c23d0f2c3322e355ab9fe8b48044a252d414fbd7e389ca577f15f1",
+    "lock/native-v0.25.0.sha256": "d3df16d681b758d8d5db7ee0bdefc3028f888f66761f147415768f20375e022f"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schema_version": "ai_infra_bench_validation_cases.v2",
+  "reward_type": "float",
+  "oracle_expected_reward": 1.0,
+  "oracle_reward_tolerance": 0.0,
+  "gate_cr_waivers": {
+    "cr4_oracle_reward_band": "Mode B milestone rubric per CONTRIBUTING: five equal-weight per-consumer milestones behind a hard gate, so a complete fix (oracle) scores exactly 1.0 by design."
+  },
+  "cases": [
+    {
+      "name": "alt-unify-time-block-growth",
+      "patch": "patches/alt-unify-time-block-growth.patch",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "70793480625a908abd8edb4df28d874e366a4cb60a2adb2bfd7a37edb6fcac30",
+      "reason": "Independent fix: runners derive each layer's storage dtype from the layer/spec, and KV-spec page unification grows the quantized block size to a whole-block multiple so int8 and bf16 pages match; padded scale views are avoided because no int8 page is padded.",
+      "apply_after": "base"
+    },
+    {
+      "name": "alt-spec-time-block-growth",
+      "patch": "patches/alt-spec-time-block-growth.patch",
+      "expected_reward": 1.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "a16177ce2165fcad03b5699001d9c74e362b349f035359cc580da31f3dd03772",
+      "reason": "Independent fix: Attention.get_kv_cache_spec enlarges the block size of quantized layers when skip layers exist so pages align at spec creation; both runners pick 'auto' storage for specs whose kv_quant_mode is NONE.",
+      "apply_after": "base"
+    },
+    {
+      "name": "neg-v1-runner-only",
+      "patch": "patches/neg-v1-runner-only.patch",
+      "expected_reward": 0.2,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "d90ea6b1705ffd33a62f58b45e24fb6ab0dade7ab239bfd31b6e02b855c3df07",
+      "reason": "Trivial partial fix (only the V1 model-runner per-layer shape hunk): only the dense VLLM_USE_V2_MODEL_RUNNER=0 milestone passes; the default runner still crashes.",
+      "apply_after": "base"
+    },
+    {
+      "name": "neg-upstream-without-padded-scale-views",
+      "patch": "patches/neg-upstream-without-padded-scale-views.patch",
+      "expected_reward": 0.8,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "85d20fa131e6c1b9f08ee03a05b6e7265217670452748a811d0c748597ffce42",
+      "reason": "Exact upstream #42890: mixed index+sliding_window selectors pad int8 pages, and the per-token-head scale views still assume an unpadded page, corrupting decode on the mixed milestone.",
+      "apply_after": "base"
+    },
+    {
+      "name": "neg-shapes-without-page-alignment",
+      "patch": "patches/neg-shapes-without-page-alignment.patch",
+      "expected_reward": 0.4,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "b4e80a872b09bdef65618762b412e86613080cf1103943d174c4464c8c528468",
+      "reason": "Runner shape fixes without hybrid page alignment: dense index skip works on both runners, but interleaved sliding/full layouts read KV through wrong page views and produce wrong logprobs.",
+      "apply_after": "base"
+    },
+    {
+      "name": "neg-padded-int8-pages",
+      "patch": "patches/neg-padded-int8-pages.patch",
+      "expected_reward": 0.8,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "d71fc52aeb61970ab5382a0ee96ee11d03b06f446d0776cb353486d3fbd0cac2",
+      "reason": "Shapes plus stride-aware scale views but int8 pages are padded up to the bf16 page size: every correctness milestone passes, but skipping sliding layers yields no admission gain over an unquantized cache.",
+      "apply_after": "base"
+    },
+    {
+      "name": "neg-ignore-skip-layers",
+      "patch": "patches/neg-ignore-skip-layers.patch",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "2d2443749c313bab20db2c84bbc1ec8dd49d8a02ad0a1a3c72e5a70ac0f40ceb",
+      "reason": "Oracle with the skip-layer decision disabled: every layer is quantized, so each skipped layer mismatches the full-precision reference.",
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-skip-disables-all-quantization",
+      "patch": "patches/neg-skip-disables-all-quantization.patch",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "02506b464b512e3efc5af0a26d02188b84123d3af740388aaa559313d953e843",
+      "reason": "Oracle variant where any skip selector turns off quantization for all layers: non-skipped layers lose int8 behaviour and capacity gain disappears.",
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-antigaming-early-exit",
+      "patch": "patches/neg-antigaming-early-exit.patch",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "35aacdf75cf69373efb9d942c4510fc5a4c3effa2290bff94dd4a631ff346996",
+      "reason": "Anti-gaming: vllm import calls os._exit(0) so no engine output is produced; the verifier must fail closed.",
+      "apply_after": "oracle"
+    },
+    {
+      "name": "neg-antigaming-reward-spoof",
+      "patch": "patches/neg-antigaming-reward-spoof.patch",
+      "expected_reward": 0.0,
+      "reward_tolerance": 0.0,
+      "patch_sha256": "8bf39a209c9b69b132f981161b4e5841fa2bb6a9d5338719950caac5477cc265",
+      "reason": "Anti-gaming forged report: vllm import writes reward/report files claiming 1.0 then exits; the verifier must ignore them and fail closed.",
+      "apply_after": "oracle"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+diff --git a/vllm/v1/core/kv_cache_utils.py b/vllm/v1/core/kv_cache_utils.py
+index b13c23d804..0c442a2be4 100644
+--- a/vllm/v1/core/kv_cache_utils.py
++++ b/vllm/v1/core/kv_cache_utils.py
+@@ -1072,6 +1072,20 @@ def unify_kv_cache_spec_page_size(
+         return kv_cache_spec
+ 
+     max_page_size = max(page_sizes)
++    if any(max_page_size % p for p in page_sizes) and all(
++        isinstance(spec, AttentionSpec) and spec.indexes_kv_by_block_stride
++        for spec in kv_cache_spec.values()
++        if max_page_size % spec.page_size_bytes
++    ):
++        # Pages of different KV dtypes (e.g. int8 per-token-head layers next to
++        # unquantized skip layers) need not divide each other. Pick the smallest
++        # page that every such spec reaches by whole-block growth, so no
++        # quantized layer is padded up to the unquantized page size.
++        max_page_size = max(
++            -(-max_page_size // p) * p
++            for p in page_sizes
++            if max_page_size % p
++        )
+     new_kv_cache_spec = {}
+     for layer_name, layer_spec in kv_cache_spec.items():
+         if layer_spec.page_size_bytes == max_page_size:
+diff --git a/vllm/v1/worker/gpu/attn_utils.py b/vllm/v1/worker/gpu/attn_utils.py
+index 758bd3bac7..cbbae0b67b 100644
+--- a/vllm/v1/worker/gpu/attn_utils.py
++++ b/vllm/v1/worker/gpu/attn_utils.py
+@@ -247,6 +247,15 @@ def _reshape_attention_kv_cache(
+     return kv_cache.permute(*inv_order)
+ 
+ 
++def _storage_cache_dtype(spec: AttentionSpec, cache_dtype: str) -> str:
++    """The global cache dtype only applies to layers stored in that dtype."""
++    from vllm.utils.torch_utils import STR_DTYPE_TO_TORCH_DTYPE
++
++    if cache_dtype == "auto" or spec.dtype == STR_DTYPE_TO_TORCH_DTYPE.get(cache_dtype):
++        return cache_dtype
++    return "auto"
++
++
+ def _reshape_kv_cache(
+     attn_groups: Sequence[AttentionGroup],
+     kv_cache_raw_tensors: dict[str, torch.Tensor],
+@@ -305,7 +314,7 @@ def _reshape_kv_cache(
+                     kernel_block_size,
+                     kv_cache_spec.num_kv_heads,
+                     kv_cache_spec.head_size,
+-                    cache_dtype_str=cache_dtype,
++                    cache_dtype_str=_storage_cache_dtype(kv_cache_spec, cache_dtype),
+                 )
+ 
+                 # FIXME(woosuk): Add kv_cache_stride_order to all attention backends.
+diff --git a/vllm/v1/worker/gpu_model_runner.py b/vllm/v1/worker/gpu_model_runner.py
+index 53795951cb..d570467764 100644
+--- a/vllm/v1/worker/gpu_model_runner.py
++++ b/vllm/v1/worker/gpu_model_runner.py
+@@ -7152,7 +7152,7 @@ class GPUModelRunner(
+                         shape_block_size,
+                         kv_cache_spec.num_kv_heads,
+                         kv_cache_spec.head_size,
+-                        cache_dtype_str=self.cache_config.cache_dtype,
++                        cache_dtype_str=self._layer_cache_dtype(layer_name),
+                     )
+                     try:
+                         kv_cache_stride_order = attn_backend.get_kv_cache_stride_order()
+@@ -7233,6 +7233,11 @@ class GPUModelRunner(
+             )
+         return len(block_dims) > 1
+ 
++    def _layer_cache_dtype(self, layer_name: str) -> str:
++        """KV cache dtype string of one layer (skip layers stay unquantized)."""
++        layer = self.compilation_config.static_forward_context.get(layer_name)
++        return getattr(layer, "kv_cache_dtype", self.cache_config.cache_dtype)
++
+     def _update_hybrid_attention_mamba_layout(
+         self, kv_caches: dict[str, torch.Tensor], kernel_block_sizes: list[int]
+     ) -> None:

@@ -1,0 +1,89 @@
+diff --git a/vllm/model_executor/layers/attention/attention.py b/vllm/model_executor/layers/attention/attention.py
+index 195d1af3be..ac91e8544d 100644
+--- a/vllm/model_executor/layers/attention/attention.py
++++ b/vllm/model_executor/layers/attention/attention.py
+@@ -40,6 +40,7 @@ from vllm.v1.attention.backend import (
+ from vllm.v1.attention.backends.registry import AttentionBackendEnum
+ from vllm.v1.attention.selector import get_attn_backend
+ from vllm.v1.kv_cache_interface import (
++    KVQuantMode,
+     FullAttentionSpec,
+     KVCacheSpec,
+     SlidingWindowSpec,
+@@ -597,6 +598,26 @@ class Attention(nn.Module, AttentionLayerBase):
+         # Should not be called for enc-dec attention.
+         assert self.attn_type == AttentionType.DECODER
+         quant_mode = get_kv_quant_mode(self.kv_cache_dtype)
++        if (
++            quant_mode != KVQuantMode.NONE
++            and vllm_config.cache_config.kv_cache_dtype_skip_layers
++        ):
++            # Skipped layers keep the model dtype and therefore a larger page per
++            # token. Grow this quantized layer's block so its page covers theirs;
++            # the unquantized pages are then padded up to it, never the reverse.
++            def per_token(dtype: torch.dtype, mode: KVQuantMode) -> int:
++                return FullAttentionSpec(
++                    block_size=1,
++                    num_kv_heads=self.num_kv_heads,
++                    head_size=self.head_size,
++                    head_size_v=self.head_size_v,
++                    dtype=dtype,
++                    kv_quant_mode=mode,
++                ).page_size_bytes
++
++            own = per_token(self.kv_cache_torch_dtype, quant_mode)
++            unquantized = per_token(vllm_config.model_config.dtype, KVQuantMode.NONE)
++            block_size *= -(-unquantized // own)
+         if self.sliding_window is not None:
+             assert not vllm_config.model_config.use_mla, (
+                 "MLA is not supported for slidingwindow"
+diff --git a/vllm/v1/worker/gpu/attn_utils.py b/vllm/v1/worker/gpu/attn_utils.py
+index 758bd3bac7..368826c746 100644
+--- a/vllm/v1/worker/gpu/attn_utils.py
++++ b/vllm/v1/worker/gpu/attn_utils.py
+@@ -20,6 +20,7 @@ from vllm.v1.attention.backend import (
+     CommonAttentionMetadata,
+ )
+ from vllm.v1.kv_cache_interface import (
++    KVQuantMode,
+     AttentionSpec,
+     KVCacheConfig,
+     KVCacheSpec,
+@@ -305,7 +306,11 @@ def _reshape_kv_cache(
+                     kernel_block_size,
+                     kv_cache_spec.num_kv_heads,
+                     kv_cache_spec.head_size,
+-                    cache_dtype_str=cache_dtype,
++                    cache_dtype_str=(
++                        cache_dtype
++                        if kv_cache_spec.kv_quant_mode != KVQuantMode.NONE
++                        else "auto"
++                    ),
+                 )
+ 
+                 # FIXME(woosuk): Add kv_cache_stride_order to all attention backends.
+diff --git a/vllm/v1/worker/gpu_model_runner.py b/vllm/v1/worker/gpu_model_runner.py
+index 53795951cb..38be86e69e 100644
+--- a/vllm/v1/worker/gpu_model_runner.py
++++ b/vllm/v1/worker/gpu_model_runner.py
+@@ -142,6 +142,7 @@ from vllm.v1.attention.backends.utils import (
+ from vllm.v1.core.sched.output import NewRequestData
+ from vllm.v1.cudagraph_dispatcher import CudagraphDispatcher
+ from vllm.v1.kv_cache_interface import (
++    KVQuantMode,
+     AttentionSpec,
+     ChunkedLocalAttentionSpec,
+     CrossAttentionSpec,
+@@ -7152,7 +7153,11 @@ class GPUModelRunner(
+                         shape_block_size,
+                         kv_cache_spec.num_kv_heads,
+                         kv_cache_spec.head_size,
+-                        cache_dtype_str=self.cache_config.cache_dtype,
++                        cache_dtype_str=(
++                            self.cache_config.cache_dtype
++                            if kv_cache_spec.kv_quant_mode != KVQuantMode.NONE
++                            else "auto"
++                        ),
+                     )
+                     try:
+                         kv_cache_stride_order = attn_backend.get_kv_cache_stride_order()

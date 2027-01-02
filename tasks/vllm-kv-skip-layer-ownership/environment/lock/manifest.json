@@ -1,0 +1,31 @@
+{
+  "base_commit": "ab3b6d97aa02af45b96607042d75eedefd1e122e",
+  "base_image": "vllm/vllm-openai:v0.25.0@sha256:fc56161ee42a011aeee78b65d0a81b6683c7d04402fd40503d14d4d6c98f07cb",
+  "byte_locks": [
+    "native-v0.25.0.sha256"
+  ],
+  "dependency_cutoff": "2026-07-04T01:26:24Z",
+  "extra_wheels": [],
+  "lock_model": "base-image-digest + sha256-locked source archive",
+  "native_build_inputs": [],
+  "native_extensions": {
+    "source": "same digest-pinned v0.25.0 image (site-packages/vllm)",
+    "manifest": "environment/lock/native-v0.25.0.sha256",
+    "sha256": "d3df16d681b758d8d5db7ee0bdefc3028f888f66761f147415768f20375e022f",
+    "files": 11
+  },
+  "output": {
+    "path": "environment/lock/requirements.txt",
+    "sha256": "fc52dfcaa56799db585d379d57e2d0b8abb4df019e3b71ec15896872acab4894"
+  },
+  "runtime": "torch 2.11.0+cu130; triton 3.6.0; python 3.12",
+  "schema_version": "vllm_source_lock.v1",
+  "source_archive": {
+    "git_commit": "ab3b6d97aa02af45b96607042d75eedefd1e122e",
+    "git_tree": "f8641820e72c1d603bbfce0f12f67de8a2b36e02",
+    "install": "checkout on PYTHONPATH with native extensions from the base image",
+    "sha256": "51356d9ac1d0971d42b8aad7602af37e1420ee1fefd0bd9452dbdc5adeedc263",
+    "url": "https://codeload.github.com/vllm-project/vllm/tar.gz/ab3b6d97aa02af45b96607042d75eedefd1e122e"
+  },
+  "task": "ai-infra-bench/vllm-kv-skip-layer-ownership"
+}

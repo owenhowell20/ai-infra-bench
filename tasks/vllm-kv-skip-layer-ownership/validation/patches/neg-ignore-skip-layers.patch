@@ -1,0 +1,13 @@
+diff --git a/vllm/model_executor/layers/attention/attention.py b/vllm/model_executor/layers/attention/attention.py
+index c2adf3499a..f9a7e06389 100644
+--- a/vllm/model_executor/layers/attention/attention.py
++++ b/vllm/model_executor/layers/attention/attention.py
+@@ -308,7 +308,7 @@ class Attention(nn.Module, AttentionLayerBase):
+             layer_idx = extract_layer_index(prefix)
+             if str(layer_idx) in cache_config.kv_cache_dtype_skip_layers:
+                 skip = True
+-            if skip:
++            if skip and False:
+                 kv_cache_dtype = "auto"
+                 calculate_kv_scales = False
+             logger.debug(
